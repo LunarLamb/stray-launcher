@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>html,body{margin:0;height:100%;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}</style>
+</head><body>
+<script>
+// Blank slate. Only built-in behavior: long-press empty space opens shell setup.
+let t=null,x=0,y=0;
+addEventListener('touchstart',e=>{const p=e.touches[0];x=p.clientX;y=p.clientY;t=setTimeout(()=>{Shell.vibrate(20);Shell.config()},600)},{passive:true});
+addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.hypot(p.clientX-x,p.clientY-y)>12){clearTimeout(t)}},{passive:true});
+addEventListener('touchend',()=>clearTimeout(t));
+addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body></html>
