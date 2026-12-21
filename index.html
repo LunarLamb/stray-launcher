@@ -8,21 +8,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.table{background:#000}
 #under{z-index:1}
 #flip{z-index:3}
-/* dock: glass bubbles under the flipping card; above the resting card when it grows */
-#dock{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 12px);z-index:2;display:flex;flex-direction:column-reverse;gap:12px;padding:0 18px}
+/* dock: one glass panel filling the black space under the card; grows upward over the card */
+#dock{position:absolute;left:10px;right:10px;bottom:calc(var(--sab) + 8px);z-index:2;border-radius:30px;height:var(--dh,90px);overflow:hidden;
+  transition:height .42s cubic-bezier(.3,1.22,.5,1)}
 #deck.dockTop #dock{z-index:4}
-.drow{display:flex;justify-content:space-between}
-.drow.hide{display:none}
-.drow.rev{animation:rowIn .38s cubic-bezier(.3,1.45,.5,1) both}
-@keyframes rowIn{from{opacity:0;transform:translateY(16px) scale(.86)}}
-.slot{width:var(--bub,60px);height:var(--bub,60px);border-radius:50%;flex:0 0 auto}
-.slot img{position:absolute;left:16%;top:16%;width:68%;height:68%;border-radius:50%;pointer-events:none;will-change:opacity,filter,transform}
-.slot img.a{opacity:var(--sa,1);filter:blur(calc((1 - var(--sa,1)) * 7px)) brightness(calc(.35 + .65 * var(--sa,1)));transform:scale(calc(.55 + .45 * var(--sa,1)))}
-.slot img.b{opacity:var(--sb,0);filter:blur(calc((1 - var(--sb,0)) * 7px)) brightness(calc(.35 + .65 * var(--sb,0)));transform:scale(calc(.55 + .45 * var(--sb,0)))}
-.slot img[src=""],.slot img:not([src]){display:none}
-#dock.open .slot.vacant::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;opacity:.45;
-  background:linear-gradient(#fff,#fff) center/2px 14px no-repeat,linear-gradient(#fff,#fff) center/14px 2px no-repeat}
-.slot.hot{box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(255,255,255,.2),0 0 0 2px rgba(255,255,255,.55),0 0 22px rgba(255,255,255,.25)}
+#drows{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse}
+.drow{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;height:var(--rh,86px);padding:0 var(--dpad,12px);transition:opacity .3s}
+.drow:first-child{height:var(--rh0,90px)}
+.drow.off{opacity:0;pointer-events:none}
+.slot{position:relative;width:var(--ic,60px);height:var(--ic,60px)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;will-change:opacity,filter,transform}
+.slot img.a{opacity:var(--sa,1);filter:blur(calc((1 - var(--sa,1)) * 8px)) brightness(calc(.35 + .65 * var(--sa,1)));transform:scale(calc(.55 + .45 * var(--sa,1)))}
+.slot img.b{opacity:var(--sb,0);filter:blur(calc((1 - var(--sb,0)) * 8px)) brightness(calc(.35 + .65 * var(--sb,0)));transform:scale(calc(.55 + .45 * var(--sb,0)))}
+.slot img:not([src]){display:none}
+#dock.open .slot.vacant::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;opacity:.35;
+  background:linear-gradient(#fff,#fff) center/2px 16px no-repeat,linear-gradient(#fff,#fff) center/16px 2px no-repeat}
+.slot.hot::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
 #ghost{position:fixed;z-index:60;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;transform:scale(1.18);
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .15s}
 .cathead{grid-column:1/-1;margin:14px 4px 2px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.5)}
@@ -38,9 +39,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .mk{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .st .lt{position:absolute;inset:0;background:#000;opacity:0}
 #scrim{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
-#sheet{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);transition:transform .22s ease}
+#sheet{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
 body.menu #scrim{opacity:1;pointer-events:auto}
-body.menu #sheet{transform:none}
+body.menu #sheet{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
 #sheet h3{margin:12px 14px 6px;font-size:12px;font-weight:600;color:#8a8a92;letter-spacing:.06em;text-transform:uppercase}
 #sheet button{display:block;width:100%;text-align:left;background:none;border:0;color:#eee;font:inherit;font-size:16px;padding:13px 14px;border-radius:14px}
 #sheet button:active{background:rgba(255,255,255,.08)}
@@ -109,7 +110,7 @@ body.menu #sheet{transform:none}
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"><div class="sh"></div></div><div id="dock"></div><div id="flip"></div></div>
+<div id="deck"><div id="under"><div class="sh"></div></div><div id="dock" class="lg glass"><div id="drows"></div></div><div id="flip"></div></div>
 <div id="scrim"></div>
 <div id="sheet"></div>
 <div id="dimmer"></div>
@@ -254,11 +255,12 @@ const strips = [];
     parent = s;
   }
 })();
+function insetOf(v) { const n = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)); return isNaN(n) ? 0 : n; }
 function rectFor(p) {
   const W = innerWidth, H = innerHeight;
   if (p && p.card) {
-    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 24;
-    const bot = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 16) + 12 + bubPx + 14;
+    const top = insetOf('--sat');
+    const bot = insetOf('--sab') + 8 + dockIc + 2 * DOCK_PAD + 10;
     const h = Math.min(H - top - bot, W / CARD_AR), w = h * CARD_AR;
     return {x: (W - w) / 2, y: top + (H - top - bot - h) / 2, w, h, card: true};
   }
@@ -398,7 +400,7 @@ function settle() {
 }
 function idle() {
   mode = null; phase = null; th = 0; be = 0; vth = 0; vbe = 0;
-  deck.classList.add('dockTop'); dockLayer('a', cur); dockLayer('b', -1); dockRows();
+  deck.classList.add('dockTop'); layoutDock(); dockLayer('a', cur); dockLayer('b', -1); dockRows();
   T = {th: 0, k: 900, c: 60, be: 0, kb: 900, cb: 60};
   deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
   setFlip(cur); draw(); markCount();
@@ -728,8 +730,7 @@ function refreshData() { drawer.classList.toggle('mono', SV() < 4); loadApps(); 
 
 // sizing: five columns, icon about 56px on a 412px wide screen
 function sizeDock() {
-  bubPx = Math.round(Math.min(64, (innerWidth - 36 - 4 * 12) / 5));
-  document.documentElement.style.setProperty('--bub', bubPx + 'px');
+  dockIc = Math.floor(Math.min(84, (innerWidth - 2 * DOCK_MARGIN - 2 * DOCK_PAD - 4 * DOCK_GAP) / 5));
 }
 function sizeGrid() {
   const w = Math.min(innerWidth, 600) - 28, c = w / 5, ic = Math.round(Math.min(60, c * 0.72));
@@ -920,18 +921,19 @@ setTimeout(() => { refreshData(); requestAnimationFrame(buildGlass); }, 400);
 
 // ---------- Dock: 5 glass bubbles per page, up to 3 more rows when grown ----------
 const dockEl = $('dock');
-let dockOpen = false, pickSlot = null, appDrag = null, suppressClick = false, bubPx = 60;
-const slots = [];
+let dockOpen = false, pickSlot = null, appDrag = null, suppressClick = false, dockIc = 60, dockBase = 90, dockWant = 1;
+const DOCK_MARGIN = 10, DOCK_PAD = 12, DOCK_GAP = 10, ROW_EXTRA = 22;
+const drows = $('drows'), rowEls = [], slots = [];
 (() => {
   for (let r = 0; r < 4; r++) {
-    const row = document.createElement('div'); row.className = 'drow' + (r ? ' hide' : '');
+    const row = document.createElement('div'); row.className = 'drow' + (r ? ' off' : '');
     for (let c = 0; c < 5; c++) {
       const n = r * 5 + c, sl = document.createElement('div');
-      sl.className = 'slot lg glass vacant'; sl.dataset.n = n;
+      sl.className = 'slot vacant'; sl.dataset.n = n;
       sl.innerHTML = '<img class="a" alt=""><img class="b" alt="">';
       row.appendChild(sl); slots.push(sl);
     }
-    dockEl.appendChild(row);
+    drows.appendChild(row); rowEls.push(row);
   }
 })();
 const dockOf = i => { const p = pages[i]; if (!p) return []; if (!Array.isArray(p.dock)) p.dock = []; return p.dock; };
@@ -940,7 +942,7 @@ function setDock(i, n, key) { const d = dockOf(i); d[n] = key; save(); dockLayer
 const appByKey = key => apps.find(x => x.key === key) || (key && apps.length === 0 ? {key, pkg: key.split('/')[0], cls: key.split('/').slice(1).join('/')} : null);
 function iconSrc(a) {
   if (!a) return '';
-  if (SV() >= 3) return `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${Math.round(bubPx * 0.7 * (devicePixelRatio || 2))}&v=${iconVer}&k=${encodeURIComponent(SV() >= 4 ? S.getIconPack() : '')}`;
+  if (SV() >= 3) return `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${Math.round(dockIc * (devicePixelRatio || 2))}&v=${iconVer}&k=${encodeURIComponent(SV() >= 4 ? S.getIconPack() : '')}`;
   return S.getIcon ? S.getIcon(a.pkg, a.cls, 128) : '';
 }
 let layerPage = {a: -2, b: -2};
@@ -954,15 +956,26 @@ function dockLayer(which, i) {
   });
 }
 const usedRows = i => { const d = dockOf(i); let r = 0; d.forEach((k, n) => { if (k) r = Math.max(r, Math.floor(n / 5)); }); return r + 1; };
-function dockRows() {
-  const want = dockOpen ? 4 : Math.max(usedRows(cur), layerPage.b >= 0 ? usedRows(layerPage.b) : 1);
-  [...dockEl.children].forEach((row, r) => {
-    const show = r < want, was = !row.classList.contains('hide');
-    row.classList.toggle('hide', !show);
-    if (show && !was) { row.classList.remove('rev'); void row.offsetWidth; row.classList.add('rev'); }
-  });
-  if (dockOpen) requestAnimationFrame(buildGlass);
+// Panel = the black space under the card; icons as large as five fit across it
+function layoutDock() {
+  const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement);
+  const sab = insetOf('--sab');
+  const r = rectFor(pages[cur]);
+  const minH = dockIc + 2 * DOCK_PAD;
+  const top = r.card ? r.y + r.h + 10 : H - sab - 8 - minH;
+  dockBase = Math.max(minH, Math.round(H - sab - 8 - top));
+  const st = deck.style;
+  st.setProperty('--ic', dockIc + 'px'); st.setProperty('--rh0', dockBase + 'px');
+  st.setProperty('--rh', (dockIc + ROW_EXTRA) + 'px'); st.setProperty('--dpad', DOCK_PAD + 'px');
+  dockHeight();
 }
+function dockHeight() { deck.style.setProperty('--dh', (dockBase + (dockWant - 1) * (dockIc + ROW_EXTRA)) + 'px'); }
+function dockRows() {
+  dockWant = dockOpen ? 4 : Math.max(usedRows(cur), layerPage.b >= 0 ? usedRows(layerPage.b) : 1);
+  rowEls.forEach((row, r) => row.classList.toggle('off', r >= dockWant));
+  dockHeight();
+}
+dockEl.addEventListener('transitionend', e => { if (e.target === dockEl) buildGlass(); });
 function expandDock() { if (dockOpen) return; dockOpen = true; dockEl.classList.add('open'); S.vibrate(8); dockRows(); }
 function collapseDock() { if (!dockOpen) return; dockOpen = false; dockEl.classList.remove('open'); dockRows(); }
 function slotTap(n) {
@@ -1039,7 +1052,7 @@ function startAppDrag(key, x, y) {
 function moveAppDrag(x, y) {
   const d = appDrag; d.g.style.left = x + 'px'; d.g.style.top = y + 'px';
   const el = document.elementFromPoint(x, y), sl = el && el.closest && el.closest('.slot');
-  const n = sl && !sl.closest('.drow.hide') ? +sl.dataset.n : null;
+  const n = sl && !sl.closest('.drow.off') ? +sl.dataset.n : null;
   if (n !== d.hot) { if (d.hot != null) slots[d.hot].classList.remove('hot'); if (n != null) { slots[n].classList.add('hot'); S.vibrate(5); } d.hot = n; }
   // hold near a screen edge to move to the next or previous page
   const dir = x < 26 ? -1 : x > innerWidth - 26 ? 1 : 0;
