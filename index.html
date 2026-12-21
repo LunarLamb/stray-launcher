@@ -184,6 +184,8 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
 // Page set: Major Arcana cards on a black table, The Fool on the home page
 const PRESET = 'rws-4';
+// Top of each card's name box, as a fraction of card height
+const BOXF = [0.893, 0.8957, 0.9092, 0.8978, 0.8995, 0.8962, 0.8941, 0.8962, 0.8978, 0.8978, 0.8989, 0.8962, 0.8995, 0.9, 0.9157, 0.8924, 0.8892, 0.8968, 0.8951, 0.8957, 0.8908, 0.8951];
 // Corner radii of each card outline (TL, TR, BR, BL) at 1080px wide
 const RADII = [[42, 32, 41, 36], [32, 42, 34, 37], [40, 36, 38, 41], [38, 42, 43, 44], [32, 35, 39, 42], [44, 39, 37, 32], [33, 41, 38, 37], [42, 38, 34, 33], [39, 40, 44, 46], [44, 33, 38, 34], [39, 42, 37, 43], [34, 40, 39, 43], [43, 46, 42, 41], [35, 42, 41, 35], [37, 38, 39, 39], [35, 42, 32, 43], [44, 45, 38, 43], [44, 46, 38, 35], [40, 37, 43, 35], [39, 37, 41, 32], [40, 32, 38, 41], [37, 46, 32, 44]];
 const DECK = ["00_The_Fool","01_The_Magician","02_The_High_Priestess","03_The_Empress","04_The_Emperor","05_The_Hierophant","06_The_Lovers","07_The_Chariot","08_Strength","09_The_Hermit","10_Wheel_of_Fortune","11_Justice","12_The_Hanged_Man","13_Death","14_Temperance","15_The_Devil","16_The_Tower","17_The_Star","18_The_Moon","19_The_Sun","20_Judgement","21_The_World"];
@@ -238,6 +240,11 @@ async function urlFor(p) {
   }
   const r = p.rim ? await getWp(p.id + ':r').catch(() => null) : null;
   if (r) o.rim = URL.createObjectURL(r);
+  if (p.card && p.src) {
+    let v = await getWp(p.id + ':v').catch(() => null);
+    if (!v) { v = await get(p.src.replace(/\.jpg$/, '.rev.jpg')).catch(() => null); if (v) putWp(p.id + ':v', v).catch(() => {}); }
+    if (v) o.rev = URL.createObjectURL(v);
+  }
   return urls[p.id] || (urls[p.id] = o);
 }
 const decoded = new Set();
@@ -327,7 +334,8 @@ function skinFlip(i, o) {
     layoutEdges(t, k, sw, r, o, p);
     t.s.style.left = (k ? sw : 0) + 'px';
     t.s.style.width = (sw + (k < N - 1 ? 1.2 : 0)) + 'px';
-    t.f.style.backgroundImage = o.img ? `url(${o.img})` : 'none';
+    const face = p.rev && o.rev ? o.rev : o.img;
+    t.f.style.backgroundImage = face ? `url(${face})` : 'none';
     t.f.style.backgroundSize = `${r.w}px ${r.h}px`;
     t.f.style.backgroundPosition = `${-k * sw}px 0`;
     t.b.style.backgroundImage = `url(${BACK})`;
@@ -352,7 +360,8 @@ function skinUnder(i, o) {
   under.style.borderRadius = r.card && !o.mask ? r.w * 0.035 + 'px' : '0';
   under.style.webkitMaskImage = under.style.maskImage = o.mask ? `url(${o.mask})` : 'none';
   under.style.webkitMaskSize = under.style.maskSize = '100% 100%';
-  under.style.backgroundImage = o.img ? `url(${o.img})` : 'none'; under.style.display = '';
+  const face = p.rev && o.rev ? o.rev : o.img;
+  under.style.backgroundImage = face ? `url(${face})` : 'none'; under.style.display = '';
 }
 
 // Thickness: faces standing perpendicular to the card, following the rounded corners
@@ -610,6 +619,7 @@ function release(e) {
   if (d.slot != null) return slotTap(d.slot);
   if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
   if (dockOpen) return collapseDock();
+  if (nameBoxHit(d.x, d.y)) return toggleReverse();
   hiddenTap(d.x, d.y);
 }
 deck.addEventListener('pointerup', release);
@@ -1271,6 +1281,45 @@ function dropDrag() {
   }
   if (from.type === 'drawer') setTimeout(() => { if (!appDrag && h && h.type === 'slot') collapseDock(); }, 900);
   setTimeout(() => { if (!drawerOpen && !appDrag) refreshData(); }, 1000);
+}
+
+// ---------- Reversed cards: tap the name box to turn the art upside down (dark mode) ----------
+function boxIndex(p) { const i = DECK.findIndex(n => p && p.id === 'rws' + n.slice(0, 2)); return i; }
+function nameBoxHit(x, y) {
+  const p = pages[cur]; if (!p || !p.card) return false;
+  const i = boxIndex(p); if (i < 0) return false;
+  const r = rectFor(p);
+  return x >= r.x && x <= r.x + r.w && y >= r.y + BOXF[i] * r.h && y <= r.y + r.h;
+}
+let spinning = false;
+function toggleReverse() {
+  const p = pages[cur], o = urls[p.id];
+  if (spinning || !o || !o.rev) return;
+  spinning = true; S.vibrate(12);
+  const r = rectFor(p), by = BOXF[boxIndex(p)] * r.h;
+  const from = p.rev ? o.rev : o.img, to = p.rev ? o.img : o.rev;
+  const bg = (u, y) => `background:url(${u}) 0 ${-y}px/${r.w}px ${r.h}px no-repeat`;
+  const w = document.createElement('div');
+  w.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:5;pointer-events:none;` +
+    (o.mask ? `-webkit-mask:url(${o.mask}) 0 0/100% 100% no-repeat;mask:url(${o.mask}) 0 0/100% 100% no-repeat;` : `border-radius:${r.w * 0.035}px;overflow:hidden;`);
+  // art spins half a turn while it changes over; the name box just cross-fades
+  w.innerHTML = `<div style="position:absolute;left:0;right:0;top:0;height:${by}px;overflow:hidden;background:var(--table,#000)">
+      <div class="sp" style="position:absolute;inset:0">
+        <div class="o" style="position:absolute;inset:0;${bg(from, 0)}"></div>
+        <div class="n" style="position:absolute;inset:0;transform:rotate(180deg);opacity:0;${bg(to, 0)}"></div>
+      </div></div>
+    <div style="position:absolute;left:0;right:0;top:${by}px;bottom:0;overflow:hidden">
+      <div class="o" style="position:absolute;inset:0;${bg(from, by)}"></div>
+      <div class="n" style="position:absolute;inset:0;opacity:0;${bg(to, by)}"></div></div>`;
+  deck.appendChild(w);
+  const ease = 'cubic-bezier(.55,0,.25,1)', dur = 640;
+  w.querySelector('.sp').animate([{transform: 'rotate(0deg) scale(1)'}, {transform: 'rotate(90deg) scale(.84)'}, {transform: 'rotate(180deg) scale(1)'}], {duration: dur, easing: ease, fill: 'forwards'});
+  w.querySelectorAll('.o').forEach(e => e.animate([{opacity: 1}, {opacity: 1, offset: .3}, {opacity: 0, offset: .7}, {opacity: 0}], {duration: dur, fill: 'forwards'}));
+  w.querySelectorAll('.n').forEach(e => e.animate([{opacity: 0}, {opacity: 0, offset: .3}, {opacity: 1, offset: .7}, {opacity: 1}], {duration: dur, fill: 'forwards'}));
+  setTimeout(() => {
+    p.rev = !p.rev; save(); setFlip(cur);
+    requestAnimationFrame(() => requestAnimationFrame(() => { w.remove(); spinning = false; }));
+  }, dur);
 }
 
 // ---------- Top zone: free placement, hidden when put away ----------
