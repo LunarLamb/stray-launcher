@@ -13,13 +13,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .st>.f,.st>.b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat}
 .st>.f{transform:translateZ(calc(var(--t) / 2))}
 .st>.b{transform:rotateY(180deg) translateZ(calc(var(--t) / 2))}
-.ed{position:absolute;background:#d9cfb6}
-.ed.tp,.ed.bt{left:var(--li,0px);right:var(--ri,0px);height:var(--t);transform:rotateX(90deg)}
-.ed.tp{top:calc(var(--t) / -2)}
-.ed.bt{bottom:calc(var(--t) / -2)}
-.ed.sd{top:var(--ti,0px);bottom:var(--ti,0px);width:var(--t);transform:rotateY(90deg)}
-.ed.sd.l{left:calc(var(--t) / -2)}
-.ed.sd.r{right:calc(var(--t) / -2)}
+.ly{position:absolute;inset:0;background-color:#6e6352;background-repeat:no-repeat}
+.mk{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .st .lt{position:absolute;inset:0;background:#000;opacity:0}
 #count{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #count.on{opacity:1}
@@ -55,10 +50,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pages)); } c
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
 // Page set: Major Arcana cards on a black table, The Fool on the home page
-const PRESET = 'rws-3';
+const PRESET = 'rws-4';
 const DECK = ["00_The_Fool","01_The_Magician","02_The_High_Priestess","03_The_Empress","04_The_Emperor","05_The_Hierophant","06_The_Lovers","07_The_Chariot","08_Strength","09_The_Hermit","10_Wheel_of_Fortune","11_Justice","12_The_Hanged_Man","13_Death","14_Temperance","15_The_Devil","16_The_Tower","17_The_Star","18_The_Moon","19_The_Sun","20_Judgement","21_The_World"];
 const presetPending = localStorage.getItem('stray.preset') !== PRESET;
-if (presetPending) pages = DECK.map(n => ({id: 'rws' + n.slice(0, 2), wp: false, card: true, src: 'wp/' + n + '.jpg'}));
+if (presetPending) pages = DECK.map(n => ({id: 'rws' + n.slice(0, 2), wp: false, card: true, src: 'wp/' + n + '.jpg', mask: 'wp/' + n + '.mask.png', rim: 'wp/' + n + '.rim.jpg'}));
 
 // ---------- Storage ----------
 let dbp;
@@ -75,22 +70,36 @@ const getWp = id => idb('readonly', s => s.get(id));
 const putWp = (id, b) => idb('readwrite', s => s.put(b, id));
 const delWp = id => idb('readwrite', s => s.delete(id));
 const urls = {};
+const get = async u => { const r = await fetch(u, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); return r.blob(); };
 async function fetchWp(p) {
-  const r = await fetch(p.src, {cache: 'no-cache'});
-  if (!r.ok) throw new Error(r.status);
-  const b = await r.blob();
+  const b = await get(p.src);
+  if (p.mask) await putWp(p.id + ':m', await get(p.mask));
+  if (p.rim) await putWp(p.id + ':r', await get(p.rim));
   await putWp(p.id, b); p.wp = true; save();
   return b;
 }
+// Mirror the card outline for the back face
+async function flipped(blob) {
+  const bm = await createImageBitmap(blob), c = document.createElement('canvas');
+  c.width = bm.width; c.height = bm.height;
+  const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(bm, 0, 0);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
 async function urlFor(p) {
-  if (!p || (!p.wp && !p.src)) return '';
+  if (!p || (!p.wp && !p.src)) return null;
   if (urls[p.id]) return urls[p.id];
   let b = p.wp ? await getWp(p.id).catch(() => null) : null;
   if (!b && p.src) b = await fetchWp(p).catch(() => null);
-  if (!b) return '';
-  return urls[p.id] || (urls[p.id] = URL.createObjectURL(b));
+  if (!b) return null;
+  if (urls[p.id]) return urls[p.id];
+  const o = {img: URL.createObjectURL(b)};
+  const m = p.mask ? await getWp(p.id + ':m').catch(() => null) : null;
+  if (m) { o.mask = URL.createObjectURL(m); o.maskB = URL.createObjectURL(await flipped(m)); }
+  const r = p.rim ? await getWp(p.id + ':r').catch(() => null) : null;
+  if (r) o.rim = URL.createObjectURL(r);
+  return urls[p.id] || (urls[p.id] = o);
 }
-function forget(p) { if (urls[p.id]) { URL.revokeObjectURL(urls[p.id]); delete urls[p.id]; } }
+function forget(p) { const o = urls[p.id]; if (o) { Object.values(o).forEach(u => URL.revokeObjectURL(u)); delete urls[p.id]; } }
 
 // ---------- Card back, drawn once ----------
 const BACK = (() => {
@@ -107,22 +116,26 @@ const BACK = (() => {
   g.beginPath(); g.arc(W / 2, H / 2, 42, 0, 7); g.fillStyle = '#d8b46a'; g.fill();
   g.strokeStyle = '#b8975a'; g.lineWidth = 3; g.strokeRect(22, 22, W - 44, H - 44);
   g.strokeStyle = '#6e5a36'; g.lineWidth = 1.5; g.strokeRect(32, 32, W - 64, H - 64);
+  for (const [x0, y0, x1, y1] of [[0, 0, 18, 0], [W, 0, W - 18, 0], [0, 0, 0, 18], [0, H, 0, H - 18]]) {
+    const lg = g.createLinearGradient(x0, y0, x1, y1);
+    lg.addColorStop(0, 'rgba(70,58,42,.45)'); lg.addColorStop(1, 'rgba(70,58,42,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  }
   return c.toDataURL('image/jpeg', 0.9);
 })();
 
 // ---------- Bendy card made of strips ----------
-const N = 14, CARD_AR = 1080 / 1850;
+const N = 14, LAYERS = 4, CARD_AR = 1080 / 1850;
 const strips = [];
 (() => {
   let parent = flip;
   for (let i = 0; i < N; i++) {
     const s = document.createElement('div'); s.className = 'st';
-    s.innerHTML = '<div class="f"><div class="lt"></div></div><div class="b"><div class="lt"></div></div>' +
-      '<div class="ed tp"></div><div class="ed bt"></div>' +
-      (i === 0 ? '<div class="ed sd l"></div>' : '') + (i === N - 1 ? '<div class="ed sd r"></div>' : '');
+    s.innerHTML = '<div class="f mk"><div class="lt"></div></div><div class="b mk"><div class="lt"></div></div>' +
+      Array.from({length: LAYERS}, (_, j) => `<div class="ly mk" style="transform:translateZ(calc(var(--t) * ${((j + 1) / (LAYERS + 1) - 0.5).toFixed(3)}))"></div>`).join('');
     parent.appendChild(s);
     strips.push({s, f: s.children[0], b: s.children[1], lf: s.children[0].firstChild, lb: s.children[1].firstChild,
-      eds: [...s.querySelectorAll(':scope > .ed')]});
+      eds: [...s.querySelectorAll(':scope > .ly')]});
     parent = s;
   }
 })();
@@ -137,24 +150,34 @@ async function setFlip(i) {
   flipIdx = i;
   const p = pages[i], r = rectFor(p), sw = r.w / N, rad = r.card ? r.w * 0.035 : 0;
   place(flip, r);
-  const u = await urlFor(p);
+  const o = await urlFor(p) || {};
   if (flipIdx !== i) return;
+  const rad0 = o.mask ? 0 : rad;
+  const mk = (el, url, pos) => {
+    el.style.webkitMaskImage = el.style.maskImage = url ? `url(${url})` : 'none';
+    el.style.webkitMaskSize = el.style.maskSize = `${r.w}px ${r.h}px`;
+    el.style.webkitMaskPosition = el.style.maskPosition = pos;
+  };
   strips.forEach((t, k) => {
+    const fpos = `${-k * sw}px 0`, bpos = `${-(N - 1 - k) * sw}px 0`;
+    mk(t.f, o.mask, fpos); mk(t.b, o.maskB, bpos);
+    for (const e of t.eds) {
+      mk(e, o.mask, fpos);
+      e.style.backgroundImage = o.rim ? `url(${o.rim})` : 'none';
+      e.style.backgroundSize = `${r.w}px ${r.h}px`; e.style.backgroundPosition = fpos;
+      e.style.borderRadius = `${k === 0 ? rad0 : 0}px ${k === N - 1 ? rad0 : 0}px ${k === N - 1 ? rad0 : 0}px ${k === 0 ? rad0 : 0}px`;
+    }
     t.s.style.left = (k ? sw : 0) + 'px';
-    t.s.style.width = (sw + (k < N - 1 ? 0.7 : 0)) + 'px';
-    t.f.style.backgroundImage = u ? `url(${u})` : 'none';
+    t.s.style.width = (sw + (k < N - 1 ? 1.2 : 0)) + 'px';
+    t.f.style.backgroundImage = o.img ? `url(${o.img})` : 'none';
     t.f.style.backgroundSize = `${r.w}px ${r.h}px`;
     t.f.style.backgroundPosition = `${-k * sw}px 0`;
     t.b.style.backgroundImage = `url(${BACK})`;
     t.b.style.backgroundSize = `${r.w}px ${r.h}px`;
     t.b.style.backgroundPosition = `${-(N - 1 - k) * sw}px 0`;
-    const L = k === 0, R = k === N - 1;
+    const L = k === 0, R = k === N - 1, rad = rad0;
     t.f.style.borderRadius = `${L ? rad : 0}px ${R ? rad : 0}px ${R ? rad : 0}px ${L ? rad : 0}px`;
     t.b.style.borderRadius = `${R ? rad : 0}px ${L ? rad : 0}px ${L ? rad : 0}px ${R ? rad : 0}px`;
-    // Keep the thickness edges inside the rounded corners
-    t.s.style.setProperty('--li', (L ? rad : 0) + 'px');
-    t.s.style.setProperty('--ri', (R ? rad : 0) + 'px');
-    t.s.style.setProperty('--ti', rad + 'px');
   });
 }
 let underIdx = -1;
@@ -162,10 +185,13 @@ async function setUnder(i) {
   underIdx = i;
   if (i < 0 || !pages[i]) { under.style.display = 'none'; return; }
   const p = pages[i], r = rectFor(p);
-  place(under, r); under.style.borderRadius = r.card ? r.w * 0.035 + 'px' : '0';
-  const u = await urlFor(p);
+  place(under, r);
+  const o = await urlFor(p) || {};
   if (underIdx !== i) return;
-  under.style.backgroundImage = u ? `url(${u})` : 'none'; under.style.display = '';
+  under.style.borderRadius = r.card && !o.mask ? r.w * 0.035 + 'px' : '0';
+  under.style.webkitMaskImage = under.style.maskImage = o.mask ? `url(${o.mask})` : 'none';
+  under.style.webkitMaskSize = under.style.maskSize = '100% 100%';
+  under.style.backgroundImage = o.img ? `url(${o.img})` : 'none'; under.style.display = '';
 }
 
 // th = hinge angle (left screen edge), be = total bend spread across the strips
@@ -181,8 +207,8 @@ function draw() {
     const shade = Math.min(0.75, (1 - Math.cos(cum * Math.PI / 180)) * 0.6);
     strips[k].lf.style.opacity = shade.toFixed(3);
     strips[k].lb.style.opacity = shade.toFixed(3);
-    const edge = 0.55 + 0.45 * Math.abs(Math.sin(cum * Math.PI / 180));
-    for (const e of strips[k].eds) e.style.filter = `brightness(${edge.toFixed(3)})`;
+    const sn = Math.abs(Math.sin(cum * Math.PI / 180)), edge = 0.6 + 0.3 * sn;
+    for (const e of strips[k].eds) { e.style.visibility = sn < 0.06 ? 'hidden' : ''; e.style.filter = `brightness(${edge.toFixed(3)})`; }
   }
   underSh.style.opacity = mode ? (0.6 * Math.max(0, Math.cos(Math.min(90, Math.abs(th)) * Math.PI / 180))).toFixed(3) : 0;
 }
@@ -328,7 +354,7 @@ sheet.addEventListener('click', async e => {
     if (S.version() < 2) { S.toast('Install the shell v2 APK to pick images'); return; }
     fileIn.value = ''; fileIn.click();
   } else if (a === 'clear') {
-    p.wp = false; p.card = false; delete p.src; save(); await delWp(p.id).catch(() => {}); forget(p); idle();
+    p.wp = false; p.card = false; delete p.src; delete p.mask; delete p.rim; save(); await delWp(p.id).catch(() => {}); forget(p); idle();
   } else if (a === 'system') {
     S.wallpaperPicker();
   } else if (a === 'add') {
@@ -361,8 +387,7 @@ fileIn.addEventListener('change', async () => {
   try {
     const b = await shrink(f);
     await putWp(p.id, b); forget(p);
-    urls[p.id] = URL.createObjectURL(b);
-    p.wp = true; p.card = false; delete p.src; save(); idle();
+    p.wp = true; p.card = false; delete p.src; delete p.mask; delete p.rim; save(); idle();
   } catch (e) { S.toast("Couldn't use that image"); }
 });
 
