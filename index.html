@@ -4,26 +4,18 @@
 <style>
 :root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif;color:#eee}
-#deck{position:fixed;inset:0;perspective:1700px;touch-action:none;overflow:hidden}
-.face{position:absolute;inset:0;background:center/cover no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#under{transform:translateZ(0)}
-#shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
-#flip{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform}
-#flip .front .gloss{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);opacity:0}
-#flip .back{transform:rotateY(180deg);background:#15121d;overflow:hidden}
-.back::before{content:"";position:absolute;inset:14px;border:2px solid #b8975a;border-radius:10px;box-shadow:inset 0 0 0 6px #15121d,inset 0 0 0 7px #6e5a36;
-  background:
-   radial-gradient(circle at 50% 50%,#d8b46a 0 7%,transparent 7.4%),
-   radial-gradient(circle at 50% 50%,transparent 0 11%,#b8975a 11.3% 11.8%,transparent 12.1%),
-   radial-gradient(circle at 50% 50%,transparent 0 17%,#6e5a36 17.3% 17.7%,transparent 18%),
-   repeating-conic-gradient(from 0deg at 50% 50%,rgba(184,151,90,.18) 0 4deg,transparent 4deg 15deg),
-   repeating-linear-gradient(45deg,rgba(184,151,90,.07) 0 1px,transparent 1px 22px),
-   repeating-linear-gradient(-45deg,rgba(184,151,90,.07) 0 1px,transparent 1px 22px),
-   radial-gradient(ellipse at 50% 50%,#2a2238,#15121d 75%)}
-.back::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);opacity:var(--bshade,0)}
+#deck{position:fixed;inset:0;perspective:1400px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
+#deck.table{background:#000}
+#under{position:absolute;background:center/100% 100% no-repeat;overflow:hidden}
+#under .sh{position:absolute;inset:0;background:#000;opacity:0}
+#flip{position:absolute;transform-style:preserve-3d;transform-origin:0 50%}
+.st{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
+.st>.f,.st>.b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat}
+.st>.b{transform:rotateY(180deg)}
+.st .lt{position:absolute;inset:0;background:#000;opacity:0}
 #count{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #count.on{opacity:1}
-#count b{font-size:13px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:12px}
+#count b{font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:12px}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
 #sheet{position:fixed;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);transition:transform .22s ease}
 body.menu #scrim{opacity:1;pointer-events:auto}
@@ -35,11 +27,7 @@ body.menu #sheet{transform:none}
 #sheet hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:4px 10px}
 </style>
 </head><body>
-<div id="deck">
-  <div id="under" class="face"></div>
-  <div id="shade"></div>
-  <div id="flip"><div class="face front"><div class="gloss"></div></div><div class="face back"></div></div>
-</div>
+<div id="deck"><div id="under"><div class="sh"></div></div><div id="flip"></div></div>
 <div id="count"><b></b></div>
 <div id="scrim"></div>
 <div id="sheet"></div>
@@ -48,8 +36,7 @@ body.menu #sheet{transform:none}
 const S = window.Shell || {version:()=>0, vibrate(){}, config(){}, wallpaperPicker(){}, toast:m=>console.log(m)};
 const KEY = 'stray.pages';
 const $ = id => document.getElementById(id);
-const deck = $('deck'), under = $('under'), shade = $('shade'), flip = $('flip'),
-      front = flip.querySelector('.front'), back = flip.querySelector('.back'), gloss = flip.querySelector('.gloss'),
+const deck = $('deck'), under = $('under'), underSh = under.firstElementChild, flip = $('flip'),
       count = $('count'), sheet = $('sheet'), fileIn = $('file');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -59,16 +46,13 @@ if (!Array.isArray(pages) || !pages.length) pages = [{id: uid(), wp: false}];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pages)); } catch (e) {} };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
-// Page set: Major Arcana, The Fool on the home page
-const PRESET = 'rws-2';
+// Page set: Major Arcana cards on a black table, The Fool on the home page
+const PRESET = 'rws-3';
 const DECK = ["00_The_Fool","01_The_Magician","02_The_High_Priestess","03_The_Empress","04_The_Emperor","05_The_Hierophant","06_The_Lovers","07_The_Chariot","08_Strength","09_The_Hermit","10_Wheel_of_Fortune","11_Justice","12_The_Hanged_Man","13_Death","14_Temperance","15_The_Devil","16_The_Tower","17_The_Star","18_The_Moon","19_The_Sun","20_Judgement","21_The_World"];
 const presetPending = localStorage.getItem('stray.preset') !== PRESET;
-if (presetPending) {
-  const had = new Set(pages.filter(p => p.wp).map(p => p.id));
-  pages = DECK.map(n => { const id = 'rws' + n.slice(0, 2); return {id, wp: had.has(id), src: 'wp/' + n + '.jpg'}; });
-}
+if (presetPending) pages = DECK.map(n => ({id: 'rws' + n.slice(0, 2), wp: false, card: true, src: 'wp/' + n + '.jpg'}));
 
-// Wallpaper images live in IndexedDB, keyed by page id
+// ---------- Storage ----------
 let dbp;
 const db = () => dbp || (dbp = new Promise((res, rej) => {
   const r = indexedDB.open('stray', 1);
@@ -83,7 +67,6 @@ const getWp = id => idb('readonly', s => s.get(id));
 const putWp = (id, b) => idb('readwrite', s => s.put(b, id));
 const delWp = id => idb('readwrite', s => s.delete(id));
 const urls = {};
-
 async function fetchWp(p) {
   const r = await fetch(p.src, {cache: 'no-cache'});
   if (!r.ok) throw new Error(r.status);
@@ -99,58 +82,170 @@ async function urlFor(p) {
   if (!b) return '';
   return urls[p.id] || (urls[p.id] = URL.createObjectURL(b));
 }
-async function show(el, i) {
-  el.dataset.i = i;
-  const u = await urlFor(pages[i]);
-  if (el.dataset.i == i) el.style.backgroundImage = u ? `url(${u})` : '';
-}
-// Keep neighbors ready so a flip never shows a blank card
-function warm() { [cur - 1, cur + 1].forEach(i => { if (pages[i]) urlFor(pages[i]); }); }
+function forget(p) { if (urls[p.id]) { URL.revokeObjectURL(urls[p.id]); delete urls[p.id]; } }
 
-// ---------- Deck ----------
-let cur = 0, mode = null, angle = 0, busy = false;
-function setAngle(a) {
-  angle = a;
-  const t = Math.min(1, Math.abs(a) / 180);
-  // Turn the card over in place while sliding it off to the left, lifted slightly mid-flip
-  flip.style.transform = `translateX(${(-t * t * innerWidth * 1.08).toFixed(1)}px) translateZ(${(Math.sin(t * Math.PI) * 120).toFixed(1)}px) rotateY(${a}deg) scale(${(1 - 0.1 * Math.sin(t * Math.PI)).toFixed(4)})`;
-  shade.style.opacity = mode ? (0.55 * (1 - t)).toFixed(3) : 0;
-  gloss.style.opacity = (Math.min(1, Math.abs(a) / 90)).toFixed(3);
-  back.style.setProperty('--bshade', (Math.max(0, 1 - (Math.abs(a) - 90) / 90)).toFixed(3));
+// ---------- Card back, drawn once ----------
+const BACK = (() => {
+  const c = document.createElement('canvas'), W = 540, H = 925; c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, H * 0.6);
+  bg.addColorStop(0, '#2b2239'); bg.addColorStop(1, '#141019');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, H / 2); g.fillStyle = 'rgba(184,151,90,.16)';
+  for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, -H); g.lineTo(9, -H); g.fill(); }
+  g.restore();
+  const ring = (r, w, col) => { g.beginPath(); g.arc(W / 2, H / 2, r, 0, 7); g.lineWidth = w; g.strokeStyle = col; g.stroke(); };
+  ring(92, 2, '#6e5a36'); ring(66, 3, '#b8975a');
+  g.beginPath(); g.arc(W / 2, H / 2, 42, 0, 7); g.fillStyle = '#d8b46a'; g.fill();
+  g.strokeStyle = '#b8975a'; g.lineWidth = 3; g.strokeRect(22, 22, W - 44, H - 44);
+  g.strokeStyle = '#6e5a36'; g.lineWidth = 1.5; g.strokeRect(32, 32, W - 64, H - 64);
+  return c.toDataURL('image/jpeg', 0.9);
+})();
+
+// ---------- Bendy card made of strips ----------
+const N = 14, CARD_AR = 1080 / 1850;
+const strips = [];
+(() => {
+  let parent = flip;
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('div'); s.className = 'st';
+    s.innerHTML = '<div class="f"><div class="lt"></div></div><div class="b"><div class="lt"></div></div>';
+    parent.appendChild(s);
+    strips.push({s, f: s.children[0], b: s.children[1], lf: s.children[0].firstChild, lb: s.children[1].firstChild});
+    parent = s;
+  }
+})();
+function rectFor(p) {
+  const W = innerWidth, H = innerHeight;
+  if (p && p.card) { const h = Math.min(H, W / CARD_AR); return {x: 0, y: (H - h) / 2, w: W, h, card: true}; }
+  return {x: 0, y: 0, w: W, h: H, card: false};
 }
-function idle() {
-  mode = null; show(front, cur); under.style.backgroundImage = ''; delete under.dataset.i;
-  setAngle(0); markCount(); warm();
+function place(el, r) { Object.assign(el.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'}); }
+let flipIdx = -1;
+async function setFlip(i) {
+  flipIdx = i;
+  const p = pages[i], r = rectFor(p), sw = r.w / N, rad = r.card ? r.w * 0.035 : 0;
+  place(flip, r);
+  const u = await urlFor(p);
+  if (flipIdx !== i) return;
+  strips.forEach((t, k) => {
+    t.s.style.left = (k ? sw : 0) + 'px';
+    t.s.style.width = (sw + (k < N - 1 ? 0.7 : 0)) + 'px';
+    t.f.style.backgroundImage = u ? `url(${u})` : 'none';
+    t.f.style.backgroundSize = `${r.w}px ${r.h}px`;
+    t.f.style.backgroundPosition = `${-k * sw}px 0`;
+    t.b.style.backgroundImage = `url(${BACK})`;
+    t.b.style.backgroundSize = `${r.w}px ${r.h}px`;
+    t.b.style.backgroundPosition = `${-(N - 1 - k) * sw}px 0`;
+    const L = k === 0, R = k === N - 1;
+    t.f.style.borderRadius = `${L ? rad : 0}px ${R ? rad : 0}px ${R ? rad : 0}px ${L ? rad : 0}px`;
+    t.b.style.borderRadius = `${R ? rad : 0}px ${L ? rad : 0}px ${L ? rad : 0}px ${R ? rad : 0}px`;
+  });
 }
-function begin(dir) {
-  if (dir > 0 && cur < pages.length - 1) { mode = 'fwd'; show(front, cur); show(under, cur + 1); setAngle(0); return true; }
-  if (dir < 0 && cur > 0) { mode = 'back'; show(front, cur - 1); show(under, cur); setAngle(-180); return true; }
+let underIdx = -1;
+async function setUnder(i) {
+  underIdx = i;
+  if (i < 0 || !pages[i]) { under.style.display = 'none'; return; }
+  const p = pages[i], r = rectFor(p);
+  place(under, r); under.style.borderRadius = r.card ? r.w * 0.035 + 'px' : '0';
+  const u = await urlFor(p);
+  if (underIdx !== i) return;
+  under.style.backgroundImage = u ? `url(${u})` : 'none'; under.style.display = '';
+}
+
+// th = hinge angle (left screen edge), be = total bend spread across the strips
+let th = 0, be = 0;
+const SUMW = N * (N - 1) / 2;
+function draw() {
+  flip.style.transform = `rotateY(${th.toFixed(2)}deg)`;
+  let cum = th;
+  for (let k = 0; k < N; k++) {
+    const a = k ? be * k / SUMW : 0;
+    cum += a;
+    if (k) strips[k].s.style.transform = `rotateY(${a.toFixed(2)}deg)`;
+    const shade = Math.min(0.75, (1 - Math.cos(cum * Math.PI / 180)) * 0.6);
+    strips[k].lf.style.opacity = shade.toFixed(3);
+    strips[k].lb.style.opacity = shade.toFixed(3);
+  }
+  underSh.style.opacity = mode ? (0.6 * Math.max(0, Math.cos(Math.min(90, Math.abs(th)) * Math.PI / 180))).toFixed(3) : 0;
+}
+
+// ---------- Spring physics ----------
+let cur = 0, mode = null, phase = null;
+let vth = 0, vbe = 0, T = {th: 0, k: 900, c: 60, be: 0, kb: 900, cb: 60}, raf = 0, last = 0;
+function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+function tick(now) {
+  const dt = Math.min(0.034, (now - last) / 1000); last = now;
+  const n = 4, h = dt / n;
+  for (let i = 0; i < n; i++) {
+    vth += (T.k * (T.th - th) - T.c * vth) * h; th += vth * h;
+    vbe += (T.kb * (T.be - be) - T.cb * vbe) * h; be += vbe * h;
+  }
+  draw();
+  if (settle()) { raf = 0; return; }
+  raf = requestAnimationFrame(tick);
+}
+const still = () => Math.abs(th - T.th) < 0.4 && Math.abs(vth) < 6 && Math.abs(be - T.be) < 0.4 && Math.abs(vbe) < 6;
+function settle() {
+  if (phase === 'drag') return false;
+  if (phase === 'give' && mode === 'fwd' && th <= -175) { cur++; idle(); return true; }
+  if (phase === 'return' && mode === 'back' && th <= -175) { idle(); return true; }
+  if (still()) { if (phase === 'give' && mode === 'back') cur--; idle(); return true; }
   return false;
 }
-function tween(to, done) {
-  busy = true;
-  const from = angle, dur = Math.max(140, Math.min(420, Math.abs(to - from) * 2.6)), t0 = performance.now();
-  const step = now => {
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    setAngle(from + (to - from) * e);
-    if (k < 1) requestAnimationFrame(step); else { busy = false; done(); }
-  };
-  requestAnimationFrame(step);
+function idle() {
+  mode = null; phase = null; th = 0; be = 0; vth = 0; vbe = 0;
+  T = {th: 0, k: 900, c: 60, be: 0, kb: 900, cb: 60};
+  deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
+  setFlip(cur); setUnder(-1); draw(); markCount();
+  [cur - 1, cur + 1].forEach(i => { if (pages[i]) urlFor(pages[i]); });
 }
-function finish(commit) {
-  if (mode === 'fwd') tween(commit ? -180 : 0, () => { if (commit) cur++; idle(); });
-  else if (mode === 'back') tween(commit ? 0 : -180, () => { if (commit) cur--; idle(); });
+function begin(dir) {
+  if (dir > 0 && cur < pages.length - 1) { mode = 'fwd'; setFlip(cur); setUnder(cur + 1); th = 0; }
+  else if (dir < 0 && cur > 0) { mode = 'back'; setFlip(cur - 1); setUnder(cur); th = -90; }
+  else return false;
+  be = 0; vth = 0; vbe = 0; phase = 'drag';
+  T = {th, k: 700, c: 52, be: 0, kb: 600, cb: 40};
+  deck.classList.add('table');
+  draw(); return true;
 }
-function goto(i) { cur = Math.max(0, Math.min(pages.length - 1, i)); idle(); }
+// Pull distance at which the card gives and snaps over
+const GIVE_F = 0.42, GIVE_B = 0.45;
+function dragTo(d) {
+  if (mode === 'fwd') {
+    const u = d / GIVE_F;
+    if (u >= 1) return give();
+    T.th = -42 * Math.pow(u, 1.25); T.be = -62 * Math.pow(u, 0.85);
+  } else {
+    const u = d / GIVE_B;
+    if (u >= 1) return give();
+    T.th = -Math.acos(Math.min(1, d * 1.25)) * 180 / Math.PI; T.be = -30 * u;
+  }
+}
+function give() {
+  if (phase !== 'drag') return;
+  phase = 'give'; down && (down.done = true);
+  if (mode === 'fwd') { T = {th: -186, k: 150, c: 14, be: 0, kb: 520, cb: 7}; vth -= 90; }
+  else { T = {th: 0, k: 210, c: 15, be: 0, kb: 230, cb: 6}; vth += 140; vbe += 220; }
+  S.vibrate(8); run();
+}
+function letGo(v) {
+  if (phase !== 'drag') return;
+  if (mode === 'fwd' ? v < -0.55 : v > 0.55) return give();
+  phase = 'return';
+  T = mode === 'fwd' ? {th: 0, k: 300, c: 13, be: 0, kb: 320, cb: 9} : {th: -186, k: 320, c: 30, be: 0, kb: 300, cb: 20};
+  run();
+}
+function goto(i) { cancelAnimationFrame(raf); raf = 0; cur = Math.max(0, Math.min(pages.length - 1, i)); idle(); }
 
 let cT;
 function markCount() { count.querySelector('b').textContent = `${cur + 1} / ${pages.length}`; }
 function flashCount() { if (pages.length < 2) return; markCount(); count.classList.add('on'); clearTimeout(cT); cT = setTimeout(() => count.classList.remove('on'), 1200); }
 
-// ---------- Gestures: drag to flip, long-press for menu ----------
+// ---------- Gestures ----------
 let down = null, lp = null;
 deck.addEventListener('pointerdown', e => {
-  if (busy || document.body.classList.contains('menu') || down) return;
+  if (phase || document.body.classList.contains('menu') || down) return;
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0};
   deck.setPointerCapture(e.pointerId);
   lp = setTimeout(() => { if (down && !down.dir) { down = null; openMenu(); } }, 550);
@@ -162,29 +257,24 @@ deck.addEventListener('pointermove', e => {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
       down.dir = dx < 0 ? 1 : -1;
-      if (!begin(down.dir)) down.dir = 2; // at the end of the deck
-      else flashCount();
+      if (!begin(down.dir)) down.dir = 2; else { flashCount(); run(); }
     } else return;
   }
   const dt = Math.max(1, e.timeStamp - down.lt);
   down.v = 0.7 * down.v + 0.3 * ((e.clientX - down.lx) / dt);
   down.lx = e.clientX; down.lt = e.timeStamp;
-  const w = innerWidth;
-  if (mode === 'fwd') setAngle(Math.max(-180, Math.min(0, dx / w * 200)));
-  else if (mode === 'back') setAngle(Math.max(-180, Math.min(0, -180 + dx / w * 200)));
+  if (phase === 'drag' && !down.done) dragTo(Math.max(0, mode === 'fwd' ? -dx : dx) / innerWidth);
 });
 function release(e) {
   if (!down || (e && e.pointerId !== down.id)) return;
   clearTimeout(lp);
   const v = down.v; down = null;
-  if (!mode) return;
-  const p = Math.abs(angle) / 180;
-  if (mode === 'fwd') finish(v < -0.35 || (v <= 0.35 && p > 0.4));
-  else finish(v > 0.35 || (v >= -0.35 && p < 0.6));
+  letGo(v);
 }
 deck.addEventListener('pointerup', release);
 deck.addEventListener('pointercancel', release);
 addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('resize', () => { if (!phase) idle(); });
 
 // ---------- Menu ----------
 function openMenu() {
@@ -203,9 +293,6 @@ function openMenu() {
 }
 function closeMenu() { document.body.classList.remove('menu'); }
 $('scrim').addEventListener('click', closeMenu);
-function forget(p) {
-  if (urls[p.id]) { URL.revokeObjectURL(urls[p.id]); delete urls[p.id]; }
-}
 
 sheet.addEventListener('click', async e => {
   const a = e.target.dataset && e.target.dataset.a; if (!a) return;
@@ -215,7 +302,7 @@ sheet.addEventListener('click', async e => {
     if (S.version() < 2) { S.toast('Install the shell v2 APK to pick images'); return; }
     fileIn.value = ''; fileIn.click();
   } else if (a === 'clear') {
-    p.wp = false; delete p.src; save(); await delWp(p.id).catch(() => {}); forget(p); idle();
+    p.wp = false; p.card = false; delete p.src; save(); await delWp(p.id).catch(() => {}); forget(p); idle();
   } else if (a === 'system') {
     S.wallpaperPicker();
   } else if (a === 'add') {
@@ -249,22 +336,19 @@ fileIn.addEventListener('change', async () => {
     const b = await shrink(f);
     await putWp(p.id, b); forget(p);
     urls[p.id] = URL.createObjectURL(b);
-    p.wp = true; delete p.src; save(); idle();
+    p.wp = true; p.card = false; delete p.src; save(); idle();
   } catch (e) { S.toast("Couldn't use that image"); }
 });
 
 window.onBack = () => closeMenu();
-window.onHomePressed = () => { closeMenu(); if (!busy) goto(0); };
+window.onHomePressed = () => { closeMenu(); if (!phase) goto(0); };
 
 (async () => {
   if (presetPending) {
-    const keep = new Set(pages.map(p => p.id));
-    const keys = await idb('readonly', s => s.getAllKeys()).catch(() => []);
-    for (const k of keys || []) if (!keep.has(k)) await delWp(k).catch(() => {});
+    await idb('readwrite', s => s.clear()).catch(() => {});
     save(); localStorage.setItem('stray.preset', PRESET);
   }
   idle();
-  // Store every hosted wallpaper locally in the background
   for (const p of pages) if (p.src && !p.wp) await fetchWp(p).catch(() => {});
 })();
 </script>
