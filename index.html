@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #dots.on{opacity:1}
 #dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
 #dots i.cur{background:#fff}
+#dots b{font-size:13px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:12px}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
 #sheet{position:fixed;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);transition:transform .22s ease}
 body.menu #scrim{opacity:1;pointer-events:auto}
@@ -38,6 +39,12 @@ let pages;
 try { pages = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!Array.isArray(pages) || !pages.length) pages = [{id: uid(), wp: false}];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pages)); } catch (e) {} };
+
+// One-time page set: Rider-Waite deck, The Fool on the home page
+const PRESET = 'rws-1';
+const DECK = ["00_The_Fool", "01_The_Magician", "02_The_High_Priestess", "03_The_Empress", "04_The_Emperor", "05_The_Hierophant", "06_The_Lovers", "07_The_Chariot", "08_Strength", "09_The_Hermit", "10_Wheel_of_Fortune", "11_Justice", "12_The_Hanged_Man", "13_Death", "14_Temperance", "15_The_Devil", "16_The_Tower", "17_The_Star", "18_The_Moon", "19_The_Sun", "20_Judgement", "21_The_World", "22_Ace_of_Wands", "23_Two_of_Wands", "24_Three_of_Wands", "25_Four_of_Wands", "26_Five_of_Wands", "27_Six_of_Wands", "28_Seven_of_Wands", "29_Eight_of_Wands", "30_Nine_of_Wands", "31_Ten_of_Wands", "32_Page_of_Wands", "33_Knight_of_Wands", "34_Queen_of_Wands", "35_King_of_Wands", "36_Ace_of_Cups", "37_Two_of_Cups", "38_Three_of_Cups", "39_Four_of_Cups", "40_Five_of_Cups", "41_Six_of_Cups", "42_Seven_of_Cups", "43_Eight_of_Cups", "44_Nine_of_Cups", "45_Ten_of_Cups", "46_Page_of_Cups", "47_Knight_of_Cups", "48_Queen_of_Cups", "49_King_of_Cups", "50_Ace_of_Swords", "51_Two_of_Swords", "52_Three_of_Swords", "53_Four_of_Swords", "54_Five_of_Swords", "55_Six_of_Swords", "56_Seven_of_Swords", "57_Eight_of_Swords", "58_Nine_of_Swords", "59_Ten_of_Swords", "60_Page_of_Swords", "61_Knight_of_Swords", "62_Queen_of_Swords", "63_King_of_Swords", "64_Ace_of_Pentacles", "65_Two_of_Pentacles", "66_Three_of_Pentacles", "67_Four_of_Pentacles", "68_Five_of_Pentacles", "69_Six_of_Pentacles", "70_Seven_of_Pentacles", "71_Eight_of_Pentacles", "72_Nine_of_Pentacles", "73_Ten_of_Pentacles", "74_Page_of_Pentacles", "75_Knight_of_Pentacles", "76_Queen_of_Pentacles", "77_King_of_Pentacles"];
+const presetPending = localStorage.getItem('stray.preset') !== PRESET;
+if (presetPending) pages = DECK.map(n => ({id: 'rws' + n.slice(0, 2), wp: false, src: 'wp/' + n + '.jpg'}));
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
 // Wallpaper images live in IndexedDB, keyed by page id
@@ -56,27 +63,51 @@ const putWp = (id, b) => idb('readwrite', s => s.put(b, id));
 const delWp = id => idb('readwrite', s => s.delete(id));
 const urls = {};
 
+// Pull a hosted wallpaper into local storage so it works offline
+async function fetchWp(p) {
+  const r = await fetch(p.src, {cache: 'no-cache'});
+  if (!r.ok) throw new Error(r.status);
+  const b = await r.blob();
+  await putWp(p.id, b); p.wp = true; save();
+  return b;
+}
+async function blobFor(p) {
+  if (p.wp) { const b = await getWp(p.id); if (b) return b; }
+  if (p.src) return fetchWp(p).catch(() => null);
+  return null;
+}
 async function paint(el, p) {
-  if (!p.wp) { el.style.backgroundImage = ''; return; }
-  if (!urls[p.id]) { const b = await getWp(p.id); if (!b) { el.style.backgroundImage = ''; return; } urls[p.id] = URL.createObjectURL(b); }
-  el.style.backgroundImage = `url(${urls[p.id]})`;
+  if (!el) return;
+  if (!p.wp && !p.src) { el.style.backgroundImage = ''; return; }
+  if (!urls[p.id]) { const b = await blobFor(p); if (!b) { el.style.backgroundImage = ''; return; } urls[p.id] = URL.createObjectURL(b); }
+  if (el.isConnected) el.style.backgroundImage = `url(${urls[p.id]})`;
+}
+// Only keep the current page and its neighbors decoded
+function paintNear() {
+  [...pager.children].forEach((el, i) => {
+    if (Math.abs(i - cur) <= 1) paint(el, pages[i]);
+    else el.style.backgroundImage = '';
+  });
 }
 
 let cur = 0;
 function render() {
   pager.innerHTML = ''; dots.innerHTML = '';
   pages.forEach(p => {
-    const el = document.createElement('div'); el.className = 'page'; pager.appendChild(el); paint(el, p);
-    dots.appendChild(document.createElement('i'));
+    const el = document.createElement('div'); el.className = 'page'; pager.appendChild(el);
+    if (pages.length <= 12) dots.appendChild(document.createElement('i'));
   });
   cur = Math.min(cur, pages.length - 1);
-  requestAnimationFrame(() => { pager.scrollLeft = cur * innerWidth; markDots(); });
+  requestAnimationFrame(() => { pager.scrollLeft = cur * innerWidth; markDots(); paintNear(); });
 }
-function goto(i, smooth) { cur = Math.max(0, Math.min(pages.length - 1, i)); pager.scrollTo({left: cur * innerWidth, behavior: smooth ? 'smooth' : 'auto'}); markDots(); }
-function markDots() { [...dots.children].forEach((d, i) => d.classList.toggle('cur', i === cur)); }
+function goto(i, smooth) { cur = Math.max(0, Math.min(pages.length - 1, i)); pager.scrollTo({left: cur * innerWidth, behavior: smooth ? 'smooth' : 'auto'}); markDots(); paintNear(); }
+function markDots() {
+  if (pages.length > 12) { dots.innerHTML = `<b>${cur + 1} / ${pages.length}</b>`; return; }
+  [...dots.children].forEach((d, i) => d.classList.toggle('cur', i === cur));
+}
 let dotT;
 function flashDots() { if (pages.length < 2) return; dots.classList.add('on'); clearTimeout(dotT); dotT = setTimeout(() => dots.classList.remove('on'), 1200); }
-pager.addEventListener('scroll', () => { const i = Math.round(pager.scrollLeft / innerWidth); if (i !== cur) { cur = i; markDots(); } flashDots(); }, {passive: true});
+pager.addEventListener('scroll', () => { const i = Math.round(pager.scrollLeft / innerWidth); if (i !== cur) { cur = i; markDots(); paintNear(); } flashDots(); }, {passive: true});
 addEventListener('resize', () => { pager.scrollLeft = cur * innerWidth; });
 
 // Long-press empty space opens the menu
@@ -114,6 +145,7 @@ sheet.addEventListener('click', async e => {
   } else if (a === 'clear') {
     p.wp = false; save(); await delWp(p.id).catch(() => {});
     if (urls[p.id]) { URL.revokeObjectURL(urls[p.id]); delete urls[p.id]; }
+    delete p.src; save();
     paint(pager.children[cur], p);
   } else if (a === 'system') {
     S.wallpaperPicker();
@@ -156,6 +188,14 @@ fileIn.addEventListener('change', async () => {
 window.onBack = () => closeMenu();
 window.onHomePressed = () => { closeMenu(); goto(0, true); };
 
-render();
+(async () => {
+  if (presetPending) {
+    await idb('readwrite', s => s.clear()).catch(() => {});
+    save(); localStorage.setItem('stray.preset', PRESET);
+  }
+  render();
+  // Store every hosted wallpaper locally in the background
+  for (const p of pages) if (p.src && !p.wp) await fetchWp(p).catch(() => {});
+})();
 </script>
 </body></html>
