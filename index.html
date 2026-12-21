@@ -23,6 +23,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .slot img:not([src]){display:none}
 #dock.open .slot.vacant::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;opacity:.35;
   background:linear-gradient(#fff,#fff) center/2px 16px no-repeat,linear-gradient(#fff,#fff) center/16px 2px no-repeat}
+/* top dock: thin glass bar above the card; opens into a free placement zone over the card */
+#topdock{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 8px);z-index:2;border-radius:20px;height:var(--th,34px);overflow:hidden;
+  transition:height .42s cubic-bezier(.3,1.15,.5,1),border-radius .3s}
+#topdock.open{border-radius:30px}
+#deck.dockTop #topdock{z-index:4}
+#topdock::before{content:"";position:absolute;left:50%;bottom:calc(var(--thc,34px) / 2 - 2px);width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.28);z-index:1}
+#topdock.open::before{bottom:12px}
+#topdock.hot{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 0 24px rgba(255,255,255,.18)}
+.ficon{position:absolute;width:var(--ic,60px);height:var(--ic,60px);border-radius:50%;opacity:0;transform:scale(.6);
+  transition:opacity .3s,transform .38s cubic-bezier(.3,1.4,.5,1)}
+#topdock.open .ficon{opacity:1;transform:none}
+.lifted{visibility:hidden}
+#trash{position:fixed;left:50%;top:50%;z-index:55;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1),background-color .2s}
+#trash.on{opacity:1;transform:none}
+#trash.hot{transform:scale(1.18);background-color:rgba(190,40,40,.45)}
 .slot.hot::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
 #ghost{position:fixed;z-index:60;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;transform:scale(1.18);
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .15s}
@@ -110,7 +126,8 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"><div class="sh"></div></div><div id="dock" class="lg glass"><div id="drows"></div></div><div id="flip"></div></div>
+<div id="deck"><div id="under"><div class="sh"></div></div><div id="dock" class="lg glass"><div id="drows"></div></div><div id="topdock" class="lg glass"></div><div id="flip"></div></div>
+<div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
 <div id="scrim"></div>
 <div id="sheet"></div>
 <div id="dimmer"></div>
@@ -259,7 +276,7 @@ function insetOf(v) { const n = parseFloat(getComputedStyle(document.documentEle
 function rectFor(p) {
   const W = innerWidth, H = innerHeight;
   if (p && p.card) {
-    const top = insetOf('--sat');
+    const top = insetOf('--sat') + 8 + TOPBAR + 8;
     const bot = insetOf('--sab') + 8 + dockIc + 2 * DOCK_PAD + 10;
     const h = Math.min(H - top - bot, W / CARD_AR), w = h * CARD_AR;
     return {x: (W - w) / 2, y: top + (H - top - bot - h) / 2, w, h, card: true};
@@ -400,7 +417,7 @@ function settle() {
 }
 function idle() {
   mode = null; phase = null; th = 0; be = 0; vth = 0; vbe = 0;
-  deck.classList.add('dockTop'); layoutDock(); dockLayer('a', cur); dockLayer('b', -1); dockRows();
+  deck.classList.add('dockTop'); layoutDock(); dockLayer('a', cur); dockLayer('b', -1); dockRows(); layoutTop(); renderFree();
   T = {th: 0, k: 900, c: 60, be: 0, kb: 900, cb: 60};
   deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
   setFlip(cur); draw(); markCount();
@@ -413,6 +430,7 @@ function begin(dir) {
   else return false;
   be = 0; vth = 0; vbe = 0; phase = 'drag';
   if (dockOpen) collapseDock();
+  if (zoneOpen) collapseZone();
   deck.classList.remove('dockTop'); dockLayer('b', mode === 'fwd' ? cur + 1 : cur - 1); dockRows();
   T = {th, k: 700, c: 52, be: 0, kb: 600, cb: 40};
   deck.classList.add('table');
@@ -484,32 +502,46 @@ function flashCount() {}
 // ---------- Gestures ----------
 let down = null, lp = null;
 deck.addEventListener('pointerdown', e => {
-  if (document.body.classList.contains('menu') || drawerOpen) return;
+  if (document.body.classList.contains('menu') || drawerOpen || appDrag) return;
   if (down) release({pointerId: down.id});   // a touch the system swallowed must never jam the deck
   if (phase === 'drag') letGo(0, innerWidth);
   finishNow();
   if (phase) return;
   peel = false;
-  const sl = e.target.closest && e.target.closest('.slot');
-  down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, slot: sl ? +sl.dataset.n : null};
+  const t = e.target && e.target.closest ? e.target : null;
+  const sl = t && t.closest('.slot'), fi = t && t.closest('.ficon');
+  down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
+    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, inDock: !!(t && t.closest('#dock')), inTop: !!(t && t.closest('#topdock'))};
   deck.setPointerCapture(e.pointerId);
   lp = setTimeout(() => {
     if (!down || down.dir) return;
-    const n = down.slot; down = null;
-    const key = n != null ? dockKey(cur, n) : null, a = key && apps.find(x => x.key === key);
-    if (a) openAppMenu(a, n); else openMenu();
-  }, 550);
+    const src = down.slot != null ? {type: 'dock', page: cur, n: down.slot} : (down.fi != null && zoneOpen) ? {type: 'free', page: cur, i: down.fi} : null;
+    const key = src ? (src.type === 'dock' ? dockKey(cur, src.n) : (freeOf(cur)[src.i] || {}).key) : null;
+    if (key && appByKey(key)) { down.held = {key, src, hx: down.cx, hy: down.cy}; S.vibrate(15); return; }
+    if (down.inDock || down.inTop) return;
+    down = null; openMenu();
+  }, 450);
 });
 deck.addEventListener('pointermove', e => {
   if (!down || e.pointerId !== down.id) return;
+  down.cx = e.clientX; down.cy = e.clientY;
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (down.held) {
+    if (!appDrag && Math.hypot(e.clientX - down.held.hx, e.clientY - down.held.hy) > 10) startDrag(down.held.key, down.held.src, e.clientX, e.clientY);
+    if (appDrag) moveDrag(e.clientX, e.clientY);
+    return;
+  }
   if (down.dir === 3) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
     chaseTo(1 - e.clientY / innerHeight); return;
   }
+  if (down.dir === 4) return;
   if (!down.dir) {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
+    // the top zone: swipe up to put it away, swipe down on the bar to pull it open
+    if (down.inTop && zoneOpen && dy < -10 && Math.abs(dy) > Math.abs(dx)) { clearTimeout(lp); down.dir = 4; collapseZone(); return; }
+    if (down.inTop && !zoneOpen && dy > 8 && Math.abs(dy) > Math.abs(dx)) { clearTimeout(lp); down.dir = 4; expandZone(); return; }
     if (dy < -6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
       clearTimeout(lp); down.dir = 3; down.ly = e.clientY; down.vy = 0; drawerDragStart();
       chaseTo(1 - e.clientY / innerHeight); return;
@@ -536,10 +568,23 @@ deck.addEventListener('pointermove', e => {
 function release(e) {
   if (!down || (e && e.pointerId !== down.id)) return;
   clearTimeout(lp);
+  if (down.held) {
+    const h = down.held; down = null;
+    if (appDrag) dropDrag(); else { const a = appByKey(h.key); if (a) openAppMenu(a, h.src); }
+    return;
+  }
   if (down.dir === 3) { const vy = down.vy || 0; down = null; drawerDragEnd(dragP, vy); return; }
-  const v = down.v, fx = down.fx != null ? down.fx : innerWidth, tap = !down.dir, n = down.slot; down = null;
-  if (tap) { if (n != null) slotTap(n); else if (dockOpen) collapseDock(); return; }
-  letGo(v, fx);
+  const d = down, v = d.v, fx = d.fx != null ? d.fx : innerWidth, tap = !d.dir; down = null;
+  if (!tap) { if (d.dir !== 4) letGo(v, fx); return; }
+  if (d.inTop) {
+    if (!zoneOpen) expandZone();
+    else if (d.fi != null) { const it = freeOf(cur)[d.fi]; if (it) launchApp(it.key); }
+    return;
+  }
+  if (d.slot != null) return slotTap(d.slot);
+  if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
+  if (dockOpen) return collapseDock();
+  hiddenTap(d.x, d.y);
 }
 deck.addEventListener('pointerup', release);
 deck.addEventListener('pointercancel', release);
@@ -987,14 +1032,14 @@ window.onInsets = () => { if (!phase) idle(); };
 sizeDock();
 
 // ---------- App menu ----------
-function openAppMenu(a, slotN) {
+function openAppMenu(a, src) {
   S.vibrate(15);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   sheet.innerHTML = `<h3>${esc(a.label || a.pkg)}</h3>
     <button data-x="files" data-p="${esc(a.pkg)}">Open file location</button>
     <button data-x="perms" data-p="${esc(a.pkg)}">App permissions</button>
     <button data-x="uninstall" data-p="${esc(a.pkg)}" class="danger">Uninstall</button>` +
-    (slotN != null ? `<hr><button data-x="undock" data-n="${slotN}">Remove from this page</button>` : '');
+    (src ? `<hr><button data-x="undock" data-src='${JSON.stringify(src)}'>Remove from this page</button>` : '');
   document.body.classList.add('menu');
 }
 sheet.addEventListener('click', e => {
@@ -1004,7 +1049,7 @@ sheet.addEventListener('click', e => {
   if (x === 'files') S.appInfo(pkg);
   else if (x === 'perms') (SV() >= 5 ? S.appPermissions(pkg) : S.appInfo(pkg));
   else if (x === 'uninstall') S.uninstall(pkg);
-  else if (x === 'undock') setDock(cur, +e.target.dataset.n, null);
+  else if (x === 'undock') removeFrom(JSON.parse(e.target.dataset.src));
 }, true);
 
 // ---------- Drawer: hold an app for its menu, hold and drag it onto the dock ----------
@@ -1025,49 +1070,135 @@ drawer.addEventListener('touchmove', e => {
   const t = e.touches[0]; hold.lx = t.clientX; hold.ly = t.clientY;
   if (!hold.held) { if (Math.hypot(t.clientX - hold.x, t.clientY - hold.y) > 10) { clearTimeout(hold.timer); hold = null; } return; }
   e.preventDefault(); e.stopPropagation();
-  if (!appDrag && Math.hypot(t.clientX - hold.hx, t.clientY - hold.hy) > 12) startAppDrag(hold.key, t.clientX, t.clientY);
-  if (appDrag) moveAppDrag(t.clientX, t.clientY);
+  if (!appDrag && Math.hypot(t.clientX - hold.hx, t.clientY - hold.hy) > 12) startDrag(hold.key, {type: 'drawer'}, t.clientX, t.clientY);
+  if (appDrag) moveDrag(t.clientX, t.clientY);
 }, {passive: false, capture: true});
 const holdEnd = e => {
   if (!hold) return;
   clearTimeout(hold.timer);
   if (hold.held) { e.stopPropagation(); suppressClick = true; setTimeout(() => { suppressClick = false; }, 400); }
-  if (appDrag) dropAppDrag();
+  if (appDrag) dropDrag();
   hold = null;
 };
 drawer.addEventListener('touchend', holdEnd, true);
 drawer.addEventListener('touchcancel', holdEnd, true);
 
-function startAppDrag(key, x, y) {
-  const a = apps.find(z => z.key === key); if (!a) return;
+// ---------- Dragging apps: from the drawer, the dock, or the top zone ----------
+const trashEl = $('trash'), topEl2 = $('topdock');
+function startDrag(key, from, x, y) {
+  const a = appByKey(key); if (!a) return;
   closeMenu();
-  appDrag = {key, edgeT: 0, edgeDir: 0};
-  closeDrawer(true);
-  if (!phase) idle();
-  expandDock();
+  appDrag = {key, from, edgeT: 0, edgeDir: 0, hot: null, hovT: 0, hovWhat: null, x, y};
+  if (from.type === 'drawer') { closeDrawer(true); if (!phase) idle(); }
+  else trashEl.classList.add('on');
+  srcEl(from, true);
   const g = document.createElement('img'); g.id = 'ghost'; g.src = iconSrc(a); document.body.appendChild(g);
-  appDrag.g = g; S.vibrate(10);
+  appDrag.g = g; S.vibrate(10); moveDrag(x, y);
 }
-function moveAppDrag(x, y) {
-  const d = appDrag; d.g.style.left = x + 'px'; d.g.style.top = y + 'px';
-  const el = document.elementFromPoint(x, y), sl = el && el.closest && el.closest('.slot');
-  const n = sl && !sl.closest('.drow.off') ? +sl.dataset.n : null;
-  if (n !== d.hot) { if (d.hot != null) slots[d.hot].classList.remove('hot'); if (n != null) { slots[n].classList.add('hot'); S.vibrate(5); } d.hot = n; }
+function srcEl(from, lift) {
+  let el = null;
+  if (from.type === 'dock' && from.page === cur) el = slots[from.n].querySelector('img.a');
+  else if (from.type === 'free' && from.page === cur) el = topEl2.querySelector(`.ficon[data-i="${from.i}"]`);
+  if (el) el.classList.toggle('lifted', lift);
+}
+const inRect = (x, y, el) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+function moveDrag(x, y) {
+  const d = appDrag; d.x = x; d.y = y;
+  d.g.style.left = x + 'px'; d.g.style.top = y + 'px';
+  let hot = null;
+  const tr = trashEl.getBoundingClientRect();
+  if (trashEl.classList.contains('on') && Math.hypot(x - (tr.left + tr.width / 2), y - (tr.top + tr.height / 2)) < 52) hot = {type: 'trash'};
+  else {
+    const el = document.elementFromPoint(x, y), sl = el && el.closest && el.closest('.slot');
+    if (sl && !sl.closest('.drow.off')) hot = {type: 'slot', n: +sl.dataset.n};
+    else if (zoneOpen && inRect(x, y, topEl2)) hot = {type: 'free'};
+  }
+  const key = h => h ? h.type + (h.n != null ? h.n : '') : '';
+  if (key(hot) !== key(d.hot)) {
+    slots.forEach(s => s.classList.remove('hot')); trashEl.classList.remove('hot'); topEl2.classList.remove('hot');
+    if (hot && hot.type === 'slot') slots[hot.n].classList.add('hot');
+    if (hot && hot.type === 'trash') trashEl.classList.add('hot');
+    d.g.style.transform = hot && hot.type === 'trash' ? 'scale(.62)' : ''; d.g.style.opacity = hot && hot.type === 'trash' ? '.55' : '';
+    if (hot && hot.type === 'free') topEl2.classList.add('hot');
+    if (hot) S.vibrate(hot.type === 'trash' ? 12 : 5);
+    d.hot = hot;
+  }
+  // hover over a closed dock or the top bar to open it
+  const over = !dockOpen && inRect(x, y, dockEl) ? 'dock' : (!zoneOpen && inRect(x, y, topEl2) ? 'top' : null);
+  if (over !== d.hovWhat) { d.hovWhat = over; d.hovT = performance.now(); }
+  else if (over && performance.now() - d.hovT > 380) { over === 'dock' ? expandDock() : expandZone(); d.hovWhat = null; }
   // hold near a screen edge to move to the next or previous page
   const dir = x < 26 ? -1 : x > innerWidth - 26 ? 1 : 0;
   if (dir !== d.edgeDir) { d.edgeDir = dir; d.edgeT = performance.now(); }
   else if (dir && performance.now() - d.edgeT > 650) {
     const to = cur + dir;
-    if (to >= 0 && to < pages.length) { goto(to); expandDock(); S.vibrate(12); }
+    if (to >= 0 && to < pages.length) { srcEl(d.from, false); goto(to); srcEl(d.from, true); S.vibrate(12); }
     d.edgeT = performance.now();
   }
 }
-function dropAppDrag() {
+function removeFrom(src) {
+  if (src.type === 'dock') { dockOf(src.page)[src.n] = null; }
+  else if (src.type === 'free') { freeOf(src.page).splice(src.i, 1); }
+  save(); dockLayer('a', cur); dockRows(); renderFree();
+}
+function cardPoint(x, y) { const r = rectFor(pages[cur]); return {fx: (x - r.x) / r.w, fy: (y - r.y) / r.h}; }
+function dropDrag() {
   const d = appDrag; appDrag = null;
-  if (d.g) d.g.remove();
-  if (d.hot != null) { slots[d.hot].classList.remove('hot'); setDock(cur, d.hot, d.key); S.vibrate(14); }
-  setTimeout(() => { if (!appDrag) collapseDock(); }, 900);
+  d.g.remove(); trashEl.classList.remove('on', 'hot'); topEl2.classList.remove('hot'); slots.forEach(s => s.classList.remove('hot'));
+  srcEl(d.from, false);
+  const h = d.hot, from = d.from;
+  if (h && h.type === 'trash') { removeFrom(from); S.vibrate(20); }
+  else if (h && h.type === 'slot') {
+    const dk = dockOf(cur), there = dk[h.n] || null;
+    if (from.type === 'dock' && from.page === cur && from.n === h.n) return;
+    if (from.type === 'dock') { dockOf(from.page)[from.n] = there; dk[h.n] = d.key; }   // swap
+    else if (from.type === 'free') {
+      const it = freeOf(from.page)[from.i];
+      if (there) { it.key = there; } else freeOf(from.page).splice(from.i, 1);
+      dk[h.n] = d.key;
+    } else dk[h.n] = d.key;
+    save(); dockLayer('a', cur); dockRows(); renderFree(); S.vibrate(14);
+  } else if (h && h.type === 'free') {
+    const pt = cardPoint(d.x, d.y);
+    if (from.type === 'free' && from.page === cur) { const it = freeOf(cur)[from.i]; it.fx = pt.fx; it.fy = pt.fy; }
+    else { if (from.type !== 'drawer') removeFrom(from); freeOf(cur).push({key: d.key, ...pt}); }
+    save(); renderFree(); S.vibrate(14);
+  }
+  if (from.type === 'drawer') setTimeout(() => { if (!appDrag && h && h.type === 'slot') collapseDock(); }, 900);
   setTimeout(() => { if (!drawerOpen && !appDrag) refreshData(); }, 1000);
+}
+
+// ---------- Top zone: free placement, hidden when put away ----------
+const TOPBAR = 34;
+let zoneOpen = false, topBarH = TOPBAR, zoneH = 400;
+const freeOf = i => { const p = pages[i]; if (!p) return []; if (!Array.isArray(p.free)) p.free = []; return p.free; };
+function layoutTop() {
+  const H = innerHeight, sat = insetOf('--sat'), sab = insetOf('--sab'), r = rectFor(pages[cur]);
+  topBarH = r.card ? Math.max(26, Math.round(r.y - 8 - (sat + 8))) : TOPBAR;
+  zoneH = Math.round((H - sab - 8 - dockBase) - 10 - (sat + 8));
+  deck.style.setProperty('--thc', topBarH + 'px');
+  deck.style.setProperty('--th', (zoneOpen ? zoneH : topBarH) + 'px');
+}
+function renderFree() {
+  topEl2.querySelectorAll('.ficon').forEach(n => n.remove());
+  const r = rectFor(pages[cur]), ox = 10, oy = insetOf('--sat') + 8;
+  freeOf(cur).forEach((it, i) => {
+    const a = appByKey(it.key); if (!a) return;
+    const img = document.createElement('img'); img.className = 'ficon'; img.dataset.i = i; img.alt = ''; img.src = iconSrc(a);
+    img.style.left = (r.x + it.fx * r.w - ox - dockIc / 2) + 'px';
+    img.style.top = (r.y + it.fy * r.h - oy - dockIc / 2) + 'px';
+    topEl2.appendChild(img);
+  });
+}
+function expandZone() { if (zoneOpen) return; zoneOpen = true; topEl2.classList.add('open'); S.vibrate(8); layoutTop(); }
+function collapseZone() { if (!zoneOpen) return; zoneOpen = false; topEl2.classList.remove('open'); S.vibrate(6); layoutTop(); }
+topEl2.addEventListener('transitionend', e => { if (e.target === topEl2 && e.propertyName === 'height') buildGlass(); });
+// with the zone put away, its apps are invisible but their spots on the card still open them
+function hiddenTap(x, y) {
+  if (zoneOpen) return;
+  const r = rectFor(pages[cur]); let best = null, bd = dockIc * 0.62;
+  freeOf(cur).forEach(it => { const d = Math.hypot(x - (r.x + it.fx * r.w), y - (r.y + it.fy * r.h)); if (d < bd) { bd = d; best = it; } });
+  if (best && appByKey(best.key)) { S.vibrate(10); launchApp(best.key); }
 }
 
 // ---------- Suggested categories ----------
@@ -1101,6 +1232,7 @@ function catOf(a) {
 window.onBack = () => {
   if (document.body.classList.contains('menu')) return closeMenu();
   if (dockOpen && !drawerOpen) return collapseDock();
+  if (zoneOpen && !drawerOpen) return collapseZone();
   if (sortMenu.classList.contains('on')) return closeSort();
   if (drawerOpen && q.value) { q.value = ''; drawer.classList.remove('searching'); return renderAll(); }
   if (drawerOpen) return closeDrawer();
