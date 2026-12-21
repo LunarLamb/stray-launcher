@@ -1,14 +1,161 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<style>html,body{margin:0;height:100%;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}</style>
+<style>
+:root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif;color:#eee}
+#pager{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:none;scrollbar-width:none}
+#pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100vw;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:center/cover no-repeat}
+#dots{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;justify-content:center;gap:8px;opacity:0;transition:opacity .4s;pointer-events:none}
+#dots.on{opacity:1}
+#dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
+#dots i.cur{background:#fff}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+#sheet{position:fixed;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);transition:transform .22s ease}
+body.menu #scrim{opacity:1;pointer-events:auto}
+body.menu #sheet{transform:none}
+#sheet h3{margin:12px 14px 6px;font-size:12px;font-weight:600;color:#8a8a92;letter-spacing:.06em;text-transform:uppercase}
+#sheet button{display:block;width:100%;text-align:left;background:none;border:0;color:#eee;font:inherit;font-size:16px;padding:13px 14px;border-radius:14px}
+#sheet button:active{background:rgba(255,255,255,.08)}
+#sheet button.danger{color:#ff8a80}
+#sheet hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:4px 10px}
+</style>
 </head><body>
+<div id="pager"></div>
+<div id="dots"></div>
+<div id="scrim"></div>
+<div id="sheet"></div>
+<input id="file" type="file" accept="image/*" hidden>
 <script>
-// Blank slate. Only built-in behavior: long-press empty space opens shell setup.
-let t=null,x=0,y=0;
-addEventListener('touchstart',e=>{const p=e.touches[0];x=p.clientX;y=p.clientY;t=setTimeout(()=>{Shell.vibrate(20);Shell.config()},600)},{passive:true});
-addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.hypot(p.clientX-x,p.clientY-y)>12){clearTimeout(t)}},{passive:true});
-addEventListener('touchend',()=>clearTimeout(t));
-addEventListener('contextmenu',e=>e.preventDefault());
+const S = window.Shell || {version:()=>0, vibrate(){}, config(){}, wallpaperPicker(){}, toast:m=>console.log(m)};
+const KEY = 'stray.pages';
+const pager = document.getElementById('pager'), dots = document.getElementById('dots'),
+      sheet = document.getElementById('sheet'), fileIn = document.getElementById('file');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+let pages;
+try { pages = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!Array.isArray(pages) || !pages.length) pages = [{id: uid(), wp: false}];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pages)); } catch (e) {} };
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+// Wallpaper images live in IndexedDB, keyed by page id
+let dbp;
+const db = () => dbp || (dbp = new Promise((res, rej) => {
+  const r = indexedDB.open('stray', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('wp');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+}));
+const idb = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => {
+  const t = d.transaction('wp', mode), r = fn(t.objectStore('wp'));
+  t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error);
+}); };
+const getWp = id => idb('readonly', s => s.get(id));
+const putWp = (id, b) => idb('readwrite', s => s.put(b, id));
+const delWp = id => idb('readwrite', s => s.delete(id));
+const urls = {};
+
+async function paint(el, p) {
+  if (!p.wp) { el.style.backgroundImage = ''; return; }
+  if (!urls[p.id]) { const b = await getWp(p.id); if (!b) { el.style.backgroundImage = ''; return; } urls[p.id] = URL.createObjectURL(b); }
+  el.style.backgroundImage = `url(${urls[p.id]})`;
+}
+
+let cur = 0;
+function render() {
+  pager.innerHTML = ''; dots.innerHTML = '';
+  pages.forEach(p => {
+    const el = document.createElement('div'); el.className = 'page'; pager.appendChild(el); paint(el, p);
+    dots.appendChild(document.createElement('i'));
+  });
+  cur = Math.min(cur, pages.length - 1);
+  requestAnimationFrame(() => { pager.scrollLeft = cur * innerWidth; markDots(); });
+}
+function goto(i, smooth) { cur = Math.max(0, Math.min(pages.length - 1, i)); pager.scrollTo({left: cur * innerWidth, behavior: smooth ? 'smooth' : 'auto'}); markDots(); }
+function markDots() { [...dots.children].forEach((d, i) => d.classList.toggle('cur', i === cur)); }
+let dotT;
+function flashDots() { if (pages.length < 2) return; dots.classList.add('on'); clearTimeout(dotT); dotT = setTimeout(() => dots.classList.remove('on'), 1200); }
+pager.addEventListener('scroll', () => { const i = Math.round(pager.scrollLeft / innerWidth); if (i !== cur) { cur = i; markDots(); } flashDots(); }, {passive: true});
+addEventListener('resize', () => { pager.scrollLeft = cur * innerWidth; });
+
+// Long-press empty space opens the menu
+let lp = null, sx = 0, sy = 0;
+pager.addEventListener('touchstart', e => { if (document.body.classList.contains('menu')) return; const t = e.touches[0]; sx = t.clientX; sy = t.clientY; lp = setTimeout(openMenu, 550); }, {passive: true});
+pager.addEventListener('touchmove', e => { const t = e.touches[0]; if (Math.hypot(t.clientX - sx, t.clientY - sy) > 12) clearTimeout(lp); }, {passive: true});
+pager.addEventListener('touchend', () => clearTimeout(lp));
+pager.addEventListener('touchcancel', () => clearTimeout(lp));
+addEventListener('contextmenu', e => e.preventDefault());
+
+function openMenu() {
+  S.vibrate(20);
+  const p = pages[cur], many = pages.length > 1;
+  sheet.innerHTML = `<h3>Page ${cur + 1} of ${pages.length}</h3>
+    <button data-a="pick">Choose wallpaper for this page</button>
+    ${p.wp ? '<button data-a="clear">Use system wallpaper on this page</button>' : ''}
+    <button data-a="system">Change system wallpaper</button>
+    <hr>
+    <button data-a="add">Add page</button>
+    ${many ? '<button data-a="del" class="danger">Delete this page</button>' : ''}
+    <hr>
+    <button data-a="setup">Launcher setup</button>`;
+  document.body.classList.add('menu');
+}
+function closeMenu() { document.body.classList.remove('menu'); }
+document.getElementById('scrim').addEventListener('click', closeMenu);
+
+sheet.addEventListener('click', async e => {
+  const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+  closeMenu();
+  const p = pages[cur];
+  if (a === 'pick') {
+    if (S.version() < 2) { S.toast('Install the shell v2 APK to pick images'); return; }
+    fileIn.value = ''; fileIn.click();
+  } else if (a === 'clear') {
+    p.wp = false; save(); await delWp(p.id).catch(() => {});
+    if (urls[p.id]) { URL.revokeObjectURL(urls[p.id]); delete urls[p.id]; }
+    paint(pager.children[cur], p);
+  } else if (a === 'system') {
+    S.wallpaperPicker();
+  } else if (a === 'add') {
+    pages.splice(cur + 1, 0, {id: uid(), wp: false}); save(); cur++; render(); flashDots();
+  } else if (a === 'del') {
+    if (!confirm(`Delete page ${cur + 1}?`)) return;
+    const [gone] = pages.splice(cur, 1); save();
+    if (gone.wp) delWp(gone.id).catch(() => {});
+    if (urls[gone.id]) { URL.revokeObjectURL(urls[gone.id]); delete urls[gone.id]; }
+    cur = Math.max(0, cur - 1); render(); flashDots();
+  } else if (a === 'setup') {
+    S.config();
+  }
+});
+
+// Scale the picked photo so it still covers the screen in either orientation, then store it
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const M = Math.ceil(Math.max(screen.width, screen.height) * (devicePixelRatio || 1));
+  const k = Math.min(1, Math.max(M / bmp.width, M / bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close && bmp.close();
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+}
+fileIn.addEventListener('change', async () => {
+  const f = fileIn.files && fileIn.files[0]; if (!f) return;
+  const p = pages[cur];
+  try {
+    const b = await shrink(f);
+    await putWp(p.id, b);
+    if (urls[p.id]) URL.revokeObjectURL(urls[p.id]);
+    urls[p.id] = URL.createObjectURL(b);
+    p.wp = true; save(); paint(pager.children[cur], p);
+  } catch (e) { S.toast("Couldn't use that image"); }
+});
+
+window.onBack = () => closeMenu();
+window.onHomePressed = () => { closeMenu(); goto(0, true); };
+
+render();
 </script>
 </body></html>
