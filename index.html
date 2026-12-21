@@ -30,10 +30,10 @@ body.menu #sheet{transform:none}
   border-radius:30px 30px 0 0;overflow:hidden;background:rgba(6,6,9,.42);
   -webkit-backdrop-filter:blur(26px) saturate(150%) brightness(.72);backdrop-filter:blur(26px) saturate(150%) brightness(.72);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.06);
-  transition:transform .42s cubic-bezier(.2,.9,.25,1.04);will-change:transform;visibility:hidden}
+  transition:transform .34s cubic-bezier(.2,.9,.25,1.02);will-change:transform;visibility:hidden}
 #drawer.vis{visibility:visible}
 #drawer.drag{transition:none}
-#dimmer{position:fixed;inset:0;z-index:19;background:#000;opacity:0;pointer-events:none;transition:opacity .42s}
+#dimmer{position:fixed;inset:0;z-index:19;background:#000;opacity:0;pointer-events:none;transition:opacity .34s}
 #dimmer.drag{transition:none}
 #dhead{flex:0 0 auto;padding:calc(var(--sat) + 14px) 14px 0}
 .lg{position:relative;isolation:isolate;background:rgba(0,0,0,.34);
@@ -404,7 +404,7 @@ deck.addEventListener('pointermove', e => {
   if (down.dir === 3) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
-    setDrawer(-dy / dragSpan()); return;
+    chaseTo(1 - e.clientY / innerHeight); return;
   }
   if (!down.dir) {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
@@ -620,9 +620,24 @@ function drawerDragStart() {
   if (!drawer.classList.contains('vis')) { drawer.classList.add('vis'); refreshData(); }
   drawer.classList.add('drag'); dimmer.classList.add('drag');
 }
-const dragSpan = () => innerHeight * 0.55;
+const dragSpan = () => innerHeight;
+// While dragging up, the drawer rises to meet the finger and then rides under it
+let chaseT = 0, chaseRaf = 0;
+function chaseTo(t) {
+  chaseT = Math.max(0, Math.min(1, t));
+  if (chaseRaf) return;
+  const step = () => {
+    const d = chaseT - dragP;
+    setDrawer(Math.abs(d) < 0.002 ? chaseT : dragP + d * 0.38);
+    chaseRaf = Math.abs(d) < 0.002 ? 0 : requestAnimationFrame(step);
+  };
+  chaseRaf = requestAnimationFrame(step);
+}
+function stopChase() { cancelAnimationFrame(chaseRaf); chaseRaf = 0; }
+// Any real flick decides it; only a slow release falls back to position
 function drawerDragEnd(p, vy) {
-  if (vy < -0.45 || (vy <= 0.45 && p > 0.3)) openDrawer(); else closeDrawer();
+  stopChase();
+  if (vy < -0.15) openDrawer(); else if (vy > 0.15) closeDrawer(); else if (p > 0.35) openDrawer(); else closeDrawer();
 }
 
 // close by dragging down from the header, or from the list when it's scrolled to the top
@@ -644,9 +659,9 @@ drawer.addEventListener('touchmove', e => {
   e.preventDefault();
   const dt = Math.max(1, e.timeStamp - dd.lt);
   dd.v = 0.7 * dd.v + 0.3 * ((t.clientY - dd.ly) / dt); dd.ly = t.clientY; dd.lt = e.timeStamp;
-  setDrawer(1 - dy / dragSpan());
+  setDrawer(1 - dy / innerHeight);
 }, {passive: false});
-const ddEnd = () => { if (dd && dd.act) { if (dd.v > 0.45 || dragP < 0.7) closeDrawer(); else openDrawer(); } dd = null; };
+const ddEnd = () => { if (dd && dd.act) { if (dd.v > 0.15) closeDrawer(); else if (dd.v < -0.15) openDrawer(); else if (dragP < 0.75) closeDrawer(); else openDrawer(); } dd = null; };
 drawer.addEventListener('touchend', ddEnd);
 drawer.addEventListener('touchcancel', ddEnd);
 
