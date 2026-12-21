@@ -236,6 +236,13 @@ function letGo(v) {
   T = mode === 'fwd' ? {th: 0, k: 300, c: 13, be: 0, kb: 320, cb: 9} : {th: -186, k: 320, c: 30, be: 0, kb: 300, cb: 20};
   run();
 }
+// Touching mid-animation completes it at once so the next drag is never blocked
+function finishNow() {
+  if (!phase || phase === 'drag') return;
+  cancelAnimationFrame(raf); raf = 0;
+  if (phase === 'give') cur += mode === 'fwd' ? 1 : -1;
+  idle();
+}
 function goto(i) { cancelAnimationFrame(raf); raf = 0; cur = Math.max(0, Math.min(pages.length - 1, i)); idle(); }
 
 let cT;
@@ -245,7 +252,9 @@ function flashCount() { if (pages.length < 2) return; markCount(); count.classLi
 // ---------- Gestures ----------
 let down = null, lp = null;
 deck.addEventListener('pointerdown', e => {
-  if (phase || document.body.classList.contains('menu') || down) return;
+  if (document.body.classList.contains('menu') || down) return;
+  finishNow();
+  if (phase) return;
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0};
   deck.setPointerCapture(e.pointerId);
   lp = setTimeout(() => { if (down && !down.dir) { down = null; openMenu(); } }, 550);
@@ -341,7 +350,7 @@ fileIn.addEventListener('change', async () => {
 });
 
 window.onBack = () => closeMenu();
-window.onHomePressed = () => { closeMenu(); if (!phase) goto(0); };
+window.onHomePressed = () => { closeMenu(); down = null; goto(0); };
 
 (async () => {
   if (presetPending) {
