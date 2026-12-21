@@ -57,6 +57,7 @@ body.menu #sheet{transform:none}
 .app:active{background:rgba(255,255,255,.06)}
 .app img,.app i{width:var(--ic);height:var(--ic);border-radius:50%;display:block}
 .app i{background:rgba(255,255,255,.08)}
+#drawer.mono .app img{filter:grayscale(1)}
 .app span{max-width:100%;padding:0 3px;box-sizing:border-box;font-size:11px;color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .empty{grid-column:1/-1;text-align:center;font-size:13px;color:rgba(255,255,255,.5);padding:28px 10px}
 #note{display:none;margin-top:12px;border-radius:16px;padding:10px 14px;font-size:12.5px;color:rgba(255,255,255,.75);align-items:center;gap:10px}
@@ -443,6 +444,7 @@ function openMenu() {
     <button data-a="add">Add page</button>
     ${many ? '<button data-a="del" class="danger">Delete this page</button>' : ''}
     <hr>
+    <button data-a="packs">Icon pack</button>
     <button data-a="setup">Launcher setup</button>`;
   document.body.classList.add('menu');
 }
@@ -450,6 +452,7 @@ function closeMenu() { document.body.classList.remove('menu'); }
 $('scrim').addEventListener('click', closeMenu);
 
 sheet.addEventListener('click', async e => {
+  if (e.target.dataset && e.target.dataset.pack != null) { closeMenu(); S.setIconPack(e.target.dataset.pack); S.toast('Applying icons'); return; }
   const a = e.target.dataset && e.target.dataset.a; if (!a) return;
   closeMenu();
   const p = pages[cur];
@@ -470,6 +473,14 @@ sheet.addEventListener('click', async e => {
     cur = Math.max(0, cur - 1); idle(); flashCount();
   } else if (a === 'setup') {
     S.config();
+  } else if (a === 'packs') {
+    if (SV() < 4) { S.toast('Install the shell v4 update to use icon packs'); return; }
+    let packs = []; try { packs = JSON.parse(S.getIconPacks()); } catch (e) {}
+    const curPack = S.getIconPack();
+    sheet.innerHTML = '<h3>Icon pack</h3>' +
+      packs.map(k => `<button data-pack="${k.pkg}">${k.label.replace(/</g, '&lt;')}${k.pkg === curPack ? ' ✓' : ''}</button>`).join('') +
+      `<hr><button data-pack="">None (grayscale only)${curPack ? '' : ' ✓'}</button>`;
+    setTimeout(() => document.body.classList.add('menu'), 50);
   }
 });
 
@@ -536,7 +547,7 @@ function iconEl(a) {
   if (SV() >= 3) {
     const img = document.createElement('img');
     img.decoding = 'async'; img.loading = 'lazy'; img.alt = '';
-    img.src = `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${icPx}&v=${iconVer}`;
+    img.src = `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${icPx}&v=${iconVer}&k=${encodeURIComponent(SV() >= 4 ? S.getIconPack() : '')}`;
     return img;
   }
   const i = document.createElement('i'); i.dataset.k = a.key; lazyIcons.observe(i); return i;
@@ -589,7 +600,7 @@ function renderNote() {
   }
   note.classList.remove('on');
 }
-function refreshData() { loadApps(); loadUsage(); renderNote(); renderTop(); renderAll(); }
+function refreshData() { drawer.classList.toggle('mono', SV() < 4); loadApps(); loadUsage(); renderNote(); renderTop(); renderAll(); }
 
 // sizing: five columns, icon about 56px on a 412px wide screen
 function sizeGrid() {
@@ -697,6 +708,7 @@ sortMenu.addEventListener('click', e => {
     else S.toast('Install the shell v3 update to sort by size');
   }
 });
+window.onIconPack = () => { iconVer++; if (drawer.classList.contains('vis')) { renderTop(); renderAll(); } };
 window.onSizes = s => { sizes = typeof s === 'string' ? JSON.parse(s) : s; if (sortBy === 'big' || sortBy === 'small') renderAll(); };
 window.onAppsChanged = () => { iconVer++; if (drawer.classList.contains('vis')) refreshData(); };
 
