@@ -8,10 +8,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.table{background:#000}
 #under{position:absolute;background:center/100% 100% no-repeat;overflow:hidden}
 #under .sh{position:absolute;inset:0;background:#000;opacity:0}
-#flip{position:absolute;transform-style:preserve-3d;transform-origin:0 50%}
+#flip{position:absolute;transform-style:preserve-3d;transform-origin:0 50%;--t:3px}
 .st{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
 .st>.f,.st>.b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat}
-.st>.b{transform:rotateY(180deg)}
+.st>.f{transform:translateZ(calc(var(--t) / 2))}
+.st>.b{transform:rotateY(180deg) translateZ(calc(var(--t) / 2))}
+.ed{position:absolute;background:#d9cfb6}
+.ed.tp,.ed.bt{left:var(--li,0px);right:var(--ri,0px);height:var(--t);transform:rotateX(90deg)}
+.ed.tp{top:calc(var(--t) / -2)}
+.ed.bt{bottom:calc(var(--t) / -2)}
+.ed.sd{top:var(--ti,0px);bottom:var(--ti,0px);width:var(--t);transform:rotateY(90deg)}
+.ed.sd.l{left:calc(var(--t) / -2)}
+.ed.sd.r{right:calc(var(--t) / -2)}
 .st .lt{position:absolute;inset:0;background:#000;opacity:0}
 #count{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #count.on{opacity:1}
@@ -109,9 +117,12 @@ const strips = [];
   let parent = flip;
   for (let i = 0; i < N; i++) {
     const s = document.createElement('div'); s.className = 'st';
-    s.innerHTML = '<div class="f"><div class="lt"></div></div><div class="b"><div class="lt"></div></div>';
+    s.innerHTML = '<div class="f"><div class="lt"></div></div><div class="b"><div class="lt"></div></div>' +
+      '<div class="ed tp"></div><div class="ed bt"></div>' +
+      (i === 0 ? '<div class="ed sd l"></div>' : '') + (i === N - 1 ? '<div class="ed sd r"></div>' : '');
     parent.appendChild(s);
-    strips.push({s, f: s.children[0], b: s.children[1], lf: s.children[0].firstChild, lb: s.children[1].firstChild});
+    strips.push({s, f: s.children[0], b: s.children[1], lf: s.children[0].firstChild, lb: s.children[1].firstChild,
+      eds: [...s.querySelectorAll(':scope > .ed')]});
     parent = s;
   }
 })();
@@ -140,6 +151,10 @@ async function setFlip(i) {
     const L = k === 0, R = k === N - 1;
     t.f.style.borderRadius = `${L ? rad : 0}px ${R ? rad : 0}px ${R ? rad : 0}px ${L ? rad : 0}px`;
     t.b.style.borderRadius = `${R ? rad : 0}px ${L ? rad : 0}px ${L ? rad : 0}px ${R ? rad : 0}px`;
+    // Keep the thickness edges inside the rounded corners
+    t.s.style.setProperty('--li', (L ? rad : 0) + 'px');
+    t.s.style.setProperty('--ri', (R ? rad : 0) + 'px');
+    t.s.style.setProperty('--ti', rad + 'px');
   });
 }
 let underIdx = -1;
@@ -166,6 +181,8 @@ function draw() {
     const shade = Math.min(0.75, (1 - Math.cos(cum * Math.PI / 180)) * 0.6);
     strips[k].lf.style.opacity = shade.toFixed(3);
     strips[k].lb.style.opacity = shade.toFixed(3);
+    const edge = 0.55 + 0.45 * Math.abs(Math.sin(cum * Math.PI / 180));
+    for (const e of strips[k].eds) e.style.filter = `brightness(${edge.toFixed(3)})`;
   }
   underSh.style.opacity = mode ? (0.6 * Math.max(0, Math.cos(Math.min(90, Math.abs(th)) * Math.PI / 180))).toFixed(3) : 0;
 }
@@ -225,15 +242,15 @@ function dragTo(d) {
 function give() {
   if (phase !== 'drag') return;
   phase = 'give'; down && (down.done = true);
-  if (mode === 'fwd') { T = {th: -186, k: 150, c: 14, be: 0, kb: 520, cb: 7}; vth -= 90; }
-  else { T = {th: 0, k: 210, c: 15, be: 0, kb: 230, cb: 6}; vth += 140; vbe += 220; }
+  if (mode === 'fwd') { T = {th: -186, k: 55, c: 8.5, be: 0, kb: 190, cb: 4.2}; vth -= 35; }
+  else { T = {th: 0, k: 80, c: 9.5, be: 0, kb: 110, cb: 4}; vth += 60; vbe += 110; }
   S.vibrate(8); run();
 }
 function letGo(v) {
   if (phase !== 'drag') return;
   if (mode === 'fwd' ? v < -0.55 : v > 0.55) return give();
   phase = 'return';
-  T = mode === 'fwd' ? {th: 0, k: 300, c: 13, be: 0, kb: 320, cb: 9} : {th: -186, k: 320, c: 30, be: 0, kb: 300, cb: 20};
+  T = mode === 'fwd' ? {th: 0, k: 140, c: 9, be: 0, kb: 160, cb: 6} : {th: -186, k: 150, c: 20, be: 0, kb: 150, cb: 14};
   run();
 }
 // Touching mid-animation completes it at once so the next drag is never blocked
