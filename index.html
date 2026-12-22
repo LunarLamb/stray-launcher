@@ -5,7 +5,21 @@
 :root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif;color:#eee}
 #deck{position:fixed;inset:0;perspective:2600px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
-#under,#stack,#nx,#flip,#topFg .ficon{translate:var(--bx,0px) 0}
+#topFg .ficon{opacity:var(--bf,1)}
+#bdeck{position:absolute;z-index:3;display:none;transform-origin:0 0;perspective:1800px}
+#bdeck .bst{position:absolute;inset:0;background:center/100% 100% no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;
+  box-shadow:0 1.5px 0 #2a3a66,0 3px 0 #22305a,0 4.5px 0 #1c284e,0 6px 0 #172142,0 7.5px 0 #121a36,0 12px 20px rgba(0,0,0,.55)}
+#bdeck .bcd{position:absolute;inset:0;transform-style:preserve-3d}
+#bdeck .bcd>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/100% 100% no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+#bdeck .bcd .bk{transform:rotateY(180deg)}
+#binfo{position:absolute;z-index:6;display:none;opacity:0}
+#binfo .sglass{position:absolute;inset:0;border-radius:18px;background:rgba(var(--tc,0,0,0),calc(.45 + var(--gt,.42) * .4))}
+#binfo #bmeta{position:absolute;left:calc(50% + 4px);right:10px;top:10px;color:#fff}
+#btext{position:absolute;left:12px;right:12px;bottom:12px;overflow:auto;color:rgba(255,255,255,.88);font-size:13.5px;line-height:1.45}
+#btext h4{margin:10px 0 3px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}#btext p{margin:0 0 6px}
+#btext ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+#btext li{padding:7px 4px;border-radius:10px;font-size:13px}#btext li i{font-style:normal;display:inline-block;width:34px;color:rgba(255,255,255,.5)}
+#btext li:active{background:rgba(255,255,255,.08)}
 #wlayer{position:absolute;inset:0;z-index:5;pointer-events:none}
 #study{position:absolute;z-index:7;display:none;--mini:none}
 #study.on{display:block}
@@ -22,7 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #stog button.on{background:rgba(255,255,255,.16);color:#fff}
 #sinfo{left:calc(50% + 4px);right:10px;top:10px;color:#fff}
 .snum{font-size:12px;letter-spacing:.12em;color:rgba(255,255,255,.55)}.sname{font-size:19px;font-weight:600;margin:2px 0 1px;line-height:1.15}.sstate{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:8px}
-#sinfo dl{margin:0;font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px}#sinfo dt{color:rgba(255,255,255,.5)}#sinfo dd{margin:0}
+#sinfo dl,#bmeta dl{margin:0;font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px}#sinfo dt,#bmeta dt{color:rgba(255,255,255,.5)}#sinfo dd,#bmeta dd{margin:0}
 #sclose{position:absolute;right:-4px;top:-4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);padding:7px}#sclose svg{width:100%;height:100%}
 #stext{left:12px;right:12px;top:calc(var(--mh) + 60px);bottom:12px;overflow:auto;color:rgba(255,255,255,.88);font-size:13.5px;line-height:1.45;touch-action:pan-y}
 #stext h4{margin:10px 0 3px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}#stext p{margin:0 0 6px}#stext .sq{font-style:italic;color:#fff}#stext .ssrc{font-size:11px;color:rgba(255,255,255,.4);margin-top:12px}
@@ -235,6 +249,7 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
 #allhead span{font-size:13px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.55);text-transform:uppercase}
 #sortBtn{margin-left:auto;border:0;height:32px;border-radius:16px;padding:0 14px;color:#fff;font:inherit;font-size:13px;font-weight:600}
 #deck *{touch-action:none}
+#deck #stext,#deck #stext *,#deck #btext,#deck #btext *{touch-action:pan-y}
 #all,#all *,#setBody,#setBody *{touch-action:pan-y}
 #all{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 18px;touch-action:pan-y;scrollbar-width:none}
 #all::-webkit-scrollbar{display:none}
@@ -267,7 +282,7 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="bdeck"><div class="bst"></div><div class="bcd"><div class="ft"></div><div class="bk"></div></div></div><div id="binfo"><div class="sglass lg"></div><div id="bmeta"></div><div id="btext"></div></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
@@ -600,6 +615,7 @@ function release(e) {
     drawerDragEnd(dragP, e && e.type === 'pointercancel' ? Math.min(0, vy) : vy, net); return;
   }
   const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
+  if (tap && e && e.type === 'pointercancel') return;   // the system took the touch (a scroll): not a tap
   if (d.dir === 5) { dockDragEnd(d.vy || 0); return; }
   if (d.dir === 6) { blankTo(d.b0 ? (v < -0.3 || (v < 0.3 && blankP < 0.6) ? 0 : 1) : (v > 0.3 || (v > -0.3 && blankP > 0.4) ? 1 : 0)); return; }
   if (d.onBar && tap && !d.inTop) return dockOpen ? collapseDock() : expandDock();
@@ -627,11 +643,50 @@ addEventListener('resize', () => { if (!phase) idle(); });
 
 // ---------- Blank page: left of home, off the deck entirely ----------
 let blankP = 0, blankAnim = 0;
+// Going left of the first card: the top card turns over onto the deck, then the whole deck is picked up,
+// shrinks and settles in the corner of the info page. Coming back runs it in reverse.
+const bdeck = $('bdeck'), binfo = $('binfo'), bcd = bdeck.querySelector('.bcd');
+let bReady = false;
+function bPrep() {
+  const p0 = pages[0]; if (!p0) return;
+  const r = rectFor(p0), pad = 10, s = (r.w / 2 - pad * 1.5) / r.w;
+  Object.assign(bdeck.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
+  Object.assign(binfo.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
+  paintFace(bcd.querySelector('.ft'), 0); paintFace(bcd.querySelector('.bk'), 0, true); paintFace(bdeck.querySelector('.bst'), 0, true);
+  $('btext').style.top = (r.h * s + 22) + 'px';
+  bdeck._k = {pad, s}; bInfoFill(); bReady = true;
+}
 function setBlank(p) {
-  blankP = p;
-  deck.style.setProperty('--bx', Math.round(p * innerWidth) + 'px');
+  const was = blankP; blankP = p;
+  if (p > 0 && (!bReady || was === 0)) bPrep();
+  const ez = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const a = ez(Math.min(1, p / 0.5)), b = ez(Math.max(0, (p - 0.5) / 0.5)), k = bdeck._k || {pad: 10, s: 0.45};
+  const on = p > 0;
+  bdeck.style.display = binfo.style.display = on ? 'block' : 'none';
+  under.style.visibility = on ? 'hidden' : '';
+  if (on) stack.style.display = 'none';
+  // the card lifts a little as it turns over onto the deck
+  bcd.style.transform = `translateZ(${Math.sin(a * Math.PI) * 60}px) rotateY(${-180 * a}deg)`;
+  const sc = 1 - (1 - k.s) * b;
+  bdeck.style.transform = `translate(${k.pad * b}px,${k.pad * b}px) scale(${sc})`;
+  binfo.style.opacity = b; binfo.style.pointerEvents = p >= 1 ? 'auto' : 'none';
+  deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
   deck.classList.toggle('onBlank', p > 0.5);
 }
+function bInfoFill() {
+  const night = pages.some(q => q.card && q.rev), l = LOC;
+  const t = l ? sunTimes(l.lat, l.lon, Date.now()) : null, now = Date.now();
+  const next = t ? (now < t.rise ? ['Sunrise', t.rise] : now < t.set ? ['Sunset', t.set] : ['Sunrise', sunTimes(l.lat, l.lon, now + 86400000).rise]) : null;
+  $('bmeta').innerHTML = `<div class="snum">MAJOR ARCANA</div><div class="sname">The Deck</div><div class="sstate">22 cards</div>
+    <dl><dt>Side</dt><dd>${night ? 'Night, reversed' : 'Day, upright'}</dd>${next ? `<dt>${next[0]}</dt><dd>${tm(next[1])}</dd>` : ''}<dt>Today</dt><dd>${new Date().toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'})}</dd></dl>`;
+  $('btext').innerHTML = `<h4>About the deck</h4><p>Published in London by William Rider and Son in 1909. Pamela Colman Smith drew the cards working from Arthur Edward Waite's directions, and Waite explained them in The Pictorial Key to the Tarot in 1911. These are the 22 trumps, numbered 0 to 21. Waite put Strength at 8 and Justice at 11, swapping their older places.</p>
+    <h4>The cards</h4><ol>${CARD_INFO.map((c, i) => `<li data-card="${i}"><i>${c[1]}</i>${esc(c[0])}</li>`).join('')}</ol>`;
+}
+binfo.addEventListener('click', e => {
+  const li = e.target.closest('[data-card]'); if (!li) return;
+  const idx = pages.findIndex(q => q.card && boxIndex(q) === +li.dataset.card); if (idx < 0) return;
+  S.vibrate(8); blankTo(0); setTimeout(() => goto(idx), 560);
+});
 function blankTo(target) {
   cancelAnimationFrame(blankAnim);
   const from = blankP, t0 = performance.now(), dur = 260 + 220 * Math.abs(target - from);
