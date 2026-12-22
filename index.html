@@ -17,6 +17,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
   transition:height .3s cubic-bezier(.2,.9,.25,1.03)}
 #deck.dockTop #dockFg{z-index:4}
 #deck.drawerUp #dock,#deck.drawerUp #dockFg{z-index:10}
+#deck.dockFull #dock,#deck.dockFull #dockFg{z-index:6}
+#deck.dockFull #topdock,#deck.dockFull #topFg{visibility:hidden}
 #dockIn{position:absolute;left:0;right:0;top:0;height:var(--dfull,800px);display:flex;flex-direction:column;will-change:transform}
 #drows{position:relative;flex:none;display:flex;flex-direction:column}
 .drow{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;height:var(--rh,86px);padding:0 var(--dpad,12px)}
@@ -37,6 +39,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #topdock.drag,#topFg.drag,#dock.drag,#dockFg.drag{transition:none}
 #deck.dockTop #topdock,#deck.dockTop #topFg{z-index:4}
 #topFg::before{content:"";position:absolute;left:50%;bottom:10px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.3)}
+#dbar{position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.3);pointer-events:none;z-index:1;transition:opacity .2s}
+#deck.drawerUp #dbar{opacity:0}
+#night{position:absolute;right:8px;top:calc((var(--thc,34px) - 30px) / 2);width:30px;height:30px;display:flex;align-items:center;justify-content:center;z-index:1}
+#night svg{width:20px;height:20px;stroke:rgba(255,255,255,.62);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #topdock.hot{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 0 24px rgba(255,255,255,.18)}
 .ficon{position:absolute;width:var(--ic,60px);height:var(--ic,60px);border-radius:50%;opacity:0;transform:scale(.6);
   transition:opacity .3s,transform .38s cubic-bezier(.3,1.4,.5,1)}
@@ -145,7 +151,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dockIn"><div id="drows"></div>
+<div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dbar"></div><div id="dockIn"><div id="drows"></div>
 <div id="drawer">
   <div id="dhead">
     <div id="srow"><label id="search" class="lg glass">
@@ -161,7 +167,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"><div id="night"></div></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
@@ -213,11 +219,12 @@ const putWp = (id, b) => idb('readwrite', s => s.put(b, id));
 const delWp = id => idb('readwrite', s => s.delete(id));
 const urls = {};
 const get = async u => { const r = await fetch(u, {cache: 'no-cache'}); if (!r.ok) throw new Error(r.status); return r.blob(); };
+const FRONT_V = 2;   // bump when the bundled card fronts change so phones fetch them again
 async function fetchWp(p) {
   const b = await get(p.src);
   if (p.mask) await putWp(p.id + ':m', await get(p.mask));
   if (p.rim) await putWp(p.id + ':r', await get(p.rim));
-  await putWp(p.id, b); p.wp = true; save();
+  await putWp(p.id, b); p.wp = true; p.fv = FRONT_V; save();
   return b;
 }
 // Mirror the card outline for the back face
@@ -230,7 +237,7 @@ async function flipped(blob) {
 async function urlFor(p) {
   if (!p || (!p.wp && !p.src)) return null;
   if (urls[p.id]) return urls[p.id];
-  let b = p.wp ? await getWp(p.id).catch(() => null) : null;
+  let b = p.wp && !(p.src && p.fv !== FRONT_V) ? await getWp(p.id).catch(() => null) : null;
   if (!b && p.src) b = await fetchWp(p).catch(() => null);
   if (!b) return null;
   if (urls[p.id]) return urls[p.id];
@@ -335,7 +342,7 @@ function idle() {
   dockFg.classList.remove('flipping'); dockFg.style.setProperty('--sa', 1); dockFg.style.setProperty('--sb', 0);
   setUnder(cur);
   const u = cur; requestAnimationFrame(() => { if (!mode && cur === u) { flip.style.display = 'none'; nx.style.display = 'none'; stack.style.display = 'none'; } });
-  decodeNear(cur);
+  decodeNear(cur); nightIcon();
 }
 function begin(dir) {
   let a, b;
@@ -399,7 +406,7 @@ deck.addEventListener('pointerdown', e => {
   const t = e.target && e.target.closest ? e.target : null;
   const sl = t && t.closest('.slot'), fi = t && t.closest('.ficon');
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
-    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg'))};
+    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, night: !!(t && t.closest('#night')), onBar: onDockBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg'))};
   deck.setPointerCapture(e.pointerId);
   lp = setTimeout(() => {
     if (!down || down.dir) return;
@@ -424,6 +431,11 @@ deck.addEventListener('pointermove', e => {
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
     chaseTo(pFromY(e.clientY)); return;
   }
+  if (down.dir === 5) {
+    const dt = Math.max(1, e.timeStamp - down.lt);
+    down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
+    dockDragTo(down.h0 - dy); return;
+  }
   if (down.dir === 4) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
@@ -431,6 +443,10 @@ deck.addEventListener('pointermove', e => {
   }
   if (!down.dir) {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
+    // the pull bar drags the dock open or shut
+    if (down.onBar && Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
+      clearTimeout(lp); down.dir = 5; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0; down.h0 = dockStartDrag() + dy; dockDragTo(down.h0 - dy); return;
+    }
     // top zone: swipe down anywhere pulls it down (its edge meets the finger); swipe up on it puts it away
     const vert = Math.abs(dy) > Math.abs(dx) * 0.8;
     if (vert && ((!zoneOpen && !dockOpen && dy > 6) || (zoneOpen && down.inTop && dy < -6))) {
@@ -466,6 +482,9 @@ function release(e) {
     drawerDragEnd(dragP, e && e.type === 'pointercancel' ? Math.min(0, vy) : vy, net); return;
   }
   const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
+  if (d.dir === 5) { dockDragEnd(d.vy || 0); return; }
+  if (d.night) return toggleNight();
+  if (d.onBar && tap && !d.inTop) return dockOpen ? collapseDock() : expandDock();
   if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
   if (!tap) { letGo(v); return; }
   if (d.inTop) {
@@ -951,10 +970,11 @@ setTimeout(() => { refreshData(); requestAnimationFrame(buildGlass); }, 400);
 // ---------- Dock: 5 glass bubbles per page, up to 3 more rows when grown ----------
 const dockEl = $('dock');
 let dockOpen = false, pickSlot = null, appDrag = null, suppressClick = false, dockIc = 60, dockBase = 90, dockWant = 1;
+let dockRowsOpen = 4, dockRhOpen = 82, dockDragH = null;
 const DOCK_MARGIN = 10, DOCK_PAD = 12, DOCK_GAP = 10, ROW_EXTRA = 22;
 const drows = $('drows'), dockFg = $('dockFg'), topFg = $('topFg'), rowEls = [], slots = [];
 (() => {
-  for (let r = 0; r < 4; r++) {
+  for (let r = 0; r < 12; r++) {
     const row = document.createElement('div'); row.className = 'drow' + (r ? ' off' : '');
     for (let c = 0; c < 5; c++) {
       const n = r * 5 + c, sl = document.createElement('div');
@@ -997,15 +1017,25 @@ function layoutDock() {
   dockBase = Math.max(minH, Math.round(H - sab - 8 - top));
   const st = deck.style;
   st.setProperty('--ic', dockIc + 'px'); st.setProperty('--rh0', dockBase + 'px');
-  st.setProperty('--rh', (dockIc + ROW_EXTRA) + 'px'); st.setProperty('--dpad', DOCK_PAD + 'px');
-  dockHeight();
+  st.setProperty('--dpad', DOCK_PAD + 'px');
+  // expanded, the dock is as tall as the open drawer, with as many rows as fill it
+  const rh = dockIc + ROW_EXTRA;
+  dockRowsOpen = Math.max(2, Math.min(12, 1 + Math.floor((dockFull - dockBase) / rh)));
+  dockRhOpen = (dockFull - dockBase) / (dockRowsOpen - 1);
+  dockRows();
 }
-const rowsH = () => dockBase + (dockWant - 1) * (dockIc + ROW_EXTRA);
-function dockHeight() { const r = rowsH(); deck.style.setProperty('--dh', Math.round(r + dragP * (dockFull - r)) + 'px'); }
+const rowsH = () => dockOpen ? dockFull : dockBase + (dockWant - 1) * (dockIc + ROW_EXTRA);
+function dockHeight() {
+  if (dockDragH != null) { deck.style.setProperty('--dh', Math.round(dockDragH) + 'px'); return; }
+  const r = rowsH(); deck.style.setProperty('--dh', Math.round(r + dragP * (dockFull - r)) + 'px');
+}
 // drawer progress for a given screen y of the panel's top edge
 function pFromY(y) { const r = rowsH(), bottom = innerHeight - insetOf('--sab') - 8; return (bottom - y - r) / Math.max(1, dockFull - r); }
 function dockRows() {
-  dockWant = dockOpen ? 4 : Math.max(usedRows(cur), layerPage.b >= 0 ? usedRows(layerPage.b) : 1);
+  const full = dockOpen || dockDragH != null;
+  deck.classList.toggle('dockFull', full);
+  dockWant = full ? dockRowsOpen : Math.max(usedRows(cur), layerPage.b >= 0 ? usedRows(layerPage.b) : 1);
+  deck.style.setProperty('--rh', (full ? dockRhOpen : dockIc + ROW_EXTRA) + 'px');
   rowEls.forEach((row, r) => row.classList.toggle('off', r >= dockWant));
   dockHeight();
 }
@@ -1014,6 +1044,35 @@ const settleGlass = (...els) => { els.forEach(e => e.classList.add('moving')); c
   settleGlass.t = setTimeout(() => { els.forEach(e => e.classList.remove('moving')); buildGlass(); }, 460); };
 function expandDock() { if (dockOpen) return; dockOpen = true; dockFg.classList.add('open'); settleGlass(dockEl); S.vibrate(8); dockRows(); }
 function collapseDock() { if (!dockOpen) return; dockOpen = false; dockFg.classList.remove('open'); settleGlass(dockEl); dockRows(); }
+function onDockBar(x, y) {
+  if (drawerOpen || x < DOCK_MARGIN || x > innerWidth - DOCK_MARGIN) return false;
+  const top = dockEl.getBoundingClientRect().top;
+  return y > top - 18 && y < top + 26;
+}
+const dockLo = () => dockBase + (Math.max(usedRows(cur), 1) - 1) * (dockIc + ROW_EXTRA);
+function dockStartDrag() {
+  const h = dockEl.getBoundingClientRect().height;
+  panelDrag(true); dockEl.classList.add('moving'); dockDragH = h; dockRows(); return h;
+}
+function dockDragTo(h) { dockOpen = false; dockDragH = Math.max(dockLo(), Math.min(dockFull, h)); dockHeight(); }
+function dockDragEnd(vy) {
+  const open = vy < -0.1 || (vy <= 0.15 && dockDragH > (dockLo() + dockFull) / 2);
+  dockDragH = null; panelDrag(false);
+  dockOpen = open; dockFg.classList.toggle('open', open); settleGlass(dockEl); dockRows();
+  if (open) S.vibrate(8);
+}
+// day / night: turns every card the same way, the one in view spins
+var SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
+var MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>';
+function nightIcon() { const p = pages[cur], el = $('night'); if (el && SUN) el.innerHTML = p && p.rev ? MOON : SUN; }
+function toggleNight() {
+  if (spinning) return;
+  const p = pages[cur], night = !(p && p.rev);
+  pages.forEach(q => { if (q.card && q !== p) q.rev = night; });
+  save(); S.vibrate(12);
+  if (p && p.card && !!p.rev !== night) toggleReverse(); else idle();
+  $('night').innerHTML = night ? MOON : SUN;
+}
 function slotTap(n) {
   const a = appByKey(dockKey(cur, n));
   if (a) return launchApp(a.key);
