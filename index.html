@@ -59,6 +59,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .nx{position:absolute;display:none;z-index:1;transform-style:preserve-3d;will-change:transform}
 .nx>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .nx>.b{transform:rotateY(180deg)}
+/* the rest of the deck under the card being turned up: a face-down back with stacked edges */
+#stack{position:absolute;display:none;z-index:0;background:center/100% 100% no-repeat;
+  box-shadow:0 1.5px 0 #e4dcc6,0 3px 0 #d3c8ab,0 4.5px 0 #c4b796,0 6px 0 #b3a582,0 7.5px 0 #9f916f,0 12px 20px rgba(0,0,0,.55)}
 #scrim{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
 #sheet{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
 body.menu #scrim{opacity:1;pointer-events:auto}
@@ -140,7 +143,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dockIn"><div id="drows"></div>
+<div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dockIn"><div id="drows"></div>
 <div id="drawer">
   <div id="dhead">
     <div id="srow"><label id="search" class="lg glass">
@@ -169,7 +172,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 const S = window.Shell || {version:()=>0, vibrate(){}, config(){}, wallpaperPicker(){}, toast:m=>console.log(m)};
 const KEY = 'stray.pages';
 const $ = id => document.getElementById(id);
-const deck = $('deck'), under = $('under'), flip = $('flip'), flipFace = $('flipFace'),
+const deck = $('deck'), under = $('under'), stack = $('stack'), flip = $('flip'), flipFace = $('flipFace'),
       sheet = $('sheet'), fileIn = $('file');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -314,7 +317,7 @@ function draw() {
   flip.style.transform = `translate3d(${(-p * off).toFixed(1)}px,${(-8 * lift).toFixed(1)}px,0) rotate(${(-5 * p).toFixed(2)}deg) scale(${(1 + 0.045 * lift).toFixed(4)})`;
   // next card: pulled out to the right face down, then tipped over onto the deck
   const tip = ss(0.32, 0.96, p), slide = Math.sin(Math.PI * Math.min(1, p / 0.92)) * W * 0.36;
-  nx.style.transform = `translate3d(${slide.toFixed(1)}px,${(-14 * Math.sin(Math.PI * tip)).toFixed(1)}px,0) rotateY(${(-180 + 180 * tip).toFixed(2)}deg) scale(${(1 + 0.06 * Math.sin(Math.PI * tip)).toFixed(4)})`;
+  nx.style.transform = `translate3d(${slide.toFixed(1)}px,${(-14 * Math.sin(Math.PI * tip)).toFixed(1)}px,0) rotateY(${(180 - 180 * tip).toFixed(2)}deg) scale(${(1 + 0.06 * Math.sin(Math.PI * tip)).toFixed(4)})`;
   // the dock icons dissolve into the glass and condense back out as the page changes
   const prog = mode === 'fwd' ? p : 1 - p;
   dockFg.style.setProperty('--sa', (1 - ss(0, 0.55, prog)).toFixed(3));
@@ -327,7 +330,7 @@ function idle() {
   deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
   dockFg.classList.remove('flipping'); dockFg.style.setProperty('--sa', 1); dockFg.style.setProperty('--sb', 0);
   setUnder(cur);
-  const u = cur; requestAnimationFrame(() => { if (!mode && cur === u) { flip.style.display = 'none'; nx.style.display = 'none'; } });
+  const u = cur; requestAnimationFrame(() => { if (!mode && cur === u) { flip.style.display = 'none'; nx.style.display = 'none'; stack.style.display = 'none'; } });
   decodeNear(cur);
 }
 function begin(dir) {
@@ -341,6 +344,10 @@ function begin(dir) {
   const r = rectFor(pages[a]);
   place(flip, r); paintFace(flipFace, a); place(nx, rectFor(pages[b])); paintFace(nxF, b); paintFace(nxB, b, true);
   flip.style.display = 'block'; nx.style.display = 'block'; under.style.display = 'none';
+  // more cards remain under the one being turned up: show the deck
+  const rb = rectFor(pages[b]); place(stack, rb);
+  stack.style.borderRadius = rb.w * 0.035 + 'px'; stack.style.backgroundImage = `url(${backUrl})`;
+  stack.style.display = b < pages.length - 1 ? 'block' : 'none';
   deck.classList.remove('dockTop'); deck.classList.add('table'); dockFg.classList.add('flipping');
   dockLayer('b', mode === 'fwd' ? cur + 1 : cur - 1); dockRows();
   draw(); return true;
