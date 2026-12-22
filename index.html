@@ -4,7 +4,7 @@
 <style>
 :root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif;color:#eee}
-#deck{position:fixed;inset:0;perspective:1400px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
+#deck{position:fixed;inset:0;perspective:2600px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
 #deck.table{background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center}
 #under{z-index:1}
 #flip{z-index:3}
@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #dockFg.open .slot.vacant::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;opacity:.35;
   background:linear-gradient(#fff,#fff) center/2px 16px no-repeat,linear-gradient(#fff,#fff) center/16px 2px no-repeat}
 /* top dock: thin glass bar above the card; opens into a free placement zone over the card */
-#topdock,#topFg{position:absolute;left:10px;right:10px;top:8px;z-index:2;border-radius:var(--dr,30px);height:var(--th,34px);overflow:hidden;
+#topdock,#topFg{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 6px);z-index:2;border-radius:var(--dr,30px);height:var(--th,34px);overflow:hidden;
   transition:height .3s cubic-bezier(.2,.9,.25,1.03)}
 #topdock.drag,#topFg.drag,#dock.drag,#dockFg.drag{transition:none}
 #deck.dockTop #topdock,#deck.dockTop #topFg{z-index:4}
@@ -51,16 +51,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transition:transform .15s}
 .cathead{grid-column:1/-1;margin:14px 4px 2px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .cathead:first-child{margin-top:2px}
-#under{position:absolute;background:center/100% 100% no-repeat;overflow:hidden}
-#under .sh{position:absolute;inset:0;background:#000;opacity:0}
-#flip{position:absolute;transform-style:preserve-3d;transform-origin:0 50%;--t:3px}
-.st{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
-.st>.f,.st>.b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat}
-.st>.f{transform:translateZ(calc(var(--t) / 2))}
-.st>.b{transform:rotateY(180deg) translateZ(calc(var(--t) / 2))}
-.ed{position:absolute;background-color:#5f5546;background-repeat:no-repeat}
-.mk{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.st .lt{position:absolute;inset:0;background:#000;opacity:0}
+#under,#flipFace,.nx>div{background:center/100% 100% no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#under{position:absolute}
+/* the lifted top card: shadow on the wrapper so the worn-outline mask doesn't clip it */
+#flip{position:absolute;display:none;will-change:transform;filter:drop-shadow(0 18px 22px rgba(0,0,0,.6))}
+#flipFace{position:absolute;inset:0}
+.nx{position:absolute;display:none;z-index:1;transform-style:preserve-3d;will-change:transform}
+.nx>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.nx>.b{transform:rotateY(180deg)}
 #scrim{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
 #sheet{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
 body.menu #scrim{opacity:1;pointer-events:auto}
@@ -79,8 +77,9 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 .glass.moving,#drawer.drag .glass,#drawer.anim .glass{-webkit-backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important;backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important}
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%,rgba(255,255,255,0) 70%,rgba(255,255,255,.05))}
-#glassRow{display:flex;align-items:center;justify-content:flex-end;height:36px;margin-bottom:12px}
-#gear{display:flex;align-items:center;gap:8px;height:36px;border:0;border-radius:18px;padding:0 14px;color:#fff;font:inherit;font-size:13px;font-weight:600}
+#srow{display:flex;gap:10px;margin-top:6px}
+#search{flex:1;min-width:0}
+#gear{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
 /* settings */
 #settings{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;background:rgba(var(--tc,6,6,9),.55);
   -webkit-backdrop-filter:blur(30px) saturate(140%) brightness(.6);backdrop-filter:blur(30px) saturate(140%) brightness(.6);
@@ -141,14 +140,13 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"><div class="sh"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dockIn"><div id="drows"></div>
+<div id="deck"><div id="under"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dockIn"><div id="drows"></div>
 <div id="drawer">
   <div id="dhead">
-    <div id="glassRow"><button id="gear" class="lg glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
-    <label id="search" class="lg glass">
+    <div id="srow"><label id="search" class="lg glass">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       <input id="q" type="search" placeholder="Search apps" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-    </label>
+    </label><button id="gear" class="lg glass" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div id="tabs" class="lg glass"><div id="thumb" class="glass"></div><button data-t="freq">Frequent</button><button data-t="recent">Recent</button><button data-t="new">New</button></div>
     <div id="top" class="grid"></div>
     <div id="note" class="lg"><span></span><button></button></div>
@@ -158,7 +156,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="flip"></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
@@ -171,7 +169,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 const S = window.Shell || {version:()=>0, vibrate(){}, config(){}, wallpaperPicker(){}, toast:m=>console.log(m)};
 const KEY = 'stray.pages';
 const $ = id => document.getElementById(id);
-const deck = $('deck'), under = $('under'), underSh = under.firstElementChild, flip = $('flip'),
+const deck = $('deck'), under = $('under'), flip = $('flip'), flipFace = $('flipFace'),
       sheet = $('sheet'), fileIn = $('file');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -259,266 +257,125 @@ function decodeNear(c) {
 }
 function forget(p) { const o = urls[p.id]; if (o) { Object.values(o).forEach(u => URL.revokeObjectURL(u)); delete urls[p.id]; } }
 
-// ---------- Card back, drawn once ----------
-const BACK = (() => {
-  const c = document.createElement('canvas'), W = 540, H = 925; c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  const bg = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, H * 0.6);
-  bg.addColorStop(0, '#2b2239'); bg.addColorStop(1, '#141019');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.save(); g.translate(W / 2, H / 2); g.fillStyle = 'rgba(184,151,90,.16)';
-  for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, -H); g.lineTo(9, -H); g.fill(); }
-  g.restore();
-  const ring = (r, w, col) => { g.beginPath(); g.arc(W / 2, H / 2, r, 0, 7); g.lineWidth = w; g.strokeStyle = col; g.stroke(); };
-  ring(92, 2, '#6e5a36'); ring(66, 3, '#b8975a');
-  g.beginPath(); g.arc(W / 2, H / 2, 42, 0, 7); g.fillStyle = '#d8b46a'; g.fill();
-  g.strokeStyle = '#b8975a'; g.lineWidth = 3; g.strokeRect(22, 22, W - 44, H - 44);
-  g.strokeStyle = '#6e5a36'; g.lineWidth = 1.5; g.strokeRect(32, 32, W - 64, H - 64);
-  for (const [x0, y0, x1, y1] of [[0, 0, 18, 0], [W, 0, W - 18, 0], [0, 0, 0, 18], [0, H, 0, H - 18]]) {
-    const lg = g.createLinearGradient(x0, y0, x1, y1);
-    lg.addColorStop(0, 'rgba(70,58,42,.45)'); lg.addColorStop(1, 'rgba(70,58,42,0)');
-    g.fillStyle = lg; g.fillRect(0, 0, W, H);
-  }
-  return c.toDataURL('image/jpeg', 0.9);
-})();
-
-// ---------- Bendy card made of strips ----------
-const N = 14, ARC = 6, CARD_AR = 1080 / 1850, THICK = 3;
-const strips = [];
-(() => {
-  let parent = flip;
-  for (let i = 0; i < N; i++) {
-    const s = document.createElement('div'); s.className = 'st';
-    const edgeCount = 2 + (i === 0 || i === N - 1 ? 1 + 2 * ARC : 0);
-    s.innerHTML = '<div class="f mk"><div class="lt"></div></div><div class="b mk"><div class="lt"></div></div>' + '<div class="ed"></div>'.repeat(edgeCount);
-    parent.appendChild(s);
-    strips.push({s, f: s.children[0], b: s.children[1], lf: s.children[0].firstChild, lb: s.children[1].firstChild,
-      eds: [...s.querySelectorAll(':scope > .ed')]});
-    parent = s;
-  }
-})();
+// ---------- Deck: lift the top card off; the next card is pulled out face down and tipped over ----------
+const CARD_AR = 1080 / 1850;
+const nx = $('nx'), nxF = nx.querySelector('.f'), nxB = nx.querySelector('.b');
+let backUrl = 'wp/back.jpg';
+getWp('cardback').then(async b => {
+  if (!b) { const r = await fetch('wp/back.jpg'); if (r.ok) { b = await r.blob(); putWp('cardback', b).catch(() => {}); } }
+  if (b) { backUrl = URL.createObjectURL(b); nxB.style.backgroundImage = `url(${backUrl})`; }
+}).catch(() => {});
 function insetOf(v) { const n = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)); return isNaN(n) ? 0 : n; }
+const topY0 = () => insetOf('--sat') + 6;   // top bubble sits just under the status bar
+// Cards are exactly as wide as the dock so their edges line up
 function rectFor(p) {
   const W = innerWidth, H = innerHeight;
   if (p && p.card) {
-    const top = Math.max(insetOf('--sat') + 8, 8 + TOPBAR) + 8;
+    const top = topY0() + TOPBAR + 8;
     const bot = insetOf('--sab') + 8 + dockIc + 2 * DOCK_PAD + 10;
-    const h = Math.min(H - top - bot, W / CARD_AR), w = h * CARD_AR;
-    return {x: (W - w) / 2, y: top + (H - top - bot - h) / 2, w, h, card: true};
+    const avail = H - top - bot;
+    let w = W - 2 * DOCK_MARGIN, h = w / CARD_AR;
+    if (h > avail) { h = avail; w = h * CARD_AR; }
+    return {x: (W - w) / 2, y: top + (avail - h) / 2, w, h, card: true};
   }
   return {x: 0, y: 0, w: W, h: H, card: false};
 }
 function place(el, r) { Object.assign(el.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'}); }
-let flipIdx = -1, dockFull = 800;
-// Applies a card's images right away when they're preloaded, so a flip never shows a stale or empty card
-function setFlip(i) {
-  flipIdx = i;
-  const p = pages[i]; if (!p) return;
-  const o = urls[p.id];
-  if (o) return skinFlip(i, o);
-  urlFor(p).then(o2 => { if (flipIdx === i) skinFlip(i, o2 || {}); });
-}
-function skinFlip(i, o) {
-  const p = pages[i], r = rectFor(p), sw = r.w / N, rad = r.card ? r.w * 0.035 : 0;
-  place(flip, r);
-  const rad0 = rad;   // no masks on the moving strips: rounded corners only, far cheaper to draw
-  strips.forEach((t, k) => {
-    layoutEdges(t, k, sw, r, o, p);
-    t.s.style.left = (k ? sw : 0) + 'px';
-    t.s.style.width = (sw + (k < N - 1 ? 1.2 : 0)) + 'px';
-    const face = p.rev && o.rev ? o.rev : o.img;
-    t.f.style.backgroundImage = face ? `url(${face})` : 'none';
-    t.f.style.backgroundSize = `${r.w}px ${r.h}px`;
-    t.f.style.backgroundPosition = `${-k * sw}px 0`;
-    t.b.style.backgroundImage = `url(${BACK})`;
-    t.b.style.backgroundSize = `${r.w}px ${r.h}px`;
-    t.b.style.backgroundPosition = `${-(N - 1 - k) * sw}px 0`;
-    const L = k === 0, R = k === N - 1, rad = rad0;
-    t.f.style.borderRadius = `${L ? rad : 0}px ${R ? rad : 0}px ${R ? rad : 0}px ${L ? rad : 0}px`;
-    t.b.style.borderRadius = `${R ? rad : 0}px ${L ? rad : 0}px ${L ? rad : 0}px ${R ? rad : 0}px`;
-  });
-}
-let underIdx = -1;
-function setUnder(i) {
-  underIdx = i;
-  if (i < 0 || !pages[i]) { under.style.display = 'none'; return; }
-  const o = urls[pages[i].id];
-  if (o) return skinUnder(i, o);
-  urlFor(pages[i]).then(o2 => { if (underIdx === i) skinUnder(i, o2 || {}); });
-}
-function skinUnder(i, o) {
-  const p = pages[i], r = rectFor(p);
-  place(under, r);
-  under.style.borderRadius = r.card && !o.mask ? r.w * 0.035 + 'px' : '0';
-  under.style.webkitMaskImage = under.style.maskImage = o.mask ? `url(${o.mask})` : 'none';
-  under.style.webkitMaskSize = under.style.maskSize = '100% 100%';
-  const face = p.rev && o.rev ? o.rev : o.img;
-  under.style.backgroundImage = face ? `url(${face})` : 'none'; under.style.display = '';
-}
-
-// Thickness: faces standing perpendicular to the card, following the rounded corners
-function layoutEdges(t, k, sw, r, o, p) {
-  const sc = r.w / 1080, R = (p.radii || [r.card ? 38 : 0, r.card ? 38 : 0, r.card ? 38 : 0, r.card ? 38 : 0]).map(v => v * sc);
-  const [rTL, rTR, rBR, rBL] = R, first = k === 0, last = k === N - 1, h = THICK;
-  const x0 = k * sw;  // this strip's left edge in card coordinates
-  const pieces = [];
-  // top and bottom runs, trimmed at the corners
-  const tl = first ? rTL : 0, tr = last ? rTR : 0, bl = first ? rBL : 0, br = last ? rBR : 0;
-  const w = sw + (last ? 0 : 1.2);
-  pieces.push({x: tl, y: 0, len: w - tl - tr, ang: 0});
-  pieces.push({x: bl, y: r.h, len: w - bl - br, ang: 0});
-  const arc = (cx, cy, rad, a0) => {
-    for (let j = 0; j < ARC; j++) {
-      const a = a0 + (j / ARC) * Math.PI / 2, b = a0 + ((j + 1) / ARC) * Math.PI / 2;
-      const px = cx + rad * Math.cos(a), py = cy + rad * Math.sin(a), qx = cx + rad * Math.cos(b), qy = cy + rad * Math.sin(b);
-      pieces.push({x: px, y: py, len: Math.hypot(qx - px, qy - py), ang: Math.atan2(qy - py, qx - px), seg: true});
-    }
+let dockFull = 800;
+// paint a card face: the page image (or its reversed art), cut to that card's worn outline
+function paintFace(el, i, back) {
+  const p = pages[i]; el.dataset.i = i;
+  if (!p) { el.style.backgroundImage = 'none'; return; }
+  const r = rectFor(p);
+  const apply = o => {
+    if (el.dataset.i != i) return;
+    const u = back ? backUrl : (p.rev && o.rev ? o.rev : o.img);
+    el.style.backgroundImage = u ? `url(${u})` : 'none';
+    const m = back ? o.maskB : o.mask;
+    el.style.webkitMaskImage = el.style.maskImage = m ? `url(${m})` : 'none';
+    el.style.borderRadius = m ? '0' : (r.card ? r.w * 0.035 + 'px' : '0');
   };
-  if (first) { pieces.push({x: 0, y: rBL, len: r.h - rTL - rBL, ang: -Math.PI / 2, from: 'bottom'}); arc(rTL, rTL, rTL, Math.PI); arc(rBL, r.h - rBL, rBL, Math.PI / 2); }
-  if (last) { pieces.push({x: sw, y: rTR, len: r.h - rTR - rBR, ang: Math.PI / 2}); arc(sw - rTR, rTR, rTR, -Math.PI / 2); arc(sw - rBR, r.h - rBR, rBR, 0); }
-  pieces.forEach((q, j) => {
-    const e = t.eds[j]; if (!e) return;
-    let sx = q.x, sy = q.y;
-    if (q.from === 'bottom') sy = r.h - rBL;
-    // element is laid out along +x from its start point, then stood up out of the card plane
-    Object.assign(e.style, {left: sx + 'px', top: (sy - h / 2) + 'px', width: Math.max(0, q.len) + 'px', height: h + 'px',
-      transformOrigin: '0 50%', transform: `rotate(${q.ang}rad) rotateX(90deg)`,
-      backgroundImage: o.rim ? `url(${o.rim})` : 'none', backgroundSize: `${r.w}px ${r.h}px`, filter: 'brightness(.78)',
-      backgroundPosition: `${-(x0 + sx)}px ${-Math.min(r.h - h, Math.max(0, sy - h / 2))}px`});
-  });
+  const o = urls[p.id];
+  if (o) apply(o); else urlFor(p).then(o2 => apply(o2 || {}));
+}
+function setUnder(i) {
+  if (i < 0 || !pages[i]) { under.style.display = 'none'; return; }
+  place(under, rectFor(pages[i])); paintFace(under, i); under.style.display = '';
 }
 
-// th = hinge angle (left screen edge), be = total bend spread across the strips
-let th = 0, be = 0;
-const SUMW = N * (N - 1) / 2;
+// p = progress of the turn from page `a` (on top) to page `b` (pulled from below): 0 = start, 1 = done
+let cur = 0, mode = null, phase = null, pg = 0, animRaf = 0;
+const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function draw() {
-  flip.style.transform = `rotateY(${th.toFixed(2)}deg)`;
-  let cum = th;
-  for (let k = 0; k < N; k++) {
-    const a = k ? be * k / SUMW : 0;
-    cum += a;
-    if (k) strips[k].s.style.transform = `rotateY(${a.toFixed(2)}deg)`;
-    const shade = Math.min(0.75, (1 - Math.cos(cum * Math.PI / 180)) * 0.6);
-    strips[k].lf.style.opacity = shade.toFixed(3);
-    strips[k].lb.style.opacity = shade.toFixed(3);
-
-  }
-  underSh.style.opacity = mode ? (0.6 * Math.max(0, Math.cos(Math.min(90, Math.abs(th)) * Math.PI / 180))).toFixed(3) : 0;
-  // flip progress toward the next page: the current page's icons dissolve into the glass, the next page's condense out of it
-  const prog = !mode ? 0 : mode === 'fwd' ? Math.min(1, Math.abs(th) / 110) : 1 - Math.min(1, Math.abs(th) / 90);
-  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  dockFg.style.setProperty('--sa', (1 - sm(0, 0.55, prog)).toFixed(3));
-  dockFg.style.setProperty('--sb', sm(0.45, 1, prog).toFixed(3));
-}
-
-// ---------- Spring physics ----------
-let cur = 0, mode = null, phase = null;
-let vth = 0, vbe = 0, T = {th: 0, k: 900, c: 60, be: 0, kb: 900, cb: 60}, raf = 0, last = 0;
-function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
-function tick(now) {
-  const dt = Math.min(0.034, (now - last) / 1000); last = now;
-  const n = 4, h = dt / n;
-  for (let i = 0; i < n; i++) {
-    vth += (T.k * (T.th - th) - T.c * vth) * h; th += vth * h;
-    vbe += (T.kb * (T.be - be) - T.cb * vbe) * h; be += vbe * h;
-  }
-  draw();
-  if (settle()) { raf = 0; return; }
-  raf = requestAnimationFrame(tick);
-}
-const still = () => Math.abs(th - T.th) < 0.4 && Math.abs(vth) < 6 && Math.abs(be - T.be) < 0.4 && Math.abs(vbe) < 6;
-function settle() {
-  if (phase === 'drag') return false;
-  if (phase === 'give' && mode === 'fwd' && th <= -175) { cur++; idle(); return true; }
-  if (phase === 'return' && mode === 'back' && th <= -175) { idle(); return true; }
-  if (still()) { if (phase === 'give' && mode === 'back') cur--; idle(); return true; }
-  return false;
+  if (!mode) return;
+  const W = innerWidth, r = rectFor(pages[cur]), p = pg;
+  // top card: lifts a touch, then slides off to the left with a slight tilt
+  const lift = Math.min(1, p * 8), off = r.x + r.w + 40;
+  flip.style.transform = `translate3d(${(-p * off).toFixed(1)}px,${(-8 * lift).toFixed(1)}px,0) rotate(${(-5 * p).toFixed(2)}deg) scale(${(1 + 0.045 * lift).toFixed(4)})`;
+  // next card: pulled out to the right face down, then tipped over onto the deck
+  const tip = ss(0.32, 0.96, p), slide = Math.sin(Math.PI * Math.min(1, p / 0.92)) * W * 0.36;
+  nx.style.transform = `translate3d(${slide.toFixed(1)}px,${(-14 * Math.sin(Math.PI * tip)).toFixed(1)}px,0) rotateY(${(-180 + 180 * tip).toFixed(2)}deg) scale(${(1 + 0.06 * Math.sin(Math.PI * tip)).toFixed(4)})`;
+  // the dock icons dissolve into the glass and condense back out as the page changes
+  const prog = mode === 'fwd' ? p : 1 - p;
+  dockFg.style.setProperty('--sa', (1 - ss(0, 0.55, prog)).toFixed(3));
+  dockFg.style.setProperty('--sb', ss(0.45, 1, prog).toFixed(3));
 }
 function idle() {
-  mode = null; phase = null; th = 0; be = 0; vth = 0; vbe = 0;
+  cancelAnimationFrame(animRaf); animRaf = 0;
+  mode = null; phase = null;
   deck.classList.add('dockTop'); layoutDock(); dockLayer('a', cur); dockLayer('b', -1); dockRows(); layoutTop(); renderFree();
-  T = {th: 0, k: 900, c: 60, be: 0, kb: 900, cb: 60};
   deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
-  dockFg.classList.remove('flipping');
-  // at rest the card is the single flat "under" layer; the strip card is hidden until the next flip
-  setUnder(cur); setFlip(cur); draw(); markCount();
-  const u = cur; requestAnimationFrame(() => requestAnimationFrame(() => { if (!mode && cur === u) flip.style.display = 'none'; }));
+  dockFg.classList.remove('flipping'); dockFg.style.setProperty('--sa', 1); dockFg.style.setProperty('--sb', 0);
+  setUnder(cur);
+  const u = cur; requestAnimationFrame(() => { if (!mode && cur === u) { flip.style.display = 'none'; nx.style.display = 'none'; } });
   decodeNear(cur);
 }
 function begin(dir) {
-  if ((dir > 0 && cur < pages.length - 1) || (dir < 0 && cur > 0)) { flip.style.display = ''; dockFg.classList.add('flipping'); }
-  if (dir > 0 && cur < pages.length - 1) { mode = 'fwd'; setFlip(cur); setUnder(cur + 1); th = 0; }
-  else if (dir < 0 && cur > 0) { mode = 'back'; setFlip(cur - 1); setUnder(cur); th = -90; }
+  let a, b;
+  if (dir > 0 && cur < pages.length - 1) { mode = 'fwd'; a = cur; b = cur + 1; pg = 0; }
+  else if (dir < 0 && cur > 0) { mode = 'back'; a = cur - 1; b = cur; pg = 1; }
   else return false;
-  be = 0; vth = 0; vbe = 0; phase = 'drag';
+  phase = 'drag';
   if (dockOpen) collapseDock();
   if (zoneOpen) collapseZone();
-  deck.classList.remove('dockTop'); dockLayer('b', mode === 'fwd' ? cur + 1 : cur - 1); dockRows();
-  T = {th, k: 700, c: 52, be: 0, kb: 600, cb: 40};
-  deck.classList.add('table');
+  const r = rectFor(pages[a]);
+  place(flip, r); paintFace(flipFace, a); place(nx, rectFor(pages[b])); paintFace(nxF, b); paintFace(nxB, b, true);
+  flip.style.display = 'block'; nx.style.display = 'block'; under.style.display = 'none';
+  deck.classList.remove('dockTop'); deck.classList.add('table'); dockFg.classList.add('flipping');
+  dockLayer('b', mode === 'fwd' ? cur + 1 : cur - 1); dockRows();
   draw(); return true;
 }
-// Peel: the card's outer edge sits under the finger. Solve the hinge angle so the bent card's
-// free edge lands at finger x (bend grows the further it's peeled).
-function edgeX(t, b, w) {
-  const sw = w / N; let cum = t, x = 0;
-  for (let k = 0; k < N; k++) { cum += k ? b * k / SUMW : 0; x += sw * Math.cos(cum * Math.PI / 180); }
-  return x;
+// drag: the top card follows the finger
+function dragTurn(dx) { pg = mode === 'fwd' ? Math.max(0, Math.min(1, -dx / (innerWidth * 0.85))) : Math.max(0, Math.min(1, 1 - dx / (innerWidth * 0.85))); draw(); }
+let animGoal = 0;
+function animTo(target, done) {
+  cancelAnimationFrame(animRaf);
+  phase = 'anim'; animGoal = target;
+  const from = pg, dur = 110 + 300 * Math.abs(target - from), t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    pg = from + (target - from) * e; draw();
+    if (k < 1) animRaf = requestAnimationFrame(step); else { animRaf = 0; done(); }
+  };
+  animRaf = requestAnimationFrame(step);
 }
-function peelTo(fx) {
-  const w = innerWidth, f = Math.max(-w, Math.min(w, fx));
-  // the further it's peeled, the tighter the page rolls back toward the finger
-  const pr = Math.min(1, Math.max(0, 1 - f / w)), b = -Math.min(115, 150 * Math.pow(pr, 0.75));
-  let lo = -180, hi = 0;
-  for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (edgeX(m, b, w) > f) hi = m; else lo = m; }
-  T.th = (lo + hi) / 2; T.be = b;
-}
-// Pull distance at which the card gives and snaps over
-const GIVE_F = 0.42, GIVE_B = 0.45;
-function dragTo(d) {
-  if (mode === 'fwd') {
-    const u = d / GIVE_F;
-    if (u >= 1) return give();
-    T.th = -42 * Math.pow(u, 1.25); T.be = -62 * Math.pow(u, 0.85);
-  } else {
-    const u = d / GIVE_B;
-    if (u >= 1) return give();
-    T.th = -Math.acos(Math.min(1, d * 1.25)) * 180 / Math.PI; T.be = -30 * u;
-  }
-}
-let peel = false;
-function give() {
+// release: a real flick decides it; otherwise whichever side of the halfway mark it's on
+function letGo(v) {
   if (phase !== 'drag') return;
-  phase = 'give'; down && (down.done = true);
-  if (mode === 'fwd') { T = {th: -186, k: 55, c: 8.5, be: 0, kb: 190, cb: 4.2}; vth -= 35; }
-  else { T = {th: 0, k: 80, c: 9.5, be: 0, kb: 110, cb: 4}; vth += 60; vbe += 110; }
-  S.vibrate(8); run();
+  const go = mode === 'fwd' ? (v < -0.25 || (v <= 0.25 && pg > 0.35)) : (v > 0.25 || (v >= -0.25 && pg < 0.65));
+  const target = mode === 'fwd' ? (go ? 1 : 0) : (go ? 0 : 1);
+  if (go) S.vibrate(8);
+  animTo(target, () => { if (go) cur += mode === 'fwd' ? 1 : -1; idle(); });
 }
-function letGo(v, fx) {
-  if (phase !== 'drag') return;
-  if (peel) {
-    const w = innerWidth;
-    const go = mode === 'fwd' ? (v < -0.3 || (v <= 0.3 && fx < w * 0.45)) : (v > 0.3 || (v >= -0.3 && fx > w * 0.5));
-    if (go) return give();
-    phase = 'return';
-    T = mode === 'fwd' ? {th: 0, k: 140, c: 9, be: 0, kb: 160, cb: 6} : {th: -186, k: 150, c: 20, be: 0, kb: 150, cb: 14};
-    return run();
-  }
-  if (mode === 'fwd' ? v < -0.55 : v > 0.55) return give();
-  phase = 'return';
-  T = mode === 'fwd' ? {th: 0, k: 140, c: 9, be: 0, kb: 160, cb: 6} : {th: -186, k: 150, c: 20, be: 0, kb: 150, cb: 14};
-  run();
-}
-// Touching mid-animation completes it at once so the next drag is never blocked
+// a touch during an animation completes it at once, so fast navigation never waits
 function finishNow() {
-  if (!phase || phase === 'drag') return;
-  cancelAnimationFrame(raf); raf = 0;
-  if (phase === 'give') cur += mode === 'fwd' ? 1 : -1;
-  idle();
+  if (!mode) return;
+  const go = phase === 'anim' && ((mode === 'fwd' && animGoal === 1) || (mode === 'back' && animGoal === 0));
+  if (phase === 'anim') { if (go) cur += mode === 'fwd' ? 1 : -1; idle(); }
+  else if (phase === 'drag') idle();
 }
-function goto(i) { cancelAnimationFrame(raf); raf = 0; cur = Math.max(0, Math.min(pages.length - 1, i)); idle(); }
+function goto(i) { cur = Math.max(0, Math.min(pages.length - 1, i)); idle(); }
 
-let cT;
 function markCount() {}
 function flashCount() {}
 
@@ -527,10 +384,7 @@ let down = null, lp = null;
 deck.addEventListener('pointerdown', e => {
   if (document.body.classList.contains('menu') || drawerOpen || appDrag) return;
   if (down) release({pointerId: down.id});   // a touch the system swallowed must never jam the deck
-  if (phase === 'drag') letGo(0, innerWidth);
   finishNow();
-  if (phase) return;
-  peel = false;
   const t = e.target && e.target.closest ? e.target : null;
   const sl = t && t.closest('.slot'), fi = t && t.closest('.ficon');
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
@@ -562,7 +416,7 @@ deck.addEventListener('pointermove', e => {
   if (down.dir === 4) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
-    zoneChaseTo(down.zopen ? zoneH + dy : e.clientY - 8); return;
+    zoneChaseTo(down.zopen ? zoneH + dy : e.clientY - topY0()); return;
   }
   if (!down.dir) {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
@@ -570,30 +424,22 @@ deck.addEventListener('pointermove', e => {
     const vert = Math.abs(dy) > Math.abs(dx) * 0.8;
     if (vert && ((!zoneOpen && !dockOpen && dy > 6) || (zoneOpen && down.inTop && dy < -6))) {
       clearTimeout(lp); down.dir = 4; down.zopen = zoneOpen; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
-      zoneDragStart(); zoneChaseTo(zoneOpen ? zoneH + dy : e.clientY - 8); return;
+      zoneDragStart(); zoneChaseTo(zoneOpen ? zoneH + dy : e.clientY - topY0()); return;
     }
     if (dy < -6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
       clearTimeout(lp); down.dir = 3; down.ly = e.clientY; down.vy = 0; drawerDragStart();
       chaseTo(pFromY(e.clientY)); return;
     }
-    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
       down.dir = dx < 0 ? 1 : -1;
-      peel = down.dir === 1 ? down.x > innerWidth * 0.75 : down.x < innerWidth * 0.25;
-      if (peel) { /* grab offset so the edge doesn't jump */ down.off = down.dir === 1 ? innerWidth - down.x : -down.x; }
-      if (!begin(down.dir)) down.dir = 2; else {
-        if (peel) { T.k = 1800; T.c = 80; T.kb = 1500; T.cb = 70; }
-        run();
-      }
+      if (!begin(down.dir)) down.dir = 2;
+      else down.x = e.clientX - (dx < 0 ? -1 : 1);   // start the turn from here so the card doesn't jump
     } else return;
   }
   const dt = Math.max(1, e.timeStamp - down.lt);
   down.v = 0.7 * down.v + 0.3 * ((e.clientX - down.lx) / dt);
-  down.lx = e.clientX; down.lt = e.timeStamp;
-  if (phase === 'drag' && !down.done) {
-    if (peel) peelTo(e.clientX + (down.off || 0));
-    else dragTo(Math.max(0, mode === 'fwd' ? -dx : dx) / innerWidth);
-  }
-  down.fx = e.clientX + (down.off || 0);
+  down.lx = e.clientX; down.lt = e.timeStamp; down.lwall = performance.now();
+  if (phase === 'drag') dragTurn(e.clientX - down.x);
 });
 function release(e) {
   if (!down || (e && e.pointerId !== down.id)) return;
@@ -604,9 +450,9 @@ function release(e) {
     return;
   }
   if (down.dir === 3) { const vy = down.vy || 0; down = null; drawerDragEnd(dragP, vy); return; }
-  const d = down, v = d.v, fx = d.fx != null ? d.fx : innerWidth, tap = !d.dir; down = null;
+  const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
   if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
-  if (!tap) { letGo(v, fx); return; }
+  if (!tap) { letGo(v); return; }
   if (d.inTop) {
     if (!zoneOpen) expandZone();
     else if (d.fi != null) { const it = freeOf(cur)[d.fi]; if (it) launchApp(it.key); }
@@ -888,7 +734,7 @@ $('dockFg').addEventListener('touchmove', e => {
   e.preventDefault();
   const dt = Math.max(1, e.timeStamp - dd.lt);
   dd.v = 0.7 * dd.v + 0.3 * ((t.clientY - dd.ly) / dt); dd.ly = t.clientY; dd.lt = e.timeStamp;
-  setDrawer(pFromY(8 + dy));
+  setDrawer(pFromY(topY0() + dy));
 }, {passive: false});
 const ddEnd = () => { if (dd && dd.act) { if (dd.v > 0.08) closeDrawer(); else if (dd.v < -0.12) openDrawer(); else if (dragP < 0.8) closeDrawer(); else openDrawer(); } dd = null; };
 $('dockFg').addEventListener('touchend', ddEnd);
@@ -1124,7 +970,7 @@ const usedRows = i => { const d = dockOf(i); let r = 0; d.forEach((k, n) => { if
 function layoutDock() {
   const W = innerWidth, H = innerHeight;
   const sab = insetOf('--sab');
-  dockFull = Math.round(H - sab - 8 - 8);   // top edge lines up with the top bubble
+  dockFull = Math.round(H - sab - 8 - topY0());   // top edge lines up with the top bubble, below the status bar
   deck.style.setProperty('--dfull', dockFull + 'px');
   const r = rectFor(pages[cur]);
   const minH = dockIc + 2 * DOCK_PAD;
@@ -1340,14 +1186,14 @@ let zoneOpen = false, topBarH = TOPBAR, zoneH = 400;
 const freeOf = i => { const p = pages[i]; if (!p) return []; if (!Array.isArray(p.free)) p.free = []; return p.free; };
 function layoutTop() {
   const H = innerHeight, sat = insetOf('--sat'), sab = insetOf('--sab'), r = rectFor(pages[cur]);
-  topBarH = r.card ? Math.max(26, Math.round(r.y - 8 - 8)) : TOPBAR;
-  zoneH = Math.round((H - sab - 8 - dockBase) - 10 - 8);
+  topBarH = r.card ? Math.max(26, Math.round(r.y - 8 - topY0())) : TOPBAR;
+  zoneH = Math.round((H - sab - 8 - dockBase) - 10 - topY0());
   deck.style.setProperty('--thc', topBarH + 'px');
   deck.style.setProperty('--th', (zoneOpen ? zoneH : topBarH) + 'px');
 }
 function renderFree() {
   topFg.querySelectorAll('.ficon').forEach(n => n.remove());
-  const r = rectFor(pages[cur]), ox = 10, oy = 8;
+  const r = rectFor(pages[cur]), ox = 10, oy = topY0();
   freeOf(cur).forEach((it, i) => {
     const a = appByKey(it.key); if (!a) return;
     const img = document.createElement('img'); img.className = 'ficon'; img.dataset.i = i; img.alt = ''; img.src = iconSrc(a);
