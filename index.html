@@ -128,6 +128,8 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #allhead{display:flex;align-items:center;margin:16px 4px 8px}
 #allhead span{font-size:13px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.55);text-transform:uppercase}
 #sortBtn{margin-left:auto;border:0;height:32px;border-radius:16px;padding:0 14px;color:#fff;font:inherit;font-size:13px;font-weight:600}
+#deck *{touch-action:none}
+#all,#all *,#setBody,#setBody *{touch-action:pan-y}
 #all{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 18px;touch-action:pan-y;scrollbar-width:none}
 #all::-webkit-scrollbar{display:none}
 #drawer.searching #tabs,#drawer.searching #top,#drawer.searching #note,#drawer.searching #allhead{display:none}
@@ -458,7 +460,11 @@ function release(e) {
     if (appDrag) dropDrag(); else { const a = appByKey(h.key); if (a) openAppMenu(a, h.src); }
     return;
   }
-  if (down.dir === 3) { const vy = down.vy || 0; down = null; drawerDragEnd(dragP, vy); return; }
+  if (down.dir === 3) {
+    const vy = down.vy || 0, net = (down.ly ?? down.y) - down.y; down = null;
+    // a cancel from the system is never read as "let go": treat it as the swipe it was
+    drawerDragEnd(dragP, e && e.type === 'pointercancel' ? Math.min(0, vy) : vy, net); return;
+  }
   const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
   if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
   if (!tap) { letGo(v); return; }
@@ -679,6 +685,7 @@ function settleDrawer() { clearTimeout(animT); drawer.classList.add('anim'); ani
 const panelDrag = on => [dockEl, dockFg].forEach(e => e.classList.toggle('drag', on));
 function setDrawer(p) { dragP = Math.max(0, Math.min(1, p)); dockHeight(); }
 function openDrawer() {
+  clearTimeout(closeT); clearTimeout(refreshT); drawerDragging = false;
   const was = drawerOpen;
   if (dockOpen) { dockOpen = false; dockFg.classList.remove('open'); dockRows(); }
   if (zoneOpen) collapseZone();
@@ -686,20 +693,23 @@ function openDrawer() {
   drawerOpen = true; setDrawer(1); settleDrawer(); settleGlass(dockEl);
   if (!was) S.vibrate(18);
 }
+let closeT = 0, refreshT = 0, drawerDragging = false;
 function closeDrawer(instant) {
+  clearTimeout(closeT); clearTimeout(refreshT);
   drawerOpen = false; closeSort(); q.blur();
   if (pickSlot) { pickSlot = null; q.placeholder = 'Search apps'; }
   panelDrag(!!instant);
   setDrawer(0); settleDrawer(); settleGlass(dockEl);
-  setTimeout(() => {
-    if (drawerOpen) return;
+  closeT = setTimeout(() => {
+    if (drawerOpen || drawerDragging) return;
     deck.classList.remove('drawerUp'); panelDrag(false);
     q.value = ''; drawer.classList.remove('searching'); allEl.scrollTop = 0; sortBy = 'recent';
     // rebuild while it's tucked away so the next open is instant
-    setTimeout(() => { if (!drawerOpen && !appDrag) refreshData(); }, 60);
+    refreshT = setTimeout(() => { if (!drawerOpen && !appDrag && !drawerDragging) refreshData(); }, 60);
   }, instant ? 0 : 330);
 }
 function drawerDragStart() {
+  clearTimeout(closeT); clearTimeout(refreshT); clearTimeout(animT); drawerDragging = true;
   if (dockOpen) { dockOpen = false; dockFg.classList.remove('open'); dockRows(); }
   deck.classList.add('drawerUp'); panelDrag(true); drawer.classList.add('anim'); dockEl.classList.add('moving');
   S.vibrate(10);
@@ -719,9 +729,9 @@ function chaseTo(t) {
 }
 function stopChase() { cancelAnimationFrame(chaseRaf); chaseRaf = 0; }
 // Any real flick decides it; only a slow release falls back to position
-function drawerDragEnd(p, vy) {
-  stopChase();
-  if (vy < -0.08) openDrawer(); else if (vy > 0.12) closeDrawer(); else if (p > 0.25) openDrawer(); else closeDrawer();
+function drawerDragEnd(p, vy, net) {
+  stopChase(); drawerDragging = false;
+  if (vy > 0.15 || net > -4) closeDrawer(); else openDrawer();
 }
 
 // close by dragging down from the header, or from the list when it's scrolled to the top
