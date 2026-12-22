@@ -660,7 +660,7 @@ function drawHand(g, x, y, ang, hs, open, t, wob, ww, thumb) {
   for (let k = 0; k < N; k++) {
     const s0 = -pw / 2 + k * (fw + gap), s1 = s0 + fw, sm = (s0 + s1) / 2;
     const spread = (k - 1) * 0.16 * (0.4 + open) + 0.06 * Math.sin(t * 3 + k * 2 + wob);
-    const len = hs * (0.14 + 0.38 * open) * (k === 1 ? 1.08 : 0.94), curl = (1 - open) * 0.9;
+    const len = hs * (0.07 + 0.19 * open) * (k === 1 ? 1.08 : 0.94), curl = (1 - open) * 0.9;
     // prong: straight sides that narrow to a blunt point, bending a touch as it curls
     const d = spread + curl * (k - 1) * -0.4;
     const tipF = pl + Math.cos(d) * len, tipS = sm + Math.sin(d) * len;
@@ -676,7 +676,7 @@ function drawHand(g, x, y, ang, hs, open, t, wob, ww, thumb) {
   if (thumb) {
     // small thumb off one side, angled forward
     const side = thumb, tb = P(pl * 0.45, side * pw * 0.42), ta = ang + side * (1.05 - 0.35 * (1 - open)) + 0.1 * Math.sin(t * 2.7 + wob);
-    const tl = hs * (0.12 + 0.2 * open), tw = fw * 0.75;
+    const tl = hs * (0.06 + 0.1 * open), tw = fw * 0.75;
     const nx = -Math.sin(ta), ny = Math.cos(ta), tip = [tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl];
     g.beginPath(); g.moveTo(tb[0] - nx * tw / 2 - Math.cos(ta) * tw * 0.4, tb[1] - ny * tw / 2 - Math.sin(ta) * tw * 0.4);
     g.quadraticCurveTo(tip[0] - nx * tw * 0.3, tip[1] - ny * tw * 0.3, tip[0], tip[1]);
@@ -686,14 +686,16 @@ function drawHand(g, x, y, ang, hs, open, t, wob, ww, thumb) {
 }
 function inkFrame(now) {
   inkRaf = 0;
-  const g = inkG; g.clearRect(0, 0, innerWidth, innerHeight);
-  const live = slime.frame(now);
+  const G = inkG; G.clearRect(0, 0, innerWidth, innerHeight);
+  let g = G;
   if (ink) {
+    g = slime.inkCtx(ink.x, ink.y) || G;
     const dt = Math.min(50, now - ink.last); ink.last = now;
     const t = (now - ink.born) / 1000;
     const grow = Math.min(1, (now - ink.born) / 180), shrink = ink.ending ? Math.max(0, 1 - (now - ink.endAt) / 260) : 1;
     const s = grow * shrink, R = INK_R * s;
-    g.fillStyle = '#030303'; g.strokeStyle = '#030303'; g.lineJoin = 'round'; g.lineCap = 'round';
+    const fillC = g === G ? '#030303' : '#fff';
+    g.fillStyle = fillC; g.strokeStyle = fillC; g.lineJoin = 'round'; g.lineCap = 'round';
     // keep a few hands out; when one sinks or snaps, another rises somewhere else
     const alive = ink.arms.filter(a => a.state !== 'gone');
     if (!ink.ending && alive.length < ARMS && now - ink.lastSpawn > 260) { ink.arms.push(newArm(now)); ink.lastSpawn = now; }
@@ -779,16 +781,12 @@ function inkFrame(now) {
         i ? g.lineTo(px, py) : g.moveTo(px, py);
       }
       g.closePath();
-      const body = g.createRadialGradient(ink.x - R * 0.3, ink.y - R * 0.35, R * 0.1, ink.x, ink.y, R * 1.1);
-      body.addColorStop(0, '#16161a'); body.addColorStop(0.6, '#050506'); body.addColorStop(1, '#000');
-      g.fillStyle = body; g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; g.stroke();
-      const hl = g.createRadialGradient(ink.x - R * 0.4, ink.y - R * 0.45, 0, ink.x - R * 0.4, ink.y - R * 0.45, R * 0.5);
-      hl.addColorStop(0, 'rgba(255,255,255,.26)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = hl; g.beginPath(); g.arc(ink.x - R * 0.4, ink.y - R * 0.45, R * 0.5, 0, Math.PI * 2); g.fill();
+      g.fill();
     }
     if (ink.ending && shrink <= 0 && !ink.arms.length) { ink.targets.forEach(tg => tg.el && tg.el.classList.remove('inked')); ink = null; }
   }
+  const live = slime.frame(now);
+  g = G;
   // smoke from snapped arms
   inkSmoke = inkSmoke.filter(p => now - p.born < p.life);
   for (const p of inkSmoke) {
@@ -806,6 +804,8 @@ function inkFrame(now) {
 // then drawn in WebGL as thick liquid glass: the card under it is bent by the streak's own surface, darkened a little and lit.
 const slime = (() => {
   const cv = $('slime'), MS = 0.25;   // mask scale
+  const IB = 460;   // square around the spot that holds its arms
+  let texInk, im, ictx, imb, ibctx, ibox = null, inkDrawn = false;
   let gl = null, prog, texCard, texMask, texCmask, mask, mctx, blur, bctx, on = false, dryAt = 0, dirty = false, card = null, U = {};
   const mk = document.createElement('canvas');
   function init() {
@@ -813,28 +813,51 @@ const slime = (() => {
     if (!gl) return false;
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0,1);}';
     const fs = `precision mediump float;varying vec2 v;
-      uniform sampler2D M,C,K;uniform vec2 px;uniform vec4 cr;uniform vec2 scr;uniform float dry,hasC,hasK;uniform vec2 L;
+      uniform sampler2D M,C,K,I;uniform vec2 px;uniform vec4 cr,ib;uniform vec2 scr;uniform float dry,hasC,hasK,hasI;uniform vec2 L;
       float h(vec2 q){return texture2D(M,q).r;}
-      void main(){
-        float c=h(v);
-        float lo=.22+dry*.7, a=smoothstep(lo,lo+.12,c);
-        if(a<.003){gl_FragColor=vec4(0);return;}
-        vec2 g=vec2(h(v+vec2(px.x,0.))-h(v-vec2(px.x,0.)),h(v+vec2(0.,px.y))-h(v-vec2(0.,px.y)));
-        vec3 n=normalize(vec3(-g*16.,1.));
-        vec2 sp=v*scr+n.xy*26.*(1.-dry);           /* bent sample point, css px */
+      float hi(vec2 q){return texture2D(I,q).a;}
+      vec4 bg(vec2 sp){                         /* what's under the glass at a screen point: the card, or nothing */
         vec2 uv=(sp-cr.xy)/cr.zw;
         float inC=hasC*step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
         if(hasK>.5&&inC>.5)inC*=texture2D(K,uv).a;
-        vec3 col=mix(vec3(0.),texture2D(C,uv).rgb,inC);
-        float wet=.68;
-        col*=wet; col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12);
+        return vec4(mix(vec3(0.),texture2D(C,uv).rgb,inC),inC);
+      }
+      void main(){
         vec3 l=normalize(vec3(L,1.));
-        float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),14.)*.75;
-        float ed=length(n.xy), fres=smoothstep(.25,.85,ed);
-        float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
-        col=col*(1.-fres*.28)+vec3(sp1+fres*lit*.22);
-        float al=a*mix(.5,1.,inC);
-        gl_FragColor=vec4(col*al,al)*(1.-dry*dry);
+        vec4 outc=vec4(0.);
+        float c=h(v);
+        float lo=.22+dry*.7, a=smoothstep(lo,lo+.12,c);
+        if(a>.003){
+          vec2 g=vec2(h(v+vec2(px.x,0.))-h(v-vec2(px.x,0.)),h(v+vec2(0.,px.y))-h(v-vec2(0.,px.y)));
+          vec3 n=normalize(vec3(-g*16.,1.));
+          vec4 b=bg(v*scr+n.xy*26.*(1.-dry));
+          vec3 col=b.rgb*.68; col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12);
+          float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),14.)*.75;
+          float fres=smoothstep(.25,.85,length(n.xy));
+          float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
+          col=col*(1.-fres*.28)+vec3(sp1+fres*lit*.22);
+          float al=a*mix(.5,1.,b.a)*(1.-dry*dry);
+          outc=vec4(col*al,al);
+        }
+        if(hasI>.5){
+          vec2 sp=v*scr, ui=(sp-ib.xy)/ib.zw;
+          if(ui.x>0.&&ui.x<1.&&ui.y>0.&&ui.y<1.){
+            float d=hi(ui), ai=smoothstep(.28,.5,d);
+            if(ai>.003){
+              vec2 t=1./ib.zw;
+              vec2 g=vec2(hi(ui+vec2(t.x,0.))-hi(ui-vec2(t.x,0.)),hi(ui+vec2(0.,t.y))-hi(ui-vec2(0.,t.y)));
+              vec3 n=normalize(vec3(-g*5.,1.));
+              vec3 col=bg(sp+n.xy*14.).rgb*.13+vec3(.012,.012,.016);
+              float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),28.)*.95;
+              float fres=smoothstep(.2,.9,length(n.xy));
+              float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
+              col+=vec3(sp1+fres*lit*.3+fres*.04);
+              float al=ai*.97;
+              outc=vec4(col*al,al)+outc*(1.-al);
+            }
+          }
+        }
+        gl_FragColor=outc;
       }`;
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
@@ -842,12 +865,14 @@ const slime = (() => {
     gl.useProgram(prog);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['M', 'C', 'K', 'px', 'cr', 'scr', 'dry', 'hasC', 'hasK', 'L'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    ['M', 'C', 'K', 'I', 'ib', 'hasI', 'px', 'cr', 'scr', 'dry', 'hasC', 'hasK', 'L'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
     const tex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-    texMask = tex(0); texCard = tex(1); texCmask = tex(2);
-    gl.uniform1i(U.M, 0); gl.uniform1i(U.C, 1); gl.uniform1i(U.K, 2);
+    texMask = tex(0); texCard = tex(1); texCmask = tex(2); texInk = tex(3);
+    gl.uniform1i(U.M, 0); gl.uniform1i(U.C, 1); gl.uniform1i(U.K, 2); gl.uniform1i(U.I, 3);
+    im = document.createElement('canvas'); im.width = im.height = IB; ictx = im.getContext('2d');
+    imb = document.createElement('canvas'); imb.width = imb.height = IB; ibctx = imb.getContext('2d');
     mask = document.createElement('canvas'); mctx = mask.getContext('2d');
     blur = document.createElement('canvas'); bctx = blur.getContext('2d');
     return true;
@@ -878,8 +903,21 @@ const slime = (() => {
     dirty = true;
   }
   function dry() { if (on && !dryAt) dryAt = performance.now(); }
+  // the spot and its arms are drawn white into this, then rendered as very dark glass
+  function inkCtx(x, y) {
+    if (!gl || !on) return null;
+    ibox = {x: Math.round(x - IB / 2), y: Math.round(y - IB / 2)};
+    ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, IB, IB); ictx.setTransform(1, 0, 0, 1, -ibox.x, -ibox.y);
+    inkDrawn = true; return ictx;
+  }
   function frame(now) {
     if (!gl || !on) return false;
+    if (inkDrawn) {
+      ibctx.clearRect(0, 0, IB, IB); ibctx.filter = 'blur(1.2px)'; ibctx.drawImage(im, 0, 0); ibctx.filter = 'none';
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texInk); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imb);
+      gl.uniform4f(U.ib, ibox.x, ibox.y, IB, IB);
+    }
+    gl.uniform1f(U.hasI, inkDrawn ? 1 : 0); inkDrawn = false;
     const k = dryAt ? Math.min(1, (now - dryAt) / 750) : 0;
     if (dirty) {
       bctx.clearRect(0, 0, blur.width, blur.height); bctx.filter = 'blur(3px)'; bctx.drawImage(mask, 0, 0); bctx.filter = 'none';
@@ -895,10 +933,10 @@ const slime = (() => {
     gl.uniform1f(U.dry, k);
     gl.uniform2f(U.L, -0.45 + tilt.x * 0.6, -0.6 + tilt.y * 0.6);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (k >= 1) { on = false; gl.clear(gl.COLOR_BUFFER_BIT); return false; }
+    if (k >= 1 && !ink) { on = false; gl.clear(gl.COLOR_BUFFER_BIT); return false; }
     return true;
   }
-  return {begin, paint, dry, frame};
+  return {begin, paint, dry, frame, inkCtx};
 })();
 
 // ---------- Menu ----------
