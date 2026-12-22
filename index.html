@@ -52,6 +52,54 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
   background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.42),rgba(255,255,255,.06) 22%,rgba(255,255,255,0) 50%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.13),rgba(255,255,255,0) 40%);
   border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 0 18px rgba(255,255,255,.08),0 10px 16px rgba(0,0,0,.45)}
 #mT,#mB{position:absolute;display:none;z-index:5;pointer-events:none}
+#table>*{position:absolute}
+#underpage{width:176px;height:150px;transform:rotate(11deg);background:repeating-linear-gradient(transparent 0 15px,rgba(60,40,20,.18) 15px 16px) 0 26px/100% 100% no-repeat,linear-gradient(#ddd0ae,#c9b88f);
+  clip-path:polygon(2% 3%,20% 0,46% 2%,70% 0,98% 3%,100% 30%,97% 58%,100% 88%,96% 100%,64% 97%,36% 100%,4% 98%,0 70%,3% 40%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));opacity:.92}
+#letter{width:182px;min-height:150px;padding:14px 16px 18px;transform:rotate(-4deg);background:
+  radial-gradient(circle at 85% 88%,rgba(110,70,30,.28),transparent 32%),radial-gradient(circle at 12% 20%,rgba(120,80,40,.2),transparent 28%),
+  linear-gradient(transparent 32%,rgba(90,60,25,.18) 33%,rgba(255,250,230,.25) 34%,transparent 35%),linear-gradient(transparent 65%,rgba(90,60,25,.16) 66%,rgba(255,250,230,.22) 67%,transparent 68%),
+  radial-gradient(ellipse at center,#efe2bf 55%,#cdb685 100%);
+  clip-path:polygon(0 4%,8% 1%,15% 3%,27% 0,40% 2%,52% 0,66% 3%,78% 1%,90% 3%,100% 1%,98% 14%,100% 27%,97% 41%,100% 55%,98% 70%,100% 84%,97% 100%,85% 97%,72% 100%,58% 97%,45% 100%,30% 98%,17% 100%,5% 97%,0 100%,2% 85%,0 70%,3% 55%,0 40%,2% 25%,0 12%);box-shadow:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+#letter .seal{position:absolute;right:8px;bottom:6px;width:46px;height:46px;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.5))}
+#letter p{-webkit-line-clamp:6}
+#coins .coin{position:absolute;width:26px;height:26px;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.55))}
+#inkwell{width:62px;height:62px;pointer-events:auto;filter:drop-shadow(2px 5px 5px rgba(0,0,0,.6))}
+#inkwell svg:first-child{width:100%;height:100%;position:relative;z-index:1}
+#inkwell .quill{position:absolute;left:30px;top:10px;width:118px;height:30px;transform:rotate(-28deg);transform-origin:0 50%;z-index:2;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.5))}
+#candle{width:74px;height:74px;pointer-events:auto;touch-action:none;--fs:1}
+#candle svg{width:100%;height:100%;filter:drop-shadow(2px 5px 5px rgba(0,0,0,.6))}
+#candle .glow{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(rgba(255,180,90,.28),rgba(255,140,60,.08) 45%,transparent 70%);transform:scale(var(--fs));animation:cglow 2.6s ease-in-out infinite;pointer-events:none}
+#candle .flame{position:absolute;left:50%;top:50%;width:12px;height:22px;margin:-30px 0 0 -6px;transform-origin:50% 100%;transform:scale(var(--fs));pointer-events:none}
+#candle .flame i{position:absolute;inset:0;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#fffbe6 0 18%,#ffd36b 32%,#ff8a2a 62%,rgba(255,80,20,0) 75%);animation:flick .18s infinite alternate;filter:blur(.4px)}
+#candle.hot .flame i{background:radial-gradient(ellipse at 50% 72%,#fff 0 30%,#fff3c4 45%,#ffb347 68%,rgba(255,120,40,0) 78%)}
+#candle.hot .glow{background:radial-gradient(rgba(255,230,170,.45),rgba(255,180,90,.14) 45%,transparent 70%)}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.93,1.06) skewX(2deg)}100%{transform:scale(1.04,.95) skewX(-2deg)}}
+@keyframes cglow{50%{opacity:.8}}
+#gyro{width:66px;height:66px;pointer-events:auto}#gyro svg{width:100%;height:100%;filter:drop-shadow(2px 5px 4px rgba(0,0,0,.6))}
+#gyro .glint{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;background:linear-gradient(120deg,transparent 40%,rgba(255,250,220,.9) 50%,transparent 60%);mix-blend-mode:screen;
+  -webkit-mask:radial-gradient(circle,transparent 20%,#000 22%,#000 46%,transparent 50%);mask:radial-gradient(circle,transparent 20%,#000 22%,#000 46%,transparent 50%)}
+#gyro.on .glint{animation:glint 6s ease-in-out infinite}
+@keyframes glint{0%,86%{opacity:0;transform:translateX(-30%)}92%{opacity:1}100%{opacity:0;transform:translateX(30%)}}
+#rune{width:54px;height:46px;pointer-events:auto}#rune svg{width:100%;height:100%;filter:drop-shadow(2px 4px 4px rgba(0,0,0,.6))}
+#rune .on{opacity:0;transition:opacity .5s}#rune.lit .on{opacity:1}
+#vial2{width:34px;height:130px;transform:rotate(-64deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}#vial2 svg{width:100%;height:100%}
+.loosecork{width:28px;height:20px;transform:rotate(-30deg);filter:drop-shadow(2px 3px 2px rgba(0,0,0,.55))}.loosecork svg{width:100%;height:100%}
+#vial{width:34px;height:130px}
+#vial .vfill{height:117px;border-radius:0 0 12px 12px;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,0) 28%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1)),linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 5px),rgba(var(--tc,0,0,0),calc(.45 + var(--gt,.42) * .5))}
+#vial .strap{left:-38px;top:52px;width:110px;height:28px}
+#vial .cork1{position:absolute;left:0;top:0;width:28px;height:20px;z-index:5;transform-origin:50% 50%}#vial .cork1 svg{width:100%;height:100%}
+#watches{width:140px;height:164px}
+.pw{width:140px;height:164px;transform:translate(26px,30px) scale(.9)}
+.pw .chain{position:absolute;left:-60px;top:-40px;width:220px;height:200px;pointer-events:none;overflow:visible}
+#wghost{top:66px;width:140px}
+#wghost b{font-size:34px;display:inline-block;padding:2px 10px;border-radius:20px;background:radial-gradient(ellipse at center,rgba(8,16,36,.72),rgba(8,16,36,.35) 60%,transparent 75%);color:#e6fbff;text-shadow:0 0 4px #9ee6ff,0 0 12px rgba(90,200,255,.9),0 0 26px rgba(150,110,255,.6)}
+#wghost i{font-size:12px;color:#d8f6ff}
+#stand{width:170px;height:170px;z-index:5}#stand svg{width:100%;height:100%;filter:drop-shadow(2px 6px 5px rgba(0,0,0,.6))}
+#ball{width:150px;height:150px;z-index:6;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.34),rgba(255,255,255,.06) 20%,rgba(20,26,46,.16) 48%,rgba(6,8,18,.62) 86%,rgba(3,4,10,.8));
+  box-shadow:0 14px 22px rgba(0,0,0,.45),inset 0 0 26px rgba(0,0,0,.55)}
+#ball.hazy{box-shadow:0 0 30px 6px var(--glow),inset 0 0 36px var(--glow),0 14px 22px rgba(0,0,0,.45)}
+#pbb{width:88px;height:88px;border-radius:50%;background:none;border:0;box-shadow:none;z-index:4}
+#pbb .flask{position:absolute;left:-6px;top:-6px;width:160px;height:100px;overflow:visible;filter:drop-shadow(3px 8px 6px rgba(0,0,0,.45))}
 #pbzoom{position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
 #pbzoom.on{opacity:1;pointer-events:auto}
 #pbzoom .zb{width:min(calc(100vw - 30px),420px);aspect-ratio:1;border-radius:50%;transform:scale(.3);transition:transform .35s cubic-bezier(.3,1.2,.4,1);
@@ -341,16 +389,7 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="table"><div id="cloth"></div><div id="watches"><div id="pw-gold" class="pw shut"></div><div id="pw-silver" class="pw front"></div><div id="wghost"></div></div>
-<div id="vial"><svg class="vg" viewBox="0 0 34 176"><rect x="2" y="5" width="30" height="7" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/>
-<path d="M5 12v148a12 12 0 0 0 24 0V12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.38)" stroke-width="1.3"/><path d="M9 18v136" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/></svg>
-<div class="vfill"></div><div class="cork"></div>
-<svg class="strap" viewBox="0 0 96 18"><rect x="0" y="3" width="96" height="12" rx="2" fill="#5a3418"/><rect x="0" y="3" width="96" height="2.2" fill="#7a4a24"/>
-<path d="M3 6h90M3 12h90" stroke="#c9a074" stroke-width=".7" stroke-dasharray="2.4 1.8" opacity=".7"/><circle cx="5" cy="9" r="2.4" fill="#c49a45"/><circle cx="91" cy="9" r="2.4" fill="#c49a45"/>
-<rect x="64" y="1" width="12" height="16" rx="2" fill="none" stroke="#d7b25a" stroke-width="2"/><path d="M70 3v12" stroke="#d7b25a" stroke-width="1.6"/></svg></div><div id="pedestal"><svg viewBox="0 0 100 70"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#1a1d22"/><stop offset=".35" stop-color="#5b626d"/><stop offset=".55" stop-color="#2b2f36"/><stop offset="1" stop-color="#121417"/></linearGradient></defs>
-<ellipse cx="50" cy="62" rx="44" ry="7" fill="#0c0d10"/><path d="M8 60h84l-6-9H14z" fill="url(#st)"/><path d="M40 51h20l-4-18H44z" fill="url(#st)"/><ellipse cx="50" cy="33" rx="18" ry="4" fill="url(#st)"/>
-<path d="M33 31c-4-6-6-14-3-22M67 31c4-6 6-14 3-22M50 29V6" stroke="url(#st)" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div><div id="ball"><div class="haze"></div><img class="who" alt=""><div class="shine"></div></div>
-<div id="letter"><b></b><p></p></div><div id="pbb"></div></div><div id="mT" class="lg glass"></div><div id="mB" class="lg glass"></div><div id="bbox"></div><div id="blid"><div class="lc"><div class="lf"></div><div class="lb"></div></div></div><div id="bdeck"><div class="bst"></div><div class="bcd"><div class="ft"></div><div class="bk"></div></div></div><div id="binfo"><div class="sglass lg"></div><div id="bmeta"></div><div id="btext"></div></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="table"></div><div id="mT" class="lg glass"></div><div id="mB" class="lg glass"></div><div id="bbox"></div><div id="blid"><div class="lc"><div class="lf"></div><div class="lb"></div></div></div><div id="bdeck"><div class="bst"></div><div class="bcd"><div class="ft"></div><div class="bk"></div></div></div><div id="binfo"><div class="sglass lg"></div><div id="bmeta"></div><div id="btext"></div></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
@@ -731,7 +770,9 @@ function bPrep() {
   bdeck._k = {pad, s: s2, dx: bx + (bw - dw) / 2, dy: by + (bh - dh) / 2};
   [$('bbox'), $('blid')].forEach(el => Object.assign(el.style, {left: r.x + bx + 'px', top: r.y + by + 'px', width: bw + 'px', height: bh + 'px'}));
   bReady = true; scenePrep();
-  $('pw-silver').innerHTML = watchSvg('silver'); $('pw-gold').innerHTML = watchSvg('gold'); watchLay(); watchTick();
+  $('pw-silver').innerHTML = watchSvg('silver') + `<svg class="chain" viewBox="0 0 220 200">${chainSvg(curvePts([130, 52], [120, 10], [70, 0], [50, 40], 26), 'silver')}${chainSvg(curvePts([50, 40], [36, 70], [60, 120], [24, 170], 20), 'silver')}</svg>`;
+  $('pw-gold').innerHTML = watchSvg('gold') + `<svg class="chain" viewBox="0 0 220 200">${chainSvg(curvePts([130, 52], [170, 20], [210, 40], [214, 96], 24), 'gold')}</svg>`;
+  watchLay(); watchTick();
 }
 // The swipe only turns the first card over onto the deck, the same way the other cards turn.
 // Once it's over, the deck is picked up, shrinks and is put away in its box on its own (stowP), then the lid shuts.
@@ -968,6 +1009,11 @@ function inkFrame(now) {
   let g = G;
   if (ink) {
     if (ink.home && !ink.ending) homeWander(ink, now);
+    // dipped in the inkwell: he takes on its colour
+    if (!ink.home && blankP >= 1 && SC.inkw && Math.hypot(ink.x - SC.inkw.cx, ink.y - SC.inkw.cy) < 22) {
+      const c = INKS[inkIdx][0], next = c === '#0b0b0d' ? null : c;
+      if (guyInk !== next) { guyInk = next; try { next ? localStorage.setItem('stray.guyink', next) : localStorage.removeItem('stray.guyink'); } catch (e) {} S.vibrate(16); }
+    }
     inkCase(ink);
     g = slime.inkCtx(ink.x, ink.y, ink.clip) || G;
     const dt = Math.min(50, now - ink.last); ink.last = now;
@@ -1095,7 +1141,7 @@ const slime = (() => {
     if (!gl) return false;
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0,1);}';
     const fs = `precision mediump float;varying vec2 v;
-      uniform sampler2D M,C,K,I;uniform vec2 px;uniform vec4 cr,ib;uniform vec2 scr;uniform float dry,hasC,hasK,hasI,inCase;uniform vec2 L;
+      uniform sampler2D M,C,K,I;uniform vec2 px;uniform vec4 cr,ib;uniform vec2 scr;uniform float dry,hasC,hasK,hasI,inCase;uniform vec3 IC;uniform vec2 L;
       float h(vec2 q){return texture2D(M,q).r;}
       float hi(vec2 q){return texture2D(I,q).a;}
       vec4 bg(vec2 sp){                         /* what's under the glass at a screen point: the card, or nothing */
@@ -1129,7 +1175,7 @@ const slime = (() => {
               vec2 t=1./ib.zw;
               vec2 g=vec2(hi(ui+vec2(t.x,0.))-hi(ui-vec2(t.x,0.)),hi(ui+vec2(0.,t.y))-hi(ui-vec2(0.,t.y)));
               vec3 n=normalize(vec3(-g*5.,1.));
-              vec3 col=bg(sp+n.xy*14.).rgb*.13+vec3(.012,.012,.016);
+              vec3 col=bg(sp+n.xy*14.).rgb*.13+IC;
               float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),20.)*.38;
               float fres=smoothstep(.2,.9,length(n.xy));
               float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
@@ -1148,7 +1194,7 @@ const slime = (() => {
     gl.useProgram(prog);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['M', 'C', 'K', 'I', 'ib', 'hasI', 'inCase', 'px', 'cr', 'scr', 'dry', 'hasC', 'hasK', 'L'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    ['M', 'C', 'K', 'I', 'ib', 'hasI', 'inCase', 'IC', 'px', 'cr', 'scr', 'dry', 'hasC', 'hasK', 'L'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
     const tex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
@@ -1201,6 +1247,7 @@ const slime = (() => {
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texInk); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imb);
       gl.uniform4f(U.ib, ibox.x, ibox.y, IB, IB);
     }
+    { const c = guyInk ? hexF(guyInk).map(v => v * 0.6) : [.012, .012, .016]; gl.uniform3f(U.IC, c[0], c[1], c[2]); }
     gl.uniform1f(U.hasI, inkDrawn ? 1 : 0); gl.uniform1f(U.inCase, ink ? ink.caseK || 0 : 0); inkDrawn = false;
     const k = dryAt ? Math.min(1, (now - dryAt) / 750) : 0;
     if (dirty) {
@@ -1271,7 +1318,8 @@ function restFrame(now) {
       }
       g.closePath();
       const body = g.createRadialGradient(c - R * 0.35, c - R * 0.4, R * 0.1, c, c, R * 1.1);
-      body.addColorStop(0, 'rgba(34,34,40,.96)'); body.addColorStop(1, 'rgba(4,4,6,.97)');
+      const ic = guyInk ? hexF(guyInk).map(v => Math.round(v * 255)) : [10, 10, 14];
+      body.addColorStop(0, `rgba(${ic.map(v => Math.min(255, v + 28)).join(',')},.96)`); body.addColorStop(1, `rgba(${ic.map(v => Math.round(v * .35)).join(',')},.97)`);
       g.fillStyle = body; g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 0.8; g.stroke();
       drawEye(g, c, c, R * 1.25, now, rest.eye, rest.born);
     }
@@ -1455,6 +1503,82 @@ const CARD_INFO = [
   'Reversed, the motion stops: inertia, fixity, stagnation and permanence.']
 ];
 
+// ---------- Table props: drawn as SVG, top down, lit from the top left like the deck box ----------
+const INKS = [['#0b0b0d', 'Black'], ['#5e0f16', 'Oxblood'], ['#1c2b70', 'Indigo'], ['#0d4f35', 'Emerald'], ['#40205f', 'Violet'], ['#4b2f14', 'Sepia']];
+let inkIdx = 0; try { inkIdx = +localStorage.getItem('stray.inkwell') || 0; } catch (e) {}
+let guyInk = null; try { guyInk = localStorage.getItem('stray.guyink'); } catch (e) {}
+const hexF = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+// a chain of small links along a curve, for the watches
+function chainSvg(pts, metal) {
+  const c = metal === 'gold' ? ['#f4d47a', '#9a6b1c'] : ['#eef0f3', '#7d838b'];
+  let out = '', prev = pts[0];
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i], a = Math.atan2(p[1] - prev[1], p[0] - prev[0]) * 180 / Math.PI, mx = (p[0] + prev[0]) / 2, my = (p[1] + prev[1]) / 2;
+    out += i % 2 ? `<ellipse cx="${mx}" cy="${my}" rx="4.2" ry="2.4" transform="rotate(${a} ${mx} ${my})" fill="none" stroke="${c[1]}" stroke-width="1.8"/><ellipse cx="${mx - .4}" cy="${my - .4}" rx="4.2" ry="2.4" transform="rotate(${a} ${mx} ${my})" fill="none" stroke="${c[0]}" stroke-width=".9"/>`
+      : `<line x1="${mx - Math.cos(a * Math.PI / 180) * 3.6}" y1="${my - Math.sin(a * Math.PI / 180) * 3.6}" x2="${mx + Math.cos(a * Math.PI / 180) * 3.6}" y2="${my + Math.sin(a * Math.PI / 180) * 3.6}" stroke="${c[1]}" stroke-width="2.4" stroke-linecap="round"/><line x1="${mx - Math.cos(a * Math.PI / 180) * 3}" y1="${my - Math.sin(a * Math.PI / 180) * 3 - .5}" x2="${mx + Math.cos(a * Math.PI / 180) * 3}" y2="${my + Math.sin(a * Math.PI / 180) * 3 - .5}" stroke="${c[0]}" stroke-width="1" stroke-linecap="round"/>`;
+    prev = p;
+  }
+  return out;
+}
+function curvePts(p0, p1, p2, p3, n) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]); } return out; }
+const CORK = `<svg viewBox="0 0 28 20"><defs><linearGradient id="ck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b07a"/><stop offset=".5" stop-color="#b8874f"/><stop offset="1" stop-color="#7b5330"/></linearGradient></defs>
+  <path d="M5 3h18l2 14H3z" fill="url(#ck)"/><ellipse cx="14" cy="3" rx="9" ry="2.4" fill="#caa06a" stroke="#8b6238" stroke-width=".6"/>
+  <g fill="#6e4a26" opacity=".7"><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="12" r="1"/><circle cx="19" cy="7" r=".7"/><circle cx="12" cy="15" r=".7"/><circle cx="20" cy="14" r=".9"/><circle cx="7" cy="14" r=".6"/></g></svg>`;
+const TABLE_HTML = `<div id="cloth"></div>
+<div id="underpage"></div>
+<div id="letter"><b></b><p></p><svg class="seal" viewBox="0 0 60 60"><defs><radialGradient id="wx" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#9b1a24"/><stop offset=".6" stop-color="#6b0c15"/><stop offset="1" stop-color="#3c050b"/></radialGradient></defs>
+  <path d="M30 4c6 0 9 3 14 5s9 6 10 12-1 9 1 14-3 11-8 14-9 6-16 6-12-3-16-6-8-8-8-14 3-9 2-15 5-11 10-13 6-3 11-3z" fill="url(#wx)"/>
+  <circle cx="30" cy="30" r="17" fill="none" stroke="#4a0710" stroke-width="2"/><circle cx="30.6" cy="30.6" r="17" fill="none" stroke="#c4404c" stroke-width=".6" opacity=".6"/>
+  <g fill="none" stroke-linecap="round"><path d="M17 30q13-14 26 0q-13 14-26 0z" stroke="#3f050d" stroke-width="2.2"/><path d="M17.6 30.6q13-14 26 0q-13 14-26 0z" stroke="#d2545e" stroke-width=".7" opacity=".7"/></g>
+  <circle cx="30" cy="30" r="4" fill="#4a0710"/><circle cx="30.5" cy="30.5" r="4" fill="none" stroke="#d2545e" stroke-width=".6" opacity=".7"/></svg></div>
+<div id="coins"></div>
+<div id="inkwell"><svg viewBox="0 0 70 70"><defs><radialGradient id="pw1" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#8a8f96"/><stop offset=".6" stop-color="#3f444b"/><stop offset="1" stop-color="#1b1e22"/></radialGradient></defs>
+  <path d="M21 6h28l15 15v28L49 64H21L6 49V21z" fill="url(#pw1)" stroke="#121417"/><path d="M23 10h24l13 13v24L47 60H23L10 47V23z" fill="none" stroke="#9aa0a8" stroke-width=".7" opacity=".6"/>
+  <circle cx="35" cy="35" r="15" fill="#16181b"/><circle class="pool" cx="35" cy="35" r="12.5" fill="#0b0b0d"/><ellipse cx="31" cy="31" rx="5" ry="2.4" fill="rgba(255,255,255,.35)" transform="rotate(-30 31 31)"/></svg>
+  <svg class="quill" viewBox="0 0 120 30"><path d="M4 16 Q60 2 116 6 Q70 14 4 16z" fill="#eae3d3"/><path d="M4 16 Q60 26 116 6 Q70 12 4 16z" fill="#cfc5ae"/><path d="M2 16 L116 6" stroke="#8d8270" stroke-width=".8"/><path d="M0 16.6l10-1" stroke="#2b2b2b" stroke-width="1.6"/></svg></div>
+<div id="candle"><div class="glow"></div><svg viewBox="0 0 80 80"><defs><radialGradient id="dish" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#9aa0a7"/><stop offset=".7" stop-color="#4a4f56"/><stop offset="1" stop-color="#25282c"/></radialGradient><radialGradient id="wax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fbf3dc"/><stop offset="1" stop-color="#d9c79c"/></radialGradient></defs>
+  <circle cx="40" cy="40" r="37" fill="url(#dish)"/><circle cx="40" cy="40" r="31" fill="none" stroke="#2a2d31" stroke-width="1.5"/><path d="M72 46q8 2 7 8t-8 4" fill="none" stroke="url(#dish)" stroke-width="5"/>
+  <circle cx="40" cy="40" r="19" fill="url(#wax)"/><path d="M24 34q-4 4-2 9M55 47q4 3 1 8M45 22q4-4 7 1" stroke="#f3e8c8" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="40" cy="40" r="15" fill="none" stroke="rgba(150,120,70,.35)"/><circle cx="40" cy="40" r="1.8" fill="#222"/></svg><div class="flame"><i></i></div></div>
+<div id="gyro"><svg viewBox="0 0 80 80"><defs><linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58e"/><stop offset=".45" stop-color="#b8863a"/><stop offset="1" stop-color="#5e3d12"/></linearGradient></defs>
+  <ellipse cx="40" cy="44" rx="30" ry="26" fill="rgba(0,0,0,.25)"/>
+  <ellipse cx="40" cy="40" rx="32" ry="12" fill="none" stroke="url(#br)" stroke-width="3.2" transform="rotate(-25 40 40)"/>
+  <ellipse cx="40" cy="40" rx="12" ry="30" fill="none" stroke="url(#br)" stroke-width="3" transform="rotate(20 40 40)"/>
+  <ellipse cx="40" cy="40" rx="24" ry="24" fill="none" stroke="url(#br)" stroke-width="2.6"/>
+  <circle cx="40" cy="40" r="7" fill="url(#br)"/><circle cx="38" cy="38" r="2.4" fill="#fff6da" opacity=".8"/>
+  <g fill="#5e3d12"><circle cx="16" cy="40" r="1.6"/><circle cx="64" cy="40" r="1.6"/><circle cx="40" cy="16" r="1.6"/><circle cx="40" cy="64" r="1.6"/></g></svg><div class="glint"></div></div>
+<div id="rune"><svg viewBox="0 0 60 52"><defs><radialGradient id="stn" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="#8d8f93"/><stop offset=".7" stop-color="#55585d"/><stop offset="1" stop-color="#2f3135"/></radialGradient><filter id="rg"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+  <path d="M8 12 L24 3 L44 5 L56 18 L54 38 L40 49 L18 48 L5 34z" fill="url(#stn)" stroke="#222428"/>
+  <g opacity=".25" fill="#1d1f22"><circle cx="16" cy="20" r="1.4"/><circle cx="44" cy="36" r="1.8"/><circle cx="38" cy="12" r="1"/><circle cx="20" cy="40" r="1.2"/></g>
+  <path class="cut" d="M25 18l12 10-7 6V12l7 6-12 10" fill="none" stroke="#1b1c1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="lip" d="M25.6 18.8l12 10-7 6V12.8l7 6-12 10" fill="none" stroke="#a4a7ac" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <path class="on" d="M25 18l12 10-7 6V12l7 6-12 10" fill="none" stroke="#7fd0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#rg)"/>
+  <path class="on" d="M25 18l12 10-7 6V12l7 6-12 10" fill="none" stroke="#d8f2ff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div id="vial2"><svg viewBox="0 0 34 130"><rect x="2" y="5" width="30" height="7" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/><path d="M5 12v104a12 12 0 0 0 24 0V12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.38)" stroke-width="1.3"/><path d="M9 18v92" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/></svg></div>
+<div class="loosecork" id="cork2">${CORK}</div>
+<div id="watches"><div id="pw-gold" class="pw shut"></div><div id="pw-silver" class="pw front"></div><div id="wghost"></div></div>
+<div id="vial"><svg class="vg" viewBox="0 0 34 130"><rect x="2" y="5" width="30" height="7" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/>
+  <path d="M5 12v104a12 12 0 0 0 24 0V12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.38)" stroke-width="1.3"/><path d="M9 18v92" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/></svg>
+  <div class="vfill"></div>
+  <svg class="strap" viewBox="0 0 110 28"><defs><linearGradient id="lthr" x1="0" x2="1"><stop offset="0" stop-color="#4a2a12"/><stop offset=".36" stop-color="#4a2a12"/><stop offset=".43" stop-color="#2c170a"/><stop offset=".5" stop-color="#8a5a2e"/><stop offset=".57" stop-color="#2c170a"/><stop offset=".64" stop-color="#4a2a12"/><stop offset="1" stop-color="#4a2a12"/></linearGradient></defs>
+    <path d="M0 6 H38 Q55 0 72 6 H110 V22 H72 Q55 28 38 22 H0z" fill="url(#lthr)"/>
+    <path d="M38 6 Q55 0 72 6" fill="none" stroke="rgba(255,220,170,.35)" stroke-width="1"/><path d="M38 22 Q55 28 72 22" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="1.4"/>
+    <path d="M2 9.5H38Q55 3.5 72 9.5H108M2 18.5H38Q55 24.5 72 18.5H108" fill="none" stroke="#d3aa7c" stroke-width=".8" stroke-dasharray="2.6 2" opacity=".75"/>
+    <circle cx="6" cy="14" r="3" fill="#c49a45"/><circle cx="5.3" cy="13.3" r="1" fill="#fbe7b0"/><circle cx="104" cy="14" r="3" fill="#c49a45"/><circle cx="103.3" cy="13.3" r="1" fill="#fbe7b0"/>
+    <rect x="80" y="3" width="14" height="22" rx="2.4" fill="none" stroke="#d7b25a" stroke-width="2.4"/><path d="M87 5v18" stroke="#d7b25a" stroke-width="2"/><path d="M94 14h6" stroke="#3a210d" stroke-width="5"/></svg>
+  <div class="cork1">${CORK}</div></div>
+<div id="stand"><svg viewBox="0 0 200 200"><defs><linearGradient id="stl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a717c"/><stop offset=".5" stop-color="#22262c"/><stop offset="1" stop-color="#0d0f12"/></linearGradient></defs>
+  <circle cx="100" cy="100" r="22" fill="url(#stl)" stroke="#0b0c0e"/>
+  ${[0, 120, 240].map(a => `<g transform="rotate(${a} 100 100)"><path d="M92 82 Q88 40 100 18 Q112 40 108 82z" fill="url(#stl)" stroke="#0b0c0e"/><path d="M100 18 q-14 -6 -16 6" fill="none" stroke="url(#stl)" stroke-width="5" stroke-linecap="round"/><path d="M95 78 Q92 44 100 24" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/></g>`).join('')}</svg></div>
+<div id="ball"><div class="haze"></div><img class="who" alt=""><div class="shine"></div></div>
+<div id="pbb"><svg class="flask" viewBox="0 0 160 100"><defs><radialGradient id="fg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="rgba(255,255,255,.34)"/><stop offset=".3" stop-color="rgba(255,255,255,.06)"/><stop offset=".8" stop-color="rgba(200,230,255,.05)"/><stop offset="1" stop-color="rgba(255,255,255,.22)"/></radialGradient></defs>
+  <path d="M86 40 L140 34 L140 66 L86 60" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.42)" stroke-width="1.4"/>
+  <rect x="136" y="31" width="9" height="38" rx="2" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.5)"/>
+  <circle cx="50" cy="50" r="44" fill="url(#fg)" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/>
+  <path d="M22 34 Q30 18 48 12" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><path d="M96 44 L132 40" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/>
+  <g transform="translate(143 39) rotate(90 0 0) translate(-11 -16) scale(.8)">${CORK.replace('<svg viewBox="0 0 28 20">', '<svg viewBox="0 0 28 20" width="28" height="20">')}</g></svg></div>`;
+
+$('table').innerHTML = TABLE_HTML;
 // ---------- The table: the leftmost page is a ragged cloth with things set on it ----------
 // Pocket watches (silver: here, gold: Bellingham), a strapped vial the top dock pours into, a crystal ball the
 // bottom dock becomes, a letter reading out messages, and a clear bauble to keep the ink guy in.
@@ -1464,20 +1588,38 @@ let trinkM = 0, trinkRaf = 0, sceneTimer = 0;
 const pb = {id: 'pb', r: 44, x: 0, y: 0, el: pbEl};
 function scenePrep() {
   const r = rectFor(pages[0]); if (!r || !r.w) return;
-  Object.assign($('cloth').style, {left: r.x - 12 + 'px', top: r.y - 14 + 'px', width: r.w + 24 + 'px', height: r.h + 28 + 'px'});
   SC.r = r;
-  SC.watch = {x: r.x + 14, y: r.y + 16, d: 104};
-  Object.assign($('watches').style, {left: SC.watch.x + 'px', top: SC.watch.y + 'px'});
-  SC.vial = {w: 34, h: 176, x: r.x + r.w / 2 - 17, y: r.y + 34};
-  Object.assign($('vial').style, {left: SC.vial.x + 'px', top: SC.vial.y + 'px'});
-  SC.ped = {w: 100, h: 70, x: r.x + r.w / 2 - 50, y: r.y + r.h - 96};
-  Object.assign($('pedestal').style, {left: SC.ped.x + 'px', top: SC.ped.y + 'px'});
-  SC.ball = {d: 104, cx: r.x + r.w / 2, cy: SC.ped.y - 40};
-  Object.assign(ballEl.style, {left: SC.ball.cx - 52 + 'px', top: SC.ball.cy - 52 + 'px'});
-  Object.assign(letterEl.style, {left: r.x + 16 + 'px', top: r.y + r.h * 0.4 + 'px'});
-  pbHome(); pbPlace();
+  const P = (id, x, y, extra) => Object.assign($(id).style, {left: x + 'px', top: y + 'px'}, extra || {});
+  P('cloth', r.x - 12, r.y - 14, {width: r.w + 24 + 'px', height: r.h + 28 + 'px'});
+  SC.watch = {x: r.x + 4, y: r.y + 8};
+  P('watches', SC.watch.x, SC.watch.y);
+  SC.vial = {w: 34, h: 130, x: r.x + r.w * 0.47 - 17, y: r.y + 26};
+  P('vial', SC.vial.x, SC.vial.y);
+  P('vial2', r.x + r.w * 0.40 - 17, r.y + r.h * 0.255 - 65); P('cork2', r.x + r.w * 0.27, r.y + r.h * 0.33);
+  P('underpage', r.x + 40, r.y + r.h * 0.385); P('letter', r.x + 10, r.y + r.h * 0.355);
+  SC.inkw = {cx: r.x + r.w * 0.17, cy: r.y + r.h * 0.67, r: 31};
+  P('inkwell', SC.inkw.cx - 31, SC.inkw.cy - 31);
+  SC.ball = {d: 150, cx: r.x + r.w * 0.5, cy: r.y + r.h * 0.8};
+  P('ball', SC.ball.cx - 75, SC.ball.cy - 75); P('stand', SC.ball.cx - 85, SC.ball.cy - 85);
+  P('candle', r.x + r.w * 0.13 - 37, r.y + r.h * 0.86 - 37);
+  P('gyro', r.x + r.w * 0.86 - 33, r.y + r.h * 0.69 - 33);
+  P('rune', r.x + r.w * 0.85 - 27, r.y + r.h * 0.9 - 23);
+  // coins: a little stack and a few strays
+  const C = [[.36, .56, 'g', 0], [.375, .555, 'g', 1], [.39, .55, 'g', 2], [.62, .64, 's', 0], [.29, .95, 'c', 0], [.56, .25, 'g', 0], [.73, .95, 's', 0]];
+  $('coins').innerHTML = C.map(([u, v, m, k]) => coinSvg(r.x + r.w * u, r.y + r.h * v, m, k)).join('');
+  pbHome(); pbPlace(); inkwellPaint();
 }
-function pbHome() { const r = SC.r; if (r) { pb.x = r.x + r.w * 0.76; pb.y = r.y + r.h * 0.5; } }
+function coinSvg(x, y, m, k) {
+  const c = m === 'g' ? ['#fbe08f', '#c9962e', '#7a5512'] : m === 's' ? ['#f4f5f7', '#a9adb3', '#5f646b'] : ['#f2b07c', '#b1622e', '#6b3412'];
+  return `<svg class="coin" style="left:${x - 13 + k * 1.5}px;top:${y - 13 - k * 2.5}px" viewBox="0 0 26 26"><circle cx="13" cy="13.6" r="12" fill="${c[2]}"/><circle cx="13" cy="13" r="12" fill="${c[1]}"/><circle cx="13" cy="13" r="9.6" fill="none" stroke="${c[0]}" stroke-width="1"/><circle cx="13" cy="13" r="9.6" fill="none" stroke="${c[2]}" stroke-width=".6" transform="translate(.5 .5)"/>
+    <path d="M13 6.5l1.9 4.1 4.5.5-3.4 3 1 4.4-4-2.3-4 2.3 1-4.4-3.4-3 4.5-.5z" fill="${c[0]}" opacity=".85"/><path d="M13 6.5l1.9 4.1 4.5.5-3.4 3 1 4.4-4-2.3-4 2.3 1-4.4-3.4-3 4.5-.5z" fill="none" stroke="${c[2]}" stroke-width=".5"/></svg>`;
+}
+function inkwellPaint() {
+  const [hex] = INKS[inkIdx], rgb = hexF(hex);
+  const pool = $('inkwell').querySelector('.pool'); if (pool) pool.setAttribute('fill', hex === '#0b0b0d' ? '#0b0b0d' : `rgb(${rgb.map(v => Math.round(Math.min(255, v * 255 * 1.35 + 10))).join(',')})`);
+  letterEl.style.color = hex === '#0b0b0d' ? '#2a1a0e' : hex;
+}
+function pbHome() { const r = SC.r; if (r) { pb.x = r.x + r.w * 0.66; pb.y = r.y + r.h * 0.47; } }
 function pbPlace() { pbEl.style.transform = `translate(${pb.x - pb.r}px,${pb.y - pb.r}px)`; }
 
 // --- pocket watches: the front one is open; tap shows the time as a ghostly glow, tap again swaps watches ---
@@ -1546,7 +1688,7 @@ function watchTap() {
 }
 function watchHit(x, y) {
   if (blankP < 1 || !SC.watch) return false;
-  return Math.hypot(x - (SC.watch.x + 52), y - (SC.watch.y + 66)) < 64;
+  return Math.hypot(x - (SC.watch.x + 70), y - (SC.watch.y + 93)) < 78;
 }
 
 // --- messages for the ball and the letter: texts (Textra), missed calls, Discord, Instagram ---
@@ -1580,7 +1722,8 @@ function sceneMsgs() {
 function sceneOn() {
   if (sceneTimer) return;
   watchTick(); sceneMsgs(); let n = 0;
-  sceneTimer = setInterval(() => { if (document.hidden) return; watchTick(); if (++n % 7 === 0) sceneMsgs(); }, 1000);
+  propState();
+  sceneTimer = setInterval(() => { if (document.hidden) return; watchTick(); if (++n % 7 === 0) sceneMsgs(); if (n % 4 === 0) propState(); }, 1000);
 }
 function sceneOff() { clearInterval(sceneTimer); sceneTimer = 0; }
 
@@ -1597,10 +1740,13 @@ function trinkRender() {
   mT.style.display = on && m3 < 1 ? 'block' : 'none';
   Object.assign(mT.style, {left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: Math.max(0, h) + 'px', borderRadius: Math.min(w, Math.max(h, 1)) / 2 + 'px'});
   $('vial').querySelector('.vfill').style.transform = `scaleY(${m3})`;
-  const ck = $('vial').querySelector('.cork');
-  ck.style.transform = `translate(${(1 - m4) * 26}px,${-(1 - m4) * 34}px) rotate(${(1 - m4) * 38}deg)`; ck.style.opacity = cl(m, .72, .8);
+  const ck = $('vial').querySelector('.cork1'), la = ez(cl(m, .78, .84)), mv = ez(cl(m, .84, .94)), st = ez(cl(m, .94, 1));
+  const rx = 46, ry = 44, sx = 3, sy = -8, lift = la * (1 - st);
+  ck.style.transform = `translate(${rx + (sx - rx) * mv}px,${ry + (sy - ry) * mv - Math.sin(mv * Math.PI) * 18}px) rotate(${78 * (1 - mv)}deg) scale(${1 + 0.28 * lift})`;
+  ck.style.filter = `drop-shadow(${2 + 8 * lift}px ${3 + 10 * lift}px ${2 + 6 * lift}px rgba(0,0,0,${0.55 - 0.2 * lift}))`;
   // bottom: panel to sphere, lifted over and set down on the stand
   const n1 = ez(cl(m, 0, .3)), n2 = ez(cl(m, .3, .72)), n3 = cl(m, .72, .86), D = SC.ball.d;
+  $('stand').style.zIndex = 5;
   const bx = B.x + B.w / 2 + (SC.ball.cx - B.x - B.w / 2) * n2, by = B.y + B.h / 2 + (SC.ball.cy - B.y - B.h / 2) * n2 - Math.sin(n2 * Math.PI) * 60 - Math.sin(n3 * Math.PI) * 6;
   const bw = B.w + (D - B.w) * n1, bh = B.h + (D - B.h) * n1;
   mB.style.display = on && n3 < 1 ? 'block' : 'none';
@@ -1643,11 +1789,12 @@ const pbUp = e => { if (!pbd || e.pointerId !== pbd.id) return; const d = pbd; p
 pbEl.addEventListener('pointerup', pbUp); pbEl.addEventListener('pointercancel', pbUp);
 // tapped: seen up close, as a big round glass. If he's inside, he moves about in it.
 function pbZoom() {
-  const z = $('pbzoom'); S.vibrate(12); z.classList.add('on');
+  const z = $('pbzoom'); S.vibrate(12); z.classList.add('on'); z._at = Date.now();
   const c = z.querySelector('.zb'), r = c.getBoundingClientRect();
   const has = rest && rest.in === 'bb' && rest.id === 'pb';
   z.querySelector('.zout').style.display = has ? '' : 'none';
   if (has) setTimeout(() => {
+    if (!z.classList.contains('on')) return;
     const q = c.getBoundingClientRect(), R = q.width / 2;
     homeOn = true; document.body.classList.add('inkHome'); if (rest && rest.cv) rest.cv.style.visibility = 'hidden';
     inkStart(q.x + R, q.y + R, {cx: q.x + R, cy: q.y + R, r: R - 4, x: q.x + 18, y: q.y + 18, w: q.width - 36, h: q.height - 36});
@@ -1657,9 +1804,45 @@ function pbZoomClose() { const z = $('pbzoom'); if (!z.classList.contains('on'))
 $('pbzoom').addEventListener('pointerdown', e => e.stopPropagation());
 $('pbzoom').addEventListener('click', e => {
   if (e.target.closest('.zout')) { pbZoomClose(); restClear(); S.toast('He\u2019s out. Hold anywhere to call him'); return; }
+  // the tap that opened it also lands here as a click: ignore it
+  if (Date.now() - ($('pbzoom')._at || 0) < 450) return;
   if (!e.target.closest('.zb')) pbZoomClose();
 });
 
+
+// --- the inkwell: tap for the next ink; the letter is written in it, and the guy takes it if he's dipped ---
+$('inkwell').addEventListener('pointerdown', e => { if (!(down && down.ink)) e.stopPropagation(); });
+$('inkwell').addEventListener('click', () => { inkIdx = (inkIdx + 1) % INKS.length; try { localStorage.setItem('stray.inkwell', inkIdx); } catch (e) {} inkwellPaint(); S.vibrate(8); S.toast(INKS[inkIdx][1] + ' ink'); });
+// --- the candle: tap for the flashlight; hold, then pull up or down for a bigger or smaller flame and a brighter or dimmer screen ---
+let flame = 1; try { flame = +localStorage.getItem('stray.flame') || 1; } catch (e) {}
+const candle = $('candle'); candle.style.setProperty('--fs', flame);
+let cd = null;
+candle.addEventListener('pointerdown', e => {
+  e.stopPropagation(); if (cd) return; candle.setPointerCapture(e.pointerId);
+  cd = {id: e.pointerId, y: e.clientY, f: flame, held: false, moved: false, t: setTimeout(() => { if (cd) { cd.held = true; cd.y = cd.ly || cd.y; S.vibrate(12); } }, 350)};
+});
+candle.addEventListener('pointermove', e => {
+  if (!cd || e.pointerId !== cd.id) return; cd.ly = e.clientY;
+  if (!cd.held) { if (Math.abs(e.clientY - cd.y) > 10) { cd.moved = true; clearTimeout(cd.t); } return; }
+  flame = Math.max(0.25, Math.min(1.8, cd.f - (e.clientY - cd.y) / 160)); candle.style.setProperty('--fs', flame.toFixed(3));
+  const now = Date.now(); if (SV() >= 9 && now - (cd.bt || 0) > 140) { cd.bt = now; S.setBrightness(Math.round(5 + (flame - 0.25) / 1.55 * 250), false); }
+});
+const candleUp = e => {
+  if (!cd || e.pointerId !== cd.id) return; const d = cd; cd = null; clearTimeout(d.t);
+  if (d.held) { try { localStorage.setItem('stray.flame', flame); } catch (e) {} if (SV() >= 9) S.setBrightness(Math.round(5 + (flame - 0.25) / 1.55 * 250), false); return; }
+  if (!d.moved && e.type === 'pointerup') { if (SV() < 9) return S.toast('Needs the app update'); const on = !S.getTorch(); S.setTorch(on); candle.classList.toggle('hot', on); S.vibrate(10); }
+};
+candle.addEventListener('pointerup', candleUp); candle.addEventListener('pointercancel', candleUp);
+// --- the gyro toy: auto rotate. It catches the light now and then while rotation is on ---
+$('gyro').addEventListener('pointerdown', e => e.stopPropagation());
+$('gyro').addEventListener('click', () => { if (SV() < 11) return S.toast('Needs the app update'); const on = !S.getRotation(); S.setRotation(on); setTimeout(propState, 300); S.vibrate(10); });
+// --- the rune stone: Bluetooth. The carving glows while it's on ---
+$('rune').addEventListener('pointerdown', e => e.stopPropagation());
+$('rune').addEventListener('click', () => { if (SV() < 11) return S.toast('Needs the app update'); S.toggleBluetooth(); S.vibrate(10); setTimeout(propState, 1500); });
+function propState() {
+  if (SV() >= 11) { $('gyro').classList.toggle('on', S.getRotation()); $('rune').classList.toggle('lit', S.getBluetooth()); }
+  if (SV() >= 9) candle.classList.toggle('hot', S.getTorch());
+}
 // ---------- Card study: tap a card's number and it is set in a glass case with its notes ----------
 const study = $('study'), smini = $('smini'), sinfo = $('sinfo'), stext = $('stext');
 let studyOn = false;
