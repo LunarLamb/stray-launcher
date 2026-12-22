@@ -842,8 +842,8 @@ const slime = (() => {
         if(hasI>.5){
           vec2 sp=v*scr, ui=(sp-ib.xy)/ib.zw;
           if(ui.x>0.&&ui.x<1.&&ui.y>0.&&ui.y<1.){
-            float d=hi(ui), ai=smoothstep(.28,.5,d);
-            if(ai>.003){
+            float d=hi(ui), ak=smoothstep(.28,.5,d);
+            if(ak>.003){
               vec2 t=1./ib.zw;
               vec2 g=vec2(hi(ui+vec2(t.x,0.))-hi(ui-vec2(t.x,0.)),hi(ui+vec2(0.,t.y))-hi(ui-vec2(0.,t.y)));
               vec3 n=normalize(vec3(-g*5.,1.));
@@ -852,7 +852,7 @@ const slime = (() => {
               float fres=smoothstep(.2,.9,length(n.xy));
               float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
               col+=vec3(sp1+fres*lit*.3+fres*.04);
-              float al=ai*.97;
+              float al=ak*.97;
               outc=vec4(col*al,al)+outc*(1.-al);
             }
           }
