@@ -5,7 +5,48 @@
 :root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif;color:#eee}
 #deck{position:fixed;inset:0;perspective:2600px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
-#blank{position:fixed;inset:0;background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center;transform:translate3d(-100%,0,0);touch-action:none;will-change:transform}
+#under,#stack,#nx,#flip,#topFg .ficon{translate:var(--bx,0px) 0}
+#wlayer{position:absolute;inset:0;z-index:5;pointer-events:none}
+.bb,.bb.lg{position:absolute;left:0;top:0;border-radius:50%;pointer-events:auto;touch-action:none;will-change:transform;transition:opacity .25s}
+.bb.lg{background:rgba(var(--tc,0,0,0),calc(.3 + var(--gt,.42) * .7))}
+.bb .bbc{position:absolute;inset:13%;pointer-events:none}
+.bb svg{width:100%;height:100%;display:block;overflow:visible}
+.bb .wimg{position:absolute;inset:-8%;width:116%;height:116%;border-radius:50%;object-fit:cover}
+.bb.lock::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.32);pointer-events:none}
+.bb.ui::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.42);box-shadow:inset 0 0 0 3px rgba(0,0,0,.2),inset 0 0 0 4.5px rgba(255,255,255,.3);pointer-events:none}
+.bb.carry{opacity:.92;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.bb.gone{opacity:0}
+.bblab,.bbhint{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:11px;white-space:nowrap;color:rgba(255,255,255,.78);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bbhint{top:auto;bottom:100%;margin:0 0 4px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff}
+#wpicker,#wfull,#wpicker.lg,#wfull.lg{position:fixed;left:10px;right:10px;bottom:calc(var(--sab) + 8px);height:var(--dfull,800px);z-index:60;
+  background:rgba(var(--tc,0,0,0),calc(.4 + var(--gt,.42) * .5));-webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));border-radius:var(--dr,30px);display:flex;flex-direction:column;overflow:hidden;
+  opacity:0;transform:translateY(26px) scale(.98);pointer-events:none;transition:opacity .25s,transform .32s cubic-bezier(.3,1.2,.4,1)}
+#wpicker.on,#wfull.on{opacity:1;transform:none;pointer-events:auto}
+.whead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 4px 20px;font-size:15px;color:#fff}
+.whead button{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+#wpickArea{position:relative;flex:1;margin:4px 8px}
+.wtip{text-align:center;font-size:12px;color:rgba(255,255,255,.5);padding:0 0 12px}
+.wapps{position:absolute;inset:0;overflow:auto;background:rgba(0,0,0,.55);border-radius:22px;z-index:3;touch-action:pan-y}
+.wapps ul,.wlist{list-style:none;margin:0;padding:6px}
+.wapps li,.wlist li{padding:11px 12px;border-radius:14px;text-align:left}
+.wapps li:active,.wlist li:active{background:rgba(255,255,255,.08)}
+.wapps b,.wlist b{display:block;font-size:14px;font-weight:600;color:#fff}
+.wapps span,.wlist span{display:block;font-size:13px;color:rgba(255,255,255,.65);margin-top:2px}
+.wlist i{font-style:normal;font-size:11px;color:rgba(255,255,255,.4)}
+#wfullBody{flex:1;overflow:auto;padding:0 18px 10px;text-align:center;color:#fff;touch-action:pan-y}
+#wfullBody h2{font-size:28px;font-weight:500;margin:8px 0 4px}
+.wsub{margin:0 0 12px;color:rgba(255,255,255,.62);font-size:14px}
+.wbig svg{width:44%;max-width:210px;margin:6px auto 0;display:block}
+.wdays{display:flex;justify-content:space-between;gap:6px;margin-top:14px;font-size:12px;color:rgba(255,255,255,.75)}
+.wdays div{flex:1}.wdays svg{width:70%;display:block;margin:4px auto}
+.wbars{list-style:none;margin:6px 0;padding:0;text-align:left}
+.wbars li{display:grid;grid-template-columns:38% 1fr auto;align-items:center;gap:8px;padding:6px 2px;font-size:13px}
+.wbars span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wbars i{height:6px;border-radius:3px;background:rgba(255,255,255,.7)}.wbars b{font-weight:500;color:rgba(255,255,255,.7)}
+.wctl{display:flex;justify-content:center;gap:18px;margin-top:16px}
+.wctl button{width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.1)}.wctl svg{width:70%}
+.wneed button{margin-top:16px;height:44px;padding:0 20px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:600}
+.wapp{display:block;margin:12px auto;border-radius:16px}
+#wfullDel{margin:6px 16px 16px;height:46px;border-radius:23px;border:0;background:rgba(255,90,80,.16);color:#ff9a90;font:inherit;font-weight:600;flex:none}
 #deck.table{background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center}
 #under{z-index:1}
 #flip{z-index:3}
@@ -170,7 +211,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="blank"></div><div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dbar"></div><div id="dockIn"><div id="drows"></div>
+<div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dbar"></div><div id="dockIn"><div id="drows"></div>
 <div id="drawer">
   <div id="dhead">
     <div id="srow"><label id="search" class="lg glass">
@@ -186,11 +227,13 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="wlayer"></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
 <div id="scrim"></div>
+<div id="wpicker" class="lg"><div class="whead"><b>Widgets</b><button id="wpickClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div id="wpickArea"></div><div class="wtip">Hold one to place it</div></div>
+<div id="wfull" class="lg"><div class="whead"><b></b><button id="wfullClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div id="wfullBody"></div><button id="wfullDel">Delete widget</button></div>
 <div id="sheet"></div>
 <canvas id="slime"></canvas><canvas id="ink"></canvas>
 <div id="dimmer"></div>
@@ -447,7 +490,7 @@ deck.addEventListener('pointermove', e => {
   if (down.dir === 6) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.v = 0.7 * down.v + 0.3 * ((e.clientX - down.lx) / dt); down.lx = e.clientX; down.lt = e.timeStamp; down.lwall = performance.now();
-    setBlank(Math.max(0, Math.min(1, (e.clientX - down.x) / innerWidth))); return;
+    setBlank(Math.max(0, Math.min(1, down.b0 + (e.clientX - down.x) / innerWidth))); return;
   }
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
   if (down.held) {
@@ -487,7 +530,8 @@ deck.addEventListener('pointermove', e => {
       chaseTo(pFromY(e.clientY)); return;
     }
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx > 0 && cur === 0 && !dockOpen && !zoneOpen) { clearTimeout(lp); down.dir = 6; down.x = e.clientX - 1; down.lx = e.clientX; down.v = 0; return; }
+      if (((dx > 0 && cur === 0 && !blankP) || (dx < 0 && blankP >= 1)) && !dockOpen && !zoneOpen) { clearTimeout(lp); down.dir = 6; down.b0 = blankP; down.x = e.clientX - Math.sign(dx); down.lx = e.clientX; down.v = 0; return; }
+      if (blankP) { down.dir = 2; return; }
     }
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
       down.dir = dx < 0 ? 1 : -1;
@@ -516,7 +560,7 @@ function release(e) {
   }
   const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
   if (d.dir === 5) { dockDragEnd(d.vy || 0); return; }
-  if (d.dir === 6) { blankTo(v > 0.3 || (v > -0.3 && blankP > 0.4) ? 1 : 0); return; }
+  if (d.dir === 6) { blankTo(d.b0 ? (v < -0.3 || (v < 0.3 && blankP < 0.6) ? 0 : 1) : (v > 0.3 || (v > -0.3 && blankP > 0.4) ? 1 : 0)); return; }
   if (d.onBar && tap && !d.inTop) return dockOpen ? collapseDock() : expandDock();
   if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
   if (!tap) { letGo(v); return; }
@@ -528,6 +572,7 @@ function release(e) {
   if (d.slot != null) return slotTap(d.slot);
   if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
   if (dockOpen) return collapseDock();
+  if (blankP) return;
   if (sunHit(d.x, d.y)) return toggleNight();
   if (nameBoxHit(d.x, d.y)) return toggleReverse();
   hiddenTap(d.x, d.y);
@@ -538,12 +583,11 @@ addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('resize', () => { if (!phase) idle(); });
 
 // ---------- Blank page: left of home, off the deck entirely ----------
-const blank = $('blank');
 let blankP = 0, blankAnim = 0;
 function setBlank(p) {
   blankP = p;
-  deck.style.transform = p ? `translate3d(${p * innerWidth}px,0,0)` : '';
-  blank.style.transform = `translate3d(${(p - 1) * 100}%,0,0)`;
+  deck.style.setProperty('--bx', Math.round(p * innerWidth) + 'px');
+  deck.classList.toggle('onBlank', p > 0.5);
 }
 function blankTo(target) {
   cancelAnimationFrame(blankAnim);
@@ -551,34 +595,10 @@ function blankTo(target) {
   const step = now => {
     const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     setBlank(from + (target - from) * e);
-    if (k < 1) blankAnim = requestAnimationFrame(step); else if (target && from < 1) S.vibrate(8);
+    if (k < 1) blankAnim = requestAnimationFrame(step); else { if (target !== from) S.vibrate(8); wPageChanged(); }
   };
   blankAnim = requestAnimationFrame(step);
 }
-let bdown = null, blp = 0;
-blank.addEventListener('pointerdown', e => {
-  if (bdown) return;
-  cancelAnimationFrame(blankAnim);
-  bdown = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0};
-  blank.setPointerCapture(e.pointerId);
-  blp = setTimeout(() => { if (bdown && !bdown.dir) { bdown.ink = true; inkStart(bdown.x, bdown.y); } }, 450);
-});
-blank.addEventListener('pointermove', e => {
-  const b = bdown; if (!b || e.pointerId !== b.id) return;
-  if (b.ink) return inkMove(e.clientX, e.clientY);
-  const dx = e.clientX - b.x, dy = e.clientY - b.y;
-  if (!b.dir && Math.hypot(dx, dy) > 10) { clearTimeout(blp); b.dir = Math.abs(dx) > Math.abs(dy) && dx < 0 ? 1 : 2; b.x = e.clientX + 1; }
-  if (b.dir === 1) {
-    const dt = Math.max(1, e.timeStamp - b.lt); b.v = 0.7 * b.v + 0.3 * ((e.clientX - b.lx) / dt); b.lx = e.clientX; b.lt = e.timeStamp; b.lwall = performance.now();
-    setBlank(Math.max(0, Math.min(1, 1 + (e.clientX - b.x) / innerWidth)));
-  }
-});
-const blankUp = e => {
-  const b = bdown; if (!b || e.pointerId !== b.id) return; bdown = null; clearTimeout(blp);
-  if (b.ink) return inkEnd();
-  if (b.dir === 1) { const v = performance.now() - (b.lwall || 0) > 90 ? 0 : b.v; blankTo(v < -0.3 || (v < 0.3 && blankP < 0.6) ? 0 : 1); }
-};
-blank.addEventListener('pointerup', blankUp); blank.addEventListener('pointercancel', blankUp);
 
 // ---------- Ink: hold anywhere off an app; a writhing spot of ink follows the finger and puts out small grasping hands ----------
 // Hands reach for things close by (icons, details in the card art, the camera, the clock and status icons), close into fists
@@ -590,7 +610,7 @@ const INK_R = 32, ARMS = 6, INCH = 150;   // about an inch on this screen
 function inkTargets() {
   const out = [], add = (x, y, el) => out.push({x, y, el, claimed: null});
   const onDeck = blankP < 0.5;
-  if (onDeck) document.querySelectorAll('#dockFg .slot:not(.vacant), #topFg .ficon').forEach(el => {
+  document.querySelectorAll(onDeck ? '#dockFg .slot:not(.vacant), #topFg .ficon' : '#dockFg .slot:not(.vacant)').forEach(el => {
     const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0 && r.top < innerHeight) add(r.x + r.width / 2, r.y + r.height / 2, el);
   });
   const p = pages[cur], r = rectFor(p);
@@ -616,12 +636,40 @@ function newArm(now, a) {
     thumb: Math.random() < 0.4 ? (Math.random() < 0.5 ? -1 : 1) : 0, wob: Math.random() * 100, spd: 0.7 + Math.random() * 0.7, w: 4.6 + Math.random() * 1.4, open: 1, target: null,
     tip: {x: ink.x, y: ink.y}, pts: Array.from({length: 13}, () => ({x: ink.x, y: ink.y}))};
 }
+// glass the spot can slip into: the docks and the widget baubles
+function glassCases() {
+  const out = [];
+  [$('dock'), $('topdock')].forEach(el => { const r = el.getBoundingClientRect(); if (r.height > 4) out.push({x: r.x, y: r.y, w: r.width, h: r.height, rad: Math.min(look.radius, r.height / 2)}); });
+  wVisible().forEach(b => out.push({cx: b.x, cy: b.y, r: b.r}));
+  return out;
+}
+function inkCase(k) {
+  const fx = k.fx, fy = k.fy, R = INK_R;
+  let best = null;
+  for (const c of glassCases()) {
+    if (c.r != null) { if (Math.hypot(fx - c.cx, fy - c.cy) < c.r + 26) { best = c; break; } }
+    else if (fx > c.x - 26 && fx < c.x + c.w + 26 && fy > c.y - 26 && fy < c.y + c.h + 26) { best = c; break; }
+  }
+  k.caseK += ((best ? 1 : 0) - k.caseK) * 0.2;
+  if (best) {
+    // held inside: the spot stays within the case and everything is clipped to its shape
+    if (best.r != null) {
+      const dx = fx - best.cx, dy = fy - best.cy, d = Math.hypot(dx, dy) || 1, lim = Math.max(0, best.r - R * 0.75);
+      const m = Math.min(d, lim); k.x = best.cx + dx / d * m; k.y = best.cy + dy / d * m;
+      k.clip = g => g.arc(best.cx, best.cy, best.r - 1, 0, Math.PI * 2);
+    } else {
+      const m = Math.min(R * 0.7, best.h / 2);
+      k.x = Math.max(best.x + m, Math.min(best.x + best.w - m, fx)); k.y = Math.max(best.y + m, Math.min(best.y + best.h - m, fy));
+      k.clip = g => g.roundRect(best.x + 1, best.y + 1, best.w - 2, best.h - 2, best.rad);
+    }
+  } else { k.x += (fx - k.x) * 0.5; k.y += (fy - k.y) * 0.5; k.clip = null; }
+}
 function inkStart(x, y) {
   const d = devicePixelRatio || 2;
   inkC.width = Math.round(innerWidth * d); inkC.height = Math.round(innerHeight * d);
   inkG.setTransform(d, 0, 0, d, 0, 0);
   const now = performance.now();
-  ink = {x, y, px: x, py: y, born: now, last: now, ending: false, arms: [], targets: inkTargets(), lastSpawn: 0, lastTick: 0};
+  ink = {x, y, fx: x, fy: y, caseK: 0, clip: null, path: [[x, y]], px: x, py: y, born: now, last: now, ending: false, arms: [], targets: inkTargets(), lastSpawn: 0, lastTick: 0};
   for (let i = 0; i < ARMS; i++) { const a = newArm(now, i / ARMS * Math.PI * 2 + Math.random() * 0.8); a.born = now + i * 70; ink.arms.push(a); }
   slime.begin(x, y);
   S.vibrate(20);
@@ -629,10 +677,11 @@ function inkStart(x, y) {
 }
 function inkMove(x, y) {
   if (!ink) return;
-  slime.paint(ink.x, ink.y, x, y);
-  ink.x = x; ink.y = y;
+  slime.paint(ink.fx, ink.fy, x, y);
+  ink.fx = x; ink.fy = y;
+  const l = ink.path[ink.path.length - 1]; if (Math.hypot(x - l[0], y - l[1]) > 3) ink.path.push([x, y]);
 }
-function inkEnd() { if (ink) { ink.ending = true; ink.endAt = performance.now(); } slime.dry(); }
+function inkEnd() { if (ink) { ink.ending = true; ink.endAt = performance.now(); inkGesture(ink.path); } slime.dry(); }
 function claim(arm, tg) {
   arm.target = tg; tg.claimed = arm; arm.state = 'grab'; arm.grabAt = performance.now();
   if (tg.el) tg.el.classList.add('inked');
@@ -656,11 +705,11 @@ function drawHand(g, x, y, ang, hs, open, t, wob, ww, thumb) {
   g.beginPath();
   g.moveTo(...P(0, -ww / 2));
   g.quadraticCurveTo(...P(pl * 0.5, -pw / 2), ...P(pl, -pw / 2));
-  const N = 3, gap = pw * 0.07, fw = (pw - gap * (N - 1)) / N;
+  const N = 3, gap = pw * 0.1, fw = (pw - gap * (N - 1)) / N;
   for (let k = 0; k < N; k++) {
     const s0 = -pw / 2 + k * (fw + gap), s1 = s0 + fw, sm = (s0 + s1) / 2;
     const spread = (k - 1) * 0.16 * (0.4 + open) + 0.06 * Math.sin(t * 3 + k * 2 + wob);
-    const len = hs * (0.07 + 0.19 * open) * (k === 1 ? 1.08 : 0.94), curl = (1 - open) * 0.9;
+    const len = hs * (0.1 + 0.22 * open) * (k === 1 ? 1.08 : 0.94), curl = (1 - open) * 0.9;
     // prong: straight sides that narrow to a blunt point, bending a touch as it curls
     const d = spread + curl * (k - 1) * -0.4;
     const tipF = pl + Math.cos(d) * len, tipS = sm + Math.sin(d) * len;
@@ -676,7 +725,7 @@ function drawHand(g, x, y, ang, hs, open, t, wob, ww, thumb) {
   if (thumb) {
     // small thumb off one side, angled forward
     const side = thumb, tb = P(pl * 0.45, side * pw * 0.42), ta = ang + side * (1.05 - 0.35 * (1 - open)) + 0.1 * Math.sin(t * 2.7 + wob);
-    const tl = hs * (0.06 + 0.1 * open), tw = fw * 0.75;
+    const tl = hs * (0.09 + 0.12 * open), tw = fw * 0.85;
     const nx = -Math.sin(ta), ny = Math.cos(ta), tip = [tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl];
     g.beginPath(); g.moveTo(tb[0] - nx * tw / 2 - Math.cos(ta) * tw * 0.4, tb[1] - ny * tw / 2 - Math.sin(ta) * tw * 0.4);
     g.quadraticCurveTo(tip[0] - nx * tw * 0.3, tip[1] - ny * tw * 0.3, tip[0], tip[1]);
@@ -689,7 +738,8 @@ function inkFrame(now) {
   const G = inkG; G.clearRect(0, 0, innerWidth, innerHeight);
   let g = G;
   if (ink) {
-    g = slime.inkCtx(ink.x, ink.y) || G;
+    inkCase(ink);
+    g = slime.inkCtx(ink.x, ink.y, ink.clip) || G;
     const dt = Math.min(50, now - ink.last); ink.last = now;
     const t = (now - ink.born) / 1000;
     const grow = Math.min(1, (now - ink.born) / 180), shrink = ink.ending ? Math.max(0, 1 - (now - ink.endAt) / 260) : 1;
@@ -804,7 +854,7 @@ function inkFrame(now) {
 // then drawn in WebGL as thick liquid glass: the card under it is bent by the streak's own surface, darkened a little and lit.
 const slime = (() => {
   const cv = $('slime'), MS = 0.25;   // mask scale
-  const IB = 460;   // square around the spot that holds its arms
+  const IB = 460, IS = 1.6;   // square around the spot that holds its arms, drawn at 1.6x so the fingers survive
   let texInk, im, ictx, imb, ibctx, ibox = null, inkDrawn = false;
   let gl = null, prog, texCard, texMask, texCmask, mask, mctx, blur, bctx, on = false, dryAt = 0, dirty = false, card = null, U = {};
   const mk = document.createElement('canvas');
@@ -813,7 +863,7 @@ const slime = (() => {
     if (!gl) return false;
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0,1);}';
     const fs = `precision mediump float;varying vec2 v;
-      uniform sampler2D M,C,K,I;uniform vec2 px;uniform vec4 cr,ib;uniform vec2 scr;uniform float dry,hasC,hasK,hasI;uniform vec2 L;
+      uniform sampler2D M,C,K,I;uniform vec2 px;uniform vec4 cr,ib;uniform vec2 scr;uniform float dry,hasC,hasK,hasI,inCase;uniform vec2 L;
       float h(vec2 q){return texture2D(M,q).r;}
       float hi(vec2 q){return texture2D(I,q).a;}
       vec4 bg(vec2 sp){                         /* what's under the glass at a screen point: the card, or nothing */
@@ -848,11 +898,12 @@ const slime = (() => {
               vec2 g=vec2(hi(ui+vec2(t.x,0.))-hi(ui-vec2(t.x,0.)),hi(ui+vec2(0.,t.y))-hi(ui-vec2(0.,t.y)));
               vec3 n=normalize(vec3(-g*5.,1.));
               vec3 col=bg(sp+n.xy*14.).rgb*.13+vec3(.012,.012,.016);
-              float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),28.)*.95;
+              float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),20.)*.38;
               float fres=smoothstep(.2,.9,length(n.xy));
               float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
-              col+=vec3(sp1+fres*lit*.3+fres*.04);
-              float al=ak*.97;
+              col+=vec3(sp1+fres*lit*.12+fres*.02);
+              col=mix(col,vec3(.07,.075,.085),inCase*.35);
+              float al=ak*mix(.97,.62,inCase);
               outc=vec4(col*al,al)+outc*(1.-al);
             }
           }
@@ -865,14 +916,14 @@ const slime = (() => {
     gl.useProgram(prog);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['M', 'C', 'K', 'I', 'ib', 'hasI', 'px', 'cr', 'scr', 'dry', 'hasC', 'hasK', 'L'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    ['M', 'C', 'K', 'I', 'ib', 'hasI', 'inCase', 'px', 'cr', 'scr', 'dry', 'hasC', 'hasK', 'L'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
     const tex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
     texMask = tex(0); texCard = tex(1); texCmask = tex(2); texInk = tex(3);
     gl.uniform1i(U.M, 0); gl.uniform1i(U.C, 1); gl.uniform1i(U.K, 2); gl.uniform1i(U.I, 3);
-    im = document.createElement('canvas'); im.width = im.height = IB; ictx = im.getContext('2d');
-    imb = document.createElement('canvas'); imb.width = imb.height = IB; ibctx = imb.getContext('2d');
+    im = document.createElement('canvas'); im.width = im.height = IB * IS; ictx = im.getContext('2d');
+    imb = document.createElement('canvas'); imb.width = imb.height = IB * IS; ibctx = imb.getContext('2d');
     mask = document.createElement('canvas'); mctx = mask.getContext('2d');
     blur = document.createElement('canvas'); bctx = blur.getContext('2d');
     return true;
@@ -904,20 +955,21 @@ const slime = (() => {
   }
   function dry() { if (on && !dryAt) dryAt = performance.now(); }
   // the spot and its arms are drawn white into this, then rendered as very dark glass
-  function inkCtx(x, y) {
+  function inkCtx(x, y, clip) {
     if (!gl || !on) return null;
     ibox = {x: Math.round(x - IB / 2), y: Math.round(y - IB / 2)};
-    ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, IB, IB); ictx.setTransform(1, 0, 0, 1, -ibox.x, -ibox.y);
+    ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, IB * IS, IB * IS); ictx.setTransform(IS, 0, 0, IS, -ibox.x * IS, -ibox.y * IS);
+    if (clip) { ictx.beginPath(); clip(ictx); ictx.clip(); }
     inkDrawn = true; return ictx;
   }
   function frame(now) {
     if (!gl || !on) return false;
     if (inkDrawn) {
-      ibctx.clearRect(0, 0, IB, IB); ibctx.filter = 'blur(1.2px)'; ibctx.drawImage(im, 0, 0); ibctx.filter = 'none';
+      ibctx.clearRect(0, 0, IB * IS, IB * IS); ibctx.filter = 'blur(1.1px)'; ibctx.drawImage(im, 0, 0); ibctx.filter = 'none';
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texInk); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imb);
       gl.uniform4f(U.ib, ibox.x, ibox.y, IB, IB);
     }
-    gl.uniform1f(U.hasI, inkDrawn ? 1 : 0); inkDrawn = false;
+    gl.uniform1f(U.hasI, inkDrawn ? 1 : 0); gl.uniform1f(U.inCase, ink ? ink.caseK || 0 : 0); inkDrawn = false;
     const k = dryAt ? Math.min(1, (now - dryAt) / 750) : 0;
     if (dirty) {
       bctx.clearRect(0, 0, blur.width, blur.height); bctx.filter = 'blur(3px)'; bctx.drawImage(mask, 0, 0); bctx.filter = 'none';
@@ -938,6 +990,416 @@ const slime = (() => {
   }
   return {begin, paint, dry, frame, inkCtx};
 })();
+
+// ---------- Trail gestures: a capital R refreshes the launcher, a circle in the middle opens the widgets ----------
+function resample(pts, n) {
+  let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  const step = len / (n - 1), out = [pts[0].slice()]; let acc = 0, p = pts.slice(0).map(q => q.slice());
+  for (let i = 1; i < p.length; i++) {
+    const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    if (acc + d >= step && d > 0) {
+      const k = (step - acc) / d, q = [p[i - 1][0] + k * (p[i][0] - p[i - 1][0]), p[i - 1][1] + k * (p[i][1] - p[i - 1][1])];
+      out.push(q); p.splice(i, 0, q); acc = 0;
+    } else acc += d;
+  }
+  while (out.length < n) out.push(p[p.length - 1].slice());
+  return out.slice(0, n);
+}
+function normShape(pts) {
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), s = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0) || 1;
+  return pts.map(p => [(p[0] - x0) / s, (p[1] - y0) / s]);
+}
+// capital R drawn in one stroke, the usual ways
+const R_SHAPES = [
+  [[0, 1], [0, 0], [.45, 0], [.62, .06], [.68, .22], [.6, .38], [.42, .46], [0, .46], [.68, 1]],
+  [[0, 1], [0, 0], [.45, 0], [.64, .1], [.66, .26], [.5, .42], [.12, .47], [.68, 1]],
+  [[0, 0], [0, 1], [0, 0], [.45, 0], [.64, .1], [.66, .26], [.5, .42], [0, .47], [.68, 1]],
+  [[0, 1], [0, 0], [.5, .02], [.68, .2], [.5, .44], [.05, .48], [.3, .62], [.7, 1]]
+].map(t => normShape(resample(t, 48)));
+function inkGesture(path) {
+  if (path.length < 8) return;
+  const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), size = Math.max(w, h);
+  if (size < 70) return;
+  // circle: closes on itself, round, turns all the way, and sits in the middle of the screen
+  const cx = xs.reduce((a, b) => a + b) / xs.length, cy = ys.reduce((a, b) => a + b) / ys.length;
+  const rs = path.map(p => Math.hypot(p[0] - cx, p[1] - cy)), rm = rs.reduce((a, b) => a + b) / rs.length;
+  const cv = Math.sqrt(rs.reduce((a, r) => a + (r - rm) * (r - rm), 0) / rs.length) / rm;
+  let turn = 0; for (let i = 1; i < path.length; i++) { let d = Math.atan2(path[i][1] - cy, path[i][0] - cx) - Math.atan2(path[i - 1][1] - cy, path[i - 1][0] - cx); d = Math.atan2(Math.sin(d), Math.cos(d)); turn += d; }
+  const closed = Math.hypot(path[0][0] - path[path.length - 1][0], path[0][1] - path[path.length - 1][1]) < size * 0.4;
+  const mid = cx > innerWidth * 0.22 && cx < innerWidth * 0.78 && cy > innerHeight * 0.25 && cy < innerHeight * 0.75;
+  if (closed && cv < 0.28 && Math.abs(turn) > Math.PI * 1.65 && w / h > 0.55 && w / h < 1.8 && mid) { S.vibrate(25); return wPickerOpen(); }
+  // R: compare against the R shapes, position and size taken out but not rotation
+  const s = normShape(resample(path, 48));
+  let best = 9; for (const t of R_SHAPES) { let d = 0; for (let i = 0; i < 48; i++) d += Math.hypot(s[i][0] - t[i][0], s[i][1] - t[i][1]); best = Math.min(best, d / 48); }
+  if (best < 0.13 && h > w * 0.9) {
+    S.vibrate(30); S.toast('Refreshing');
+    setTimeout(() => { if (S.reload) S.reload(); else location.reload(); }, 250);
+  }
+}
+
+// ---------- Widgets: glass baubles that drift, knock into each other and hold live info ----------
+const WKEY = 'stray.widgets', BR = 44;
+const W_TYPES = [
+  ['clock', 'Clock'], ['date', 'Calendar'], ['weather', 'Weather'], ['battery', 'Battery'], ['media', 'Now playing'],
+  ['notif', 'Notifications'], ['alarm', 'Alarm'], ['steps', 'Steps'], ['sleep', 'Sleep'], ['screen', 'Screen time'], ['app', 'App widgets']
+];
+const W_NAME = Object.fromEntries(W_TYPES);
+let widgets = [];
+try { widgets = JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) {}
+const wSave = () => { try { localStorage.setItem(WKEY, JSON.stringify(widgets.map(({el, vx, vy, drag, ...w}) => w))); } catch (e) {} };
+const wLayer = $('wlayer');
+const pageKey = () => blankP > 0.5 ? 'blank' : (pages[cur] && pages[cur].id);
+const wVisible = () => widgets.filter(w => w.el && w.el.style.display !== 'none');
+const wid = () => Math.random().toString(36).slice(2, 9);
+
+// --- live data, fetched only while some widget needs it ---
+const wd = {battery: null, media: null, notif: [], events: null, alarm: null, health: null, usage: null, weather: null};
+const want = t => widgets.some(w => w.type === t) || wPicker.classList.contains('on');
+const J = (f, d) => { try { const v = f(); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const SV8 = () => SV() >= 8;
+function wPoll(force) {
+  const now = Date.now(), due = (k, ms) => { if (force || !wPoll[k] || now - wPoll[k] > ms) { wPoll[k] = now; return true; } return false; };
+  if (want('battery') && due('b', 60e3) && S.getBattery) wd.battery = J(() => S.getBattery(), null);
+  if (want('media') && SV8() && due('m', 1500)) { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); }
+  if (want('notif') && SV8() && due('n', 20e3)) wd.notif = J(() => S.getNotifications(), []);
+  if (want('date') && SV8() && due('e', 600e3)) wd.events = J(() => S.getEvents(7), null);
+  if (want('alarm') && SV8() && due('a', 300e3)) wd.alarm = J(() => S.getNextAlarm(), null);
+  if ((want('steps') || want('sleep')) && SV8() && due('h', 900e3)) S.getHealth();
+  if (want('screen') && SV() >= 3 && due('u', 600e3)) wd.usage = J(() => S.getUsage(1), null);
+  if (want('weather') && due('w', 1800e3)) fetchWeather();
+}
+window.onHealth = h => { wd.health = h; wRedraw(); };
+window.onNotifChange = () => { if (want('notif')) wd.notif = J(() => S.getNotifications(), []); if (want('media')) wd.media = J(() => S.getMedia(), null); wRedraw(); };
+window.onPerms = () => { wPoll(true); wRedraw(); };
+async function fetchWeather() {
+  const loc = SV8() ? J(() => S.getLocation(), null) : null;
+  if (!loc) { wd.weather = {need: 'location'}; return; }
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
+    const r = await fetch(u); wd.weather = await r.json(); wRedraw();
+  } catch (e) { wPoll.w = 0; }
+}
+
+// --- line drawings in the same white line style as the icons (100 x 100 box) ---
+const L = (d, sw = 3.2) => `<path d="${d}" stroke-width="${sw}"/>`;
+const T = (x, y, s, txt, w = 400) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" text-anchor="middle" fill="#fff" stroke="none">${esc(txt)}</text>`;
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const svg = inner => `<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const ring = (pct, r = 40) => { const c = 2 * Math.PI * r; return `<circle cx="50" cy="50" r="${r}" stroke-width="2" opacity=".25"/><circle cx="50" cy="50" r="${r}" stroke-width="3" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 50 50)"/>`; };
+const hm = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+const tm = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const WX = c => c == null ? 'cloud' : c <= 1 ? 'sun' : c <= 3 ? 'part' : c <= 48 ? 'fog' : c <= 67 || (c >= 80 && c <= 82) ? 'rain' : c <= 77 || c === 85 || c === 86 ? 'snow' : 'storm';
+function wxIcon(kind, x = 50, y = 42, s = 1) {
+  const sun = `<circle cx="${x}" cy="${y}" r="${9 * s}"/>` + [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), d = Math.sin(a * Math.PI / 180); return `<path d="M${x + c * 14 * s} ${y + d * 14 * s}L${x + c * 19 * s} ${y + d * 19 * s}"/>`; }).join('');
+  const cloud = (cx, cy) => `<path d="M${cx - 16 * s} ${cy + 8 * s}h${30 * s}a${8 * s} ${8 * s} 0 0 0 0-${16 * s}a${11 * s} ${11 * s} 0 0 0-${21 * s}-${3 * s}a${8 * s} ${8 * s} 0 0 0-${9 * s} ${19 * s}z"/>`;
+  if (kind === 'sun') return sun;
+  if (kind === 'part') return `<g transform="translate(${-6 * s} ${-6 * s}) scale(1)" opacity=".9">${`<circle cx="${x}" cy="${y}" r="${7 * s}"/>`}</g>` + cloud(x + 3 * s, y + 4 * s);
+  if (kind === 'fog') return cloud(x, y - 2 * s) + `<path d="M${x - 18 * s} ${y + 14 * s}h${36 * s}M${x - 12 * s} ${y + 20 * s}h${24 * s}"/>`;
+  if (kind === 'rain') return cloud(x, y - 4 * s) + `<path d="M${x - 8 * s} ${y + 10 * s}l-3 ${8 * s}M${x + 2 * s} ${y + 10 * s}l-3 ${8 * s}M${x + 12 * s} ${y + 10 * s}l-3 ${8 * s}"/>`;
+  if (kind === 'snow') return cloud(x, y - 4 * s) + `<path d="M${x - 8 * s} ${y + 13 * s}h.1M${x + 2 * s} ${y + 17 * s}h.1M${x + 12 * s} ${y + 13 * s}h.1" stroke-width="5"/>`;
+  if (kind === 'storm') return cloud(x, y - 4 * s) + `<path d="M${x + 2 * s} ${y + 8 * s}l-6 ${9 * s}h${8 * s}l-6 ${9 * s}"/>`;
+  return cloud(x, y);
+}
+const ICON = {
+  bell: L('M36 66V48a14 14 0 0 1 28 0v18l5 5H31zM45 76a5 5 0 0 0 10 0'),
+  alarm: '<circle cx="50" cy="52" r="20" stroke-width="3.2"/>' + L('M50 41v11l7 5M30 36l8-7M70 36l-8-7M38 72l-5 6M62 72l5 6'),
+  steps: L('M38 30c6 0 8 8 7 15s-3 12-8 12-6-6-6-12 2-15 7-15zM33 63h10M62 40c6 0 8 8 7 15s-3 12-8 12-6-6-6-12 2-15 7-15zM57 73h10'),
+  moon: L('M62 64A20 20 0 0 1 44 32a20 20 0 1 0 18 32z'),
+  hourglass: L('M36 28h28M36 72h28M39 28c0 12 22 16 22 22S39 62 39 72M61 28c0 12-22 16-22 22s22 12 22 22'),
+  play: L('M43 36v28l22-14z'), pause: L('M42 36v28M58 36v28', 5),
+  grid: L('M32 32h14v14H32zM54 32h14v14H54zM32 54h14v14H32zM54 54h14v14H54z'),
+  bolt: L('M52 30l-10 22h10l-4 18 12-24H50z', 2.6)
+};
+function wFace(w) {
+  const now = new Date();
+  switch (w.type) {
+    case 'clock': {
+      const h = now.getHours() % 12 + now.getMinutes() / 60, m = now.getMinutes() + now.getSeconds() / 60, sc = now.getSeconds();
+      const hand = (a, l, sw) => `<path d="M50 50L${50 + Math.sin(a) * l} ${50 - Math.cos(a) * l}" stroke-width="${sw}"/>`;
+      return svg(`<circle cx="50" cy="50" r="36" stroke-width="2.4"/>` + [...Array(12)].map((_, i) => { const a = i / 6 * Math.PI, r0 = i % 3 ? 31 : 28; return `<path d="M${50 + Math.sin(a) * r0} ${50 - Math.cos(a) * r0}L${50 + Math.sin(a) * 33} ${50 - Math.cos(a) * 33}" stroke-width="2"/>`; }).join('') +
+        hand(h / 6 * Math.PI, 18, 3.6) + hand(m / 30 * Math.PI, 26, 2.6) + `<g opacity=".55">${hand(sc / 30 * Math.PI, 29, 1.2)}</g><circle cx="50" cy="50" r="2" fill="#fff"/>`);
+    }
+    case 'date': {
+      const ev = wd.events && wd.events[0];
+      return svg(L('M30 32h40v38H30zM30 42h40M40 27v9M60 27v9', 2.6) + T(50, 63, 18, now.getDate(), 500) + T(50, 85, 9, ev ? tm(ev.begin) + ' ' + ev.title.slice(0, 10) : now.toLocaleDateString([], {weekday: 'long'})));
+    }
+    case 'weather': {
+      const c = wd.weather && wd.weather.current;
+      return svg(wxIcon(WX(c && c.weather_code), 50, 40, 0.95) + T(50, 80, 15, c ? Math.round(c.temperature_2m) + '°' : '--', 500));
+    }
+    case 'battery': {
+      const b = wd.battery || {}, p = (b.level ?? 0) / 100;
+      return svg(ring(p, 38) + T(50, 57, 19, b.level != null ? b.level + '%' : '--', 500) + (b.charging ? L('M52 64l-5 9h6l-3 7 8-11h-6z', 2) : ''));
+    }
+    case 'media': {
+      const m = wd.media; if (!SV8()) return svg(ICON.play + T(50, 84, 8, 'needs update'));
+      if (!m) return svg(ICON.play + T(50, 84, 9, 'Nothing playing'));
+      const p = m.dur ? Math.min(1, (m.pos + (m.playing ? (Date.now() - wd.mediaAt) * (m.speed || 1) : 0)) / m.dur) : 0;
+      return svg(ring(p, 40) + (m.playing ? ICON.pause : ICON.play) + T(50, 84, 8.5, (m.title || '').slice(0, 16)));
+    }
+    case 'notif': {
+      const n = wd.notif.filter(x => !x.ongoing).length;
+      return svg(ICON.bell + (n ? `<circle cx="66" cy="34" r="9" stroke-width="2.4"/>` + T(66, 38, 10, n > 99 ? '99' : n, 600) : ''));
+    }
+    case 'alarm': return svg(ICON.alarm + T(50, 90, 10, wd.alarm ? tm(+wd.alarm) : 'None'));
+    case 'steps': return svg(ICON.steps.replace(/M38 30/, 'M38 22').replace(/M62 40/, 'M62 32') + T(50, 88, 12, wd.health && wd.health.steps != null ? wd.health.steps.toLocaleString() : '--', 500));
+    case 'sleep': return svg(ICON.moon + T(50, 86, 12, wd.health && wd.health.sleepMs ? hm(wd.health.sleepMs) : '--', 500));
+    case 'screen': {
+      const u = wd.usage; let t = 0; if (u) for (const k in u) t += u[k][0];
+      return svg(ICON.hourglass + T(50, 88, 11, u ? hm(t) : '--', 500));
+    }
+    case 'app': return w.wid != null ? `<img class="wimg" src="__widget/?id=${w.wid}&w=${Math.round(BR * 4)}&h=${Math.round(BR * 4)}&v=${w.v || 0}" alt="">` : svg(ICON.grid);
+  }
+  return '';
+}
+
+// --- full page view: drawer sized, the widget in full, with a delete button at the bottom ---
+const wFull = $('wfull'), wFullBody = $('wfullBody');
+let fullW = null;
+function needBtn(label, act) { return `<div class="wneed"><button data-w="${act}">${label}</button></div>`; }
+function wFullHtml(w) {
+  const now = new Date(), H = t => `<h2>${esc(t)}</h2>`;
+  switch (w.type) {
+    case 'clock': return `<div class="wbig">${wFace(w)}</div>${H(now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'}))}<p class="wsub">${now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>`;
+    case 'date': {
+      if (!SV8()) return H(now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'})) + '<p class="wsub">Events need the shell update.</p>';
+      if (wd.events == null) return H('Calendar') + needBtn('Allow calendar', 'perm:android.permission.READ_CALENDAR');
+      return H(now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'})) + (wd.events.length ? '<ul class="wlist">' + wd.events.map(e => `<li><b>${esc(e.title)}</b><span>${e.allDay ? new Date(e.begin + 43200000).toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}) + ' · all day' : new Date(e.begin).toLocaleDateString([], {weekday: 'short'}) + ' ' + tm(e.begin) + ' – ' + tm(e.end)}${e.where ? ' · ' + esc(e.where) : ''}</span></li>`).join('') + '</ul>' : '<p class="wsub">Nothing in the next week.</p>');
+    }
+    case 'weather': {
+      const x = wd.weather;
+      if (!x || x.need) return H('Weather') + (SV8() ? needBtn('Allow location', 'perm:android.permission.ACCESS_COARSE_LOCATION') : '<p class="wsub">Needs the shell update.</p>');
+      if (!x.current) return H('Weather') + '<p class="wsub">Loading…</p>';
+      const c = x.current, d = x.daily;
+      return `<div class="wbig">${svg(wxIcon(WX(c.weather_code), 50, 50, 1.6))}</div>${H(Math.round(c.temperature_2m) + '°')}<p class="wsub">Feels like ${Math.round(c.apparent_temperature)}° · wind ${Math.round(c.wind_speed_10m)} mph · humidity ${c.relative_humidity_2m}%</p>` +
+        '<div class="wdays">' + d.time.map((t, i) => `<div>${new Date(t + 'T12:00').toLocaleDateString([], {weekday: 'short'})}${svg(wxIcon(WX(d.weather_code[i]), 50, 50, 1.2))}<span>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</span></div>`).join('') + '</div>';
+    }
+    case 'battery': { const b = wd.battery || {}; return `<div class="wbig">${wFace(w)}</div>${H((b.level ?? '--') + '%')}<p class="wsub">${b.charging ? 'Charging' : 'On battery'}</p>`; }
+    case 'media': {
+      if (!SV8()) return H('Now playing') + '<p class="wsub">Needs the shell update.</p>';
+      if (!S.hasNotifAccess()) return H('Now playing') + needBtn('Allow notification access', 'notif');
+      const m = wd.media; if (!m) return H('Nothing playing');
+      return `<div class="wbig">${wFace(w)}</div>${H(m.title || '')}<p class="wsub">${esc(m.artist || '')}</p><div class="wctl"><button data-w="media:prev">${svg(L('M64 34L40 50l24 16zM36 34v32'))}</button><button data-w="media:${m.playing ? 'pause' : 'play'}">${svg(m.playing ? ICON.pause : ICON.play)}</button><button data-w="media:next">${svg(L('M36 34l24 16-24 16zM64 34v32'))}</button></div>`;
+    }
+    case 'notif': {
+      if (!SV8()) return H('Notifications') + '<p class="wsub">Needs the shell update.</p>';
+      if (!S.hasNotifAccess()) return H('Notifications') + needBtn('Allow notification access', 'notif');
+      const n = wd.notif.slice().sort((a, b) => b.time - a.time);
+      return H(n.length ? n.length + ' notification' + (n.length > 1 ? 's' : '') : 'All clear') + '<ul class="wlist">' + n.map(x => `<li data-key="${esc(x.key)}"><b>${esc(x.app)} · ${esc(x.title)}</b><span>${esc(x.text)}</span><i>${tm(x.time)}</i></li>`).join('') + '</ul>';
+    }
+    case 'alarm': return `<div class="wbig">${svg(ICON.alarm)}</div>${H(wd.alarm ? tm(+wd.alarm) : 'No alarm set')}<p class="wsub">${wd.alarm ? new Date(+wd.alarm).toLocaleDateString([], {weekday: 'long'}) : ''}</p>${SV8() ? needBtn('Open alarms', 'alarms') : ''}`;
+    case 'steps': case 'sleep': {
+      if (!SV8()) return H(W_NAME[w.type]) + '<p class="wsub">Needs the shell update.</p>';
+      const h = wd.health;
+      if (!h || (h.steps == null && h.sleepMs == null)) return H(W_NAME[w.type]) + '<p class="wsub">Reads from Health Connect.</p>' + needBtn('Allow steps and sleep', 'perm:android.permission.health.READ_STEPS,android.permission.health.READ_SLEEP');
+      return `<div class="wbig">${wFace(w)}</div>${H(w.type === 'steps' ? (h.steps || 0).toLocaleString() + ' steps today' : (h.sleepMs ? hm(h.sleepMs) : 'No sleep logged'))}<p class="wsub">${w.type === 'steps' ? (h.sleepMs ? 'Slept ' + hm(h.sleepMs) : '') : 'Last night'}</p>`;
+    }
+    case 'screen': {
+      const u = wd.usage; if (!u || !Object.keys(u).length) return H('Screen time') + '<p class="wsub">Needs usage access, set from the app drawer.</p>';
+      const rows = Object.entries(u).map(([pkg, v]) => [pkg, v[0]]).filter(r => r[1] > 60000).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const tot = rows.reduce((a, r) => a + r[1], 0), max = rows[0] ? rows[0][1] : 1;
+      const name = pkg => (apps.find(a => a.pkg === pkg) || {}).label || pkg;
+      return H(hm(Object.values(u).reduce((a, v) => a + v[0], 0))) + '<p class="wsub">Last 24 hours</p><ul class="wbars">' + rows.map(r => `<li><span>${esc(name(r[0]))}</span><i style="width:${r[1] / max * 100}%"></i><b>${hm(r[1])}</b></li>`).join('') + '</ul>';
+    }
+    case 'app': {
+      if (w.wid == null) return H('App widget');
+      const fw = innerWidth - 60, info = J(() => S.widgetInfo(w.wid), {}), ww = Math.max(fw, 40), hh = Math.round(Math.min(innerHeight * 0.6, Math.max(info.h || 120, 110) * (fw / Math.max(info.w || fw, 1)) ));
+      const d = S.density ? S.density() : 2.625;
+      return H(info.label || 'Widget') + `<img class="wapp" data-w="tap" data-ww="${Math.round(ww * d)}" data-hh="${Math.round(hh * d)}" src="__widget/?id=${w.wid}&w=${Math.round(ww * d)}&h=${Math.round(hh * d)}&v=${w.v || 0}" style="width:${ww}px;height:${hh}px" alt="">`;
+    }
+  }
+  return '';
+}
+function wOpenFull(w) {
+  fullW = w; S.vibrate(15); wPoll(true);
+  wFull.querySelector('.whead b').textContent = W_NAME[w.type] || 'Widget';
+  wFull.classList.add('on'); wFullRender();
+}
+function wFullRender() { if (fullW) wFullBody.innerHTML = wFullHtml(fullW); }
+function wCloseFull() { fullW = null; wFull.classList.remove('on'); }
+$('wfullDel').addEventListener('click', () => {
+  if (!fullW) return;
+  const w = fullW; if (w.type === 'app' && w.wid != null && S.removeWidget) S.removeWidget(w.wid);
+  wCloseFull(); wPop(w);
+});
+$('wfullClose').addEventListener('click', wCloseFull);
+wFull.addEventListener('click', e => {
+  const b = e.target.closest('[data-w]'), li = e.target.closest('li[data-key]');
+  if (li) { S.openNotification(li.dataset.key); return; }
+  if (!b) return;
+  const a = b.dataset.w;
+  if (a.startsWith('perm:')) S.requestPerms(a.slice(5));
+  else if (a === 'notif') S.openNotifAccess();
+  else if (a === 'alarms') S.openAlarms();
+  else if (a.startsWith('media:')) { S.mediaAction(a.slice(6)); setTimeout(() => { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); wFullRender(); }, 300); }
+  else if (a === 'tap') { const r = b.getBoundingClientRect(), k = +b.dataset.ww / r.width; S.widgetTap(fullW.wid, +b.dataset.ww, +b.dataset.hh, (e.clientX - r.x) * k, (e.clientY - r.y) * k); }
+});
+wFull.addEventListener('pointerdown', e => e.stopPropagation());
+
+// --- the baubles themselves ---
+function wMake(w, host) {
+  const el = document.createElement('div'); el.className = 'bb lg glass';
+  el.innerHTML = '<div class="bbc"></div>';
+  el.style.width = el.style.height = w.r * 2 + 'px';
+  host.appendChild(el); w.el = el; w.vx = w.vx || 0; w.vy = w.vy || 0;
+  wDraw(w); wBind(w); return el;
+}
+function wDraw(w) {
+  if (!w.el) return;
+  w.el.firstChild.innerHTML = wFace(w);
+  w.el.classList.toggle('lock', w.mode === 'lock'); w.el.classList.toggle('ui', w.mode === 'ui');
+}
+function wRedraw() { widgets.concat(pickItems).forEach(wDraw); if (fullW) wFullRender(); }
+function wPop(w) {
+  widgets = widgets.filter(x => x !== w); wSave();
+  if (w.el) { const el = w.el; el.classList.add('gone'); setTimeout(() => el.remove(), 300); }
+  S.vibrate(12);
+}
+function wBind(w) {
+  const el = w.el; let pd = null;
+  el.addEventListener('pointerdown', e => {
+    e.stopPropagation(); if (pd) return;
+    el.setPointerCapture(e.pointerId);
+    pd = {id: e.pointerId, x: e.clientX, y: e.clientY, ox: w.x - e.clientX, oy: w.y - e.clientY, lx: e.clientX, ly: e.clientY, lt: e.timeStamp, moved: false, held: false};
+    pd.t = setTimeout(() => { if (pd && !pd.moved) { pd.held = true; w.picker ? wPickUp(w, pd) : wOpenFull(w); } }, 450);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!pd || e.pointerId !== pd.id) return;
+    if (pd.carry) return wCarryMove(e);
+    if (!pd.moved && Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 8) { pd.moved = true; clearTimeout(pd.t); w.drag = true; }
+    if (pd.moved) {
+      const dt = Math.max(1, e.timeStamp - pd.lt);
+      w.vx = 0.6 * w.vx + 0.4 * (e.clientX - pd.lx) / dt; w.vy = 0.6 * w.vy + 0.4 * (e.clientY - pd.ly) / dt;
+      pd.lx = e.clientX; pd.ly = e.clientY; pd.lt = e.timeStamp;
+      w.x = e.clientX + pd.ox; w.y = e.clientY + pd.oy; wKick();
+    }
+  });
+  const up = e => {
+    if (!pd || e.pointerId !== pd.id) return;
+    const p = pd; pd = null; clearTimeout(p.t);
+    if (p.carry) return wCarryDrop();
+    if (p.moved) { w.drag = false; w.vx *= 0.7; w.vy *= 0.7; if (w.mode === 'lock') { w.vx = w.vy = 0; } if (!w.picker) wSave(); return; }
+    if (p.held || w.picker) return;
+    // tap: free, then locked in place, then carried with the screen across pages, then free again
+    w.mode = w.mode === 'free' || !w.mode ? 'lock' : w.mode === 'lock' ? 'ui' : 'free';
+    if (w.mode === 'ui') w.page = null; else if (w.mode === 'free' && !w.page) w.page = pageKey();
+    w.vx = w.vy = 0; wDraw(w); wSave(); S.vibrate(w.mode === 'free' ? 8 : 16);
+    wHint(w.el, w.mode === 'lock' ? 'Locked' : w.mode === 'ui' ? 'Follows you' : 'Free');
+  };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el._carry = () => pd;
+}
+function wHint(el, t) { const h = document.createElement('div'); h.className = 'bbhint'; h.textContent = t; el.appendChild(h); setTimeout(() => h.remove(), 900); }
+
+// --- physics: thick ice. They drift, glance off each other and the walls, and slow down ---
+let wRaf = 0, wLast = 0, wTick = 0;
+function wBounds(inPicker) {
+  if (inPicker) { const r = wPickArea.getBoundingClientRect(); return {x0: r.x, y0: r.y, x1: r.right, y1: r.bottom}; }
+  const td = $('topdock').getBoundingClientRect(), dk = $('dock').getBoundingClientRect();
+  return {x0: 10, y0: td.bottom + 6, x1: innerWidth - 10, y1: dk.top - 6};
+}
+function wStep(list, B, dt, t) {
+  for (const w of list) {
+    if (w.drag || w.mode === 'lock' || (w.mode === 'ui' && !w.picker && w.held)) continue;
+    // slow wander, then heavy friction
+    const wob = w.seed || (w.seed = Math.random() * 1000);
+    w.vx += Math.sin(t * 0.00031 + wob) * 0.000008 * dt; w.vy += Math.cos(t * 0.00027 + wob * 1.3) * 0.000008 * dt;
+    const f = Math.exp(-dt / 1400); w.vx *= f; w.vy *= f;
+    const sp = Math.hypot(w.vx, w.vy); if (sp > 1.6) { w.vx *= 1.6 / sp; w.vy *= 1.6 / sp; }
+    w.x += w.vx * dt; w.y += w.vy * dt;
+  }
+  for (const w of list) {
+    if (w.x - w.r < B.x0) { w.x = B.x0 + w.r; w.vx = Math.abs(w.vx) * 0.5; }
+    if (w.x + w.r > B.x1) { w.x = B.x1 - w.r; w.vx = -Math.abs(w.vx) * 0.5; }
+    if (w.y - w.r < B.y0) { w.y = B.y0 + w.r; w.vy = Math.abs(w.vy) * 0.5; }
+    if (w.y + w.r > B.y1) { w.y = B.y1 - w.r; w.vy = -Math.abs(w.vy) * 0.5; }
+  }
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, ov = a.r + b.r - d;
+    if (ov <= 0) continue;
+    const nx = dx / d, ny = dy / d;
+    const ia = a.drag || a.mode === 'lock' ? 0 : 1, ib = b.drag || b.mode === 'lock' ? 0 : 1, sum = ia + ib;
+    if (!sum) continue;
+    a.x -= nx * ov * ia / sum; a.y -= ny * ov * ia / sum; b.x += nx * ov * ib / sum; b.y += ny * ov * ib / sum;
+    const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (rv < 0) {
+      const jm = -(1 + 0.62) * rv / sum;
+      a.vx -= jm * nx * ia; a.vy -= jm * ny * ia; b.vx += jm * nx * ib; b.vy += jm * ny * ib;
+      if (-rv > 0.22 && t - (wStep.clack || 0) > 70) { wStep.clack = t; S.vibrate(Math.min(18, Math.round(-rv * 14))); }
+    }
+  }
+}
+let pickO = {x: 0, y: 0};
+function wPlace(w) { if (!w.el) return; const o = w.picker ? pickO : {x: 0, y: 0}; w.el.style.transform = `translate3d(${w.x - w.r - o.x}px,${w.y - w.r - o.y}px,0)`; }
+function wFrame(now) {
+  wRaf = 0;
+  const dt = Math.min(40, now - (wLast || now)); wLast = now;
+  const key = pageKey(), turning = !!phase;
+  const vis = [];
+  for (const w of widgets) {
+    const show = !!w.el && (w.page == null || (w.page === key && !turning && (blankP === 0 || blankP === 1)));
+    if (w.el) w.el.style.display = show ? '' : 'none';
+    if (show) vis.push(w);
+  }
+  if (vis.length) wStep(vis, wBounds(false), dt, now);
+  vis.forEach(wPlace);
+  if (wPicker.classList.contains('on')) { const B = wBounds(true); pickO = {x: B.x0, y: B.y0}; wStep(pickItems, B, dt, now); pickItems.forEach(wPlace); }
+  if (now - wTick > 1000) { wTick = now; wPoll(); if (wd.media && !wd.mediaAt) wd.mediaAt = Date.now(); widgets.concat(pickItems).forEach(w => { if (/clock|media|battery|notif|date|weather|steps|sleep|screen|alarm/.test(w.type)) wDraw(w); }); if (fullW && /clock|media/.test(fullW.type)) wFullRender(); }
+  if (vis.length || wPicker.classList.contains('on') || carry) wRaf = requestAnimationFrame(wFrame);
+}
+function wKick() { if (!wRaf) { wLast = 0; wRaf = requestAnimationFrame(wFrame); } }
+function wPageChanged() { wKick(); }
+
+// --- the picker: drawer sized glass panel of every widget, opened by circling the middle of the screen ---
+const wPicker = $('wpicker'), wPickArea = $('wpickArea');
+let pickItems = [];
+function wPickerOpen() {
+  if (drawerOpen) closeDrawer();
+  wPicker.classList.add('on'); wPoll(true);
+  wPickArea.querySelectorAll('.bb').forEach(n => n.remove());
+  const r = wPickArea.getBoundingClientRect();
+  pickItems = W_TYPES.map(([type], i) => {
+    const w = {type, r: BR, picker: true, x: r.x + BR + 10 + Math.random() * (r.width - 2 * BR - 20), y: r.y + BR + 10 + Math.random() * (r.height - 2 * BR - 20), vx: (Math.random() - .5) * .2, vy: (Math.random() - .5) * .2};
+    const el = wMake(w, wPickArea); el.insertAdjacentHTML('beforeend', `<div class="bblab">${W_NAME[type]}</div>`); return w;
+  });
+  wPickArea.querySelector('.wapps') && wPickArea.querySelector('.wapps').remove();
+  wKick(); setTimeout(buildGlass, 50);
+}
+function wPickerClose() { wPicker.classList.remove('on'); }
+$('wpickClose').addEventListener('click', wPickerClose);
+wPicker.addEventListener('pointerdown', e => e.stopPropagation());
+// hold one: the panel closes and a copy rides the finger until it's dropped on the screen
+let carry = null;
+function wPickUp(src, pd) {
+  S.vibrate(18);
+  if (src.type === 'app') return wAppList();
+  wPickerClose();
+  const w = {id: wid(), type: src.type, r: BR, x: pd.lx, y: pd.ly, mode: 'free', page: pageKey(), vx: 0, vy: 0};
+  carry = {w, src: src.el}; w.drag = true;
+  wMake(w, wLayer); w.el.classList.add('carry'); widgets.push(w); pd.carry = true; wKick();
+}
+function wCarryMove(e) { if (!carry) return; carry.w.x = e.clientX; carry.w.y = e.clientY; wKick(); }
+function wCarryDrop() { if (!carry) return; const w = carry.w; w.drag = false; w.el.classList.remove('carry'); carry = null; wSave(); S.vibrate(10); setTimeout(buildGlass, 50); }
+// app widgets from other apps: pick one from a list, Android asks to allow it, then it lands in the middle of the screen
+function wAppList() {
+  if (SV() < 8) { S.toast('App widgets need the shell update'); return; }
+  const list = J(() => S.getWidgetProviders(), []).sort((a, b) => (a.app + a.label).localeCompare(b.app + b.label));
+  const box = document.createElement('div'); box.className = 'wapps';
+  box.innerHTML = '<ul>' + list.map(p => `<li data-p="${esc(p.provider)}"><b>${esc(p.app)}</b><span>${esc(p.label)}</span></li>`).join('') + '</ul>';
+  wPickArea.appendChild(box);
+  box.addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; box.remove(); wPickerClose(); S.addWidget(li.dataset.p); });
+}
+window.onWidgetAdded = id => {
+  if (id == null) return;
+  const B = wBounds(false), w = {id: wid(), type: 'app', wid: id, r: BR + 10, x: (B.x0 + B.x1) / 2, y: (B.y0 + B.y1) / 2, mode: 'free', page: pageKey(), vx: 0, vy: 0};
+  widgets.push(w); wMake(w, wLayer); wSave(); wKick(); setTimeout(buildGlass, 50);
+};
+window.onWidgetUpdate = id => { widgets.forEach(w => { if (w.type === 'app' && w.wid === +id) { w.v = (w.v || 0) + 1; wDraw(w); } }); if (fullW && fullW.wid === +id) { fullW.v = (fullW.v || 0) + 1; wFullRender(); } };
+// bring back the saved ones
+widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
+wPoll(true); wKick(); setTimeout(buildGlass, 300);
 
 // ---------- Menu ----------
 function openMenu() {
@@ -1496,7 +1958,7 @@ function layoutDock() {
   const W = innerWidth, H = innerHeight;
   const sab = insetOf('--sab');
   dockFull = Math.round(H - sab - 8 - topY0());   // top edge lines up with the top bubble, below the status bar
-  deck.style.setProperty('--dfull', dockFull + 'px');
+  deck.style.setProperty('--dfull', dockFull + 'px'); document.documentElement.style.setProperty('--dfull', dockFull + 'px');
   const r = rectFor(pages[cur]);
   const minH = dockIc + 2 * DOCK_PAD;
   const top = r.card ? r.y + r.h + 10 : H - sab - 8 - minH;
@@ -1828,6 +2290,8 @@ function catOf(a) {
 }
 
 window.onBack = () => {
+  if (fullW) return wCloseFull();
+  if (wPicker.classList.contains('on')) return wPickerClose();
   if (document.body.classList.contains('menu')) return closeMenu();
   if (settingsEl.classList.contains('on')) return closeSettings();
   if (dockOpen && !drawerOpen) return collapseDock();
@@ -1836,7 +2300,7 @@ window.onBack = () => {
   if (drawerOpen && q.value) { q.value = ''; drawer.classList.remove('searching'); return renderAll(); }
   if (drawerOpen) return closeDrawer();
 };
-window.onHomePressed = () => { closeMenu(); down = null; if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
+window.onHomePressed = () => { closeMenu(); down = null; if (fullW) wCloseFull(); wPickerClose(); if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
 window.onShellResume = () => { if (drawerOpen) { loadUsage(); renderNote(); renderTop(); if (!q.value && (sortBy === 'recent' || sortBy === 'freq')) renderAll(); } };
 
 (async () => {
