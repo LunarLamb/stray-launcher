@@ -613,7 +613,7 @@ function inkTargets() {
 }
 function newArm(now, a) {
   return {a: a != null ? a : Math.random() * Math.PI * 2, len: 34 + Math.random() * 24, grow: 0, state: 'grow', born: now, idle: 1800 + Math.random() * 1800,
-    wob: Math.random() * 100, spd: 0.7 + Math.random() * 0.7, w: 4.6 + Math.random() * 1.4, open: 1, target: null,
+    thumb: Math.random() < 0.4 ? (Math.random() < 0.5 ? -1 : 1) : 0, wob: Math.random() * 100, spd: 0.7 + Math.random() * 0.7, w: 4.6 + Math.random() * 1.4, open: 1, target: null,
     tip: {x: ink.x, y: ink.y}, pts: Array.from({length: 13}, () => ({x: ink.x, y: ink.y}))};
 }
 function inkStart(x, y) {
@@ -647,36 +647,42 @@ function smokeFrom(arm) {
     vx: (Math.random() - .5) * 0.03, vy: -0.015 - Math.random() * 0.03, r: 2 + Math.random() * 3, born: performance.now(), life: 650 + Math.random() * 500}); });
   for (let k = 0; k < 6; k++) inkSmoke.push({x: arm.tip.x, y: arm.tip.y, vx: (Math.random() - .5) * 0.06, vy: -0.02 - Math.random() * 0.03, r: 3 + Math.random() * 3, born: performance.now(), life: 800 + Math.random() * 500});
 }
-// a hand at the end of an arm, drawn as one flat shadow silhouette: a palm flaring out of the wrist into
-// hooked, pointed fingers with webbing between them. Closing, the fingers fold in to a spiky knot.
-function drawHand(g, x, y, ang, hs, open, t, wob, ww) {
+// a hand at the end of an arm: the ribbon flattens into a little mitt with three short prongs out the front,
+// like a fork, and on some arms a small thumb off the side. Grabbing, the prongs curl down to stubs.
+function drawHand(g, x, y, ang, hs, open, t, wob, ww, thumb) {
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const P = (f, s) => [x + ca * f - sa * s, y + sa * f + ca * s];   // f along the arm, s across it
-  const pw = hs * (0.72 + 0.48 * open), pl = hs * 0.38;
-  const wl = P(0, -ww / 2), wr = P(0, ww / 2), cl = P(pl, -pw / 2), cr = P(pl, pw / 2);
-  g.beginPath(); g.moveTo(wl[0], wl[1]);
-  g.quadraticCurveTo(...P(pl * 0.4, -pw * 0.28), cl[0], cl[1]);
-  // thumb hooks off the left side
-  const ta = ang - 1.15 * open - 0.35 + 0.15 * Math.sin(t * 3.4 + wob), tl = hs * (0.28 + 0.34 * open);
-  const tb = P(pl * 0.55, -pw * 0.45), tt = [tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl];
-  g.lineTo(tb[0], tb[1]); g.quadraticCurveTo(tb[0] + Math.cos(ta + 0.5) * tl * 0.6, tb[1] + Math.sin(ta + 0.5) * tl * 0.6, tt[0], tt[1]);
-  g.lineTo(...P(pl * 0.85, -pw * 0.42));
-  const N = 4;
+  const pw = Math.max(ww * 1.25, hs * 0.62), pl = hs * 0.3;
+  g.beginPath();
+  g.moveTo(...P(0, -ww / 2));
+  g.quadraticCurveTo(...P(pl * 0.5, -pw / 2), ...P(pl, -pw / 2));
+  const N = 3, gap = pw * 0.07, fw = (pw - gap * (N - 1)) / N;
   for (let k = 0; k < N; k++) {
-    const u = (k + 0.5) / N - 0.5, wig = 0.22 * Math.sin(t * 4.2 + k * 1.7 + wob) * open;
-    const dir = ang + u * (0.4 + 1.5 * open) + wig + (1 - open) * -u * 0.6;
-    const len = hs * (0.3 + 0.55 * open) * (1 - Math.abs(u) * 0.3);
-    const hook = (0.35 + 1.1 * (1 - open)) * (u < 0 ? -1 : 1) * 0.5 + 0.25 * Math.sin(t * 2.6 + k + wob);
-    const b0 = P(pl, (u - 0.5 / N) * pw), b1 = P(pl, (u + 0.5 / N) * pw);
-    const bm = [(b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2], tip = [bm[0] + Math.cos(dir) * len, bm[1] + Math.sin(dir) * len];
-    const ctl = [bm[0] + Math.cos(dir + hook) * len * 0.62, bm[1] + Math.sin(dir + hook) * len * 0.62];
-    if (k) g.lineTo(b0[0] + (bm[0] - b0[0]) * 0.2 + Math.cos(ang) * -hs * 0.04, b0[1] + (bm[1] - b0[1]) * 0.2 + Math.sin(ang) * -hs * 0.04);   // web notch
-    g.quadraticCurveTo(ctl[0] - Math.sin(dir) * len * 0.12, ctl[1] + Math.cos(dir) * len * 0.12, tip[0], tip[1]);
-    g.quadraticCurveTo(ctl[0] + Math.sin(dir) * len * 0.12, ctl[1] - Math.cos(dir) * len * 0.12, b1[0], b1[1]);
+    const s0 = -pw / 2 + k * (fw + gap), s1 = s0 + fw, sm = (s0 + s1) / 2;
+    const spread = (k - 1) * 0.16 * (0.4 + open) + 0.06 * Math.sin(t * 3 + k * 2 + wob);
+    const len = hs * (0.14 + 0.38 * open) * (k === 1 ? 1.08 : 0.94), curl = (1 - open) * 0.9;
+    // prong: straight sides that narrow to a blunt point, bending a touch as it curls
+    const d = spread + curl * (k - 1) * -0.4;
+    const tipF = pl + Math.cos(d) * len, tipS = sm + Math.sin(d) * len;
+    if (k) g.lineTo(...P(pl - hs * 0.03, s0 - gap / 2));
+    g.lineTo(...P(pl, s0));
+    g.quadraticCurveTo(...P(pl + len * 0.7, s0 + fw * 0.05 + Math.sin(d) * len * 0.6), ...P(tipF, tipS - fw * 0.12));
+    g.quadraticCurveTo(...P(tipF + fw * 0.12, tipS), ...P(tipF, tipS + fw * 0.12));
+    g.quadraticCurveTo(...P(pl + len * 0.7, s1 - fw * 0.05 + Math.sin(d) * len * 0.6), ...P(pl, s1));
   }
-  g.lineTo(cr[0], cr[1]);
-  g.quadraticCurveTo(...P(pl * 0.4, pw * 0.28), wr[0], wr[1]);
+  g.lineTo(...P(pl, pw / 2));
+  g.quadraticCurveTo(...P(pl * 0.5, pw / 2), ...P(0, ww / 2));
   g.closePath(); g.fill();
+  if (thumb) {
+    // small thumb off one side, angled forward
+    const side = thumb, tb = P(pl * 0.45, side * pw * 0.42), ta = ang + side * (1.05 - 0.35 * (1 - open)) + 0.1 * Math.sin(t * 2.7 + wob);
+    const tl = hs * (0.12 + 0.2 * open), tw = fw * 0.75;
+    const nx = -Math.sin(ta), ny = Math.cos(ta), tip = [tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl];
+    g.beginPath(); g.moveTo(tb[0] - nx * tw / 2 - Math.cos(ta) * tw * 0.4, tb[1] - ny * tw / 2 - Math.sin(ta) * tw * 0.4);
+    g.quadraticCurveTo(tip[0] - nx * tw * 0.3, tip[1] - ny * tw * 0.3, tip[0], tip[1]);
+    g.quadraticCurveTo(tip[0] + nx * tw * 0.3, tip[1] + ny * tw * 0.3, tb[0] + nx * tw / 2 - Math.cos(ta) * tw * 0.4, tb[1] + ny * tw / 2 - Math.sin(ta) * tw * 0.4);
+    g.closePath(); g.fill();
+  }
 }
 function inkFrame(now) {
   inkRaf = 0;
@@ -744,7 +750,7 @@ function inkFrame(now) {
       const Q = P.map((p, i) => {
         if (!i || i === n) return {x: p.x, y: p.y};
         const f = i / n, q = P[i + 1], o = P[i - 1], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
-        const amp = 5.5 * Math.sin(Math.PI * f) * taut * sc;
+        const amp = 3.5 * Math.sin(Math.PI * f) * taut * sc;
         const w = Math.sin(i * 0.8 - t * 5 * arm.spd + arm.wob) + 0.4 * Math.sin(i * 1.7 - t * 3 + arm.wob * 2);
         return {x: p.x - ty / tl * amp * w, y: p.y + tx / tl * amp * w};
       });
@@ -760,7 +766,7 @@ function inkFrame(now) {
         g.lineTo(s2[s2.length - 1][0], s2[s2.length - 1][1]); };
       g.beginPath(); g.moveTo(Lft[0][0], Lft[0][1]); side(Lft); g.lineTo(Rgt[n][0], Rgt[n][1]); side(Rgt, true); g.closePath(); g.fill();
       const hs = 16 * sc;
-      if (hs > 1) drawHand(g, Q[n].x, Q[n].y, Math.atan2(Q[n].y - Q[n - 2].y, Q[n].x - Q[n - 2].x), hs, arm.open, t, arm.wob, thick * 0.6);
+      if (hs > 1) drawHand(g, Q[n].x, Q[n].y, Math.atan2(Q[n].y - Q[n - 2].y, Q[n].x - Q[n - 2].x), hs, arm.open, t, arm.wob, thick * 0.6, arm.thumb);
     }
     // the spot: a writhing disc, swelling where the arms leave it
     if (R > 0.5) {
