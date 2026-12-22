@@ -1397,7 +1397,6 @@ window.onWidgetAdded = id => {
 };
 window.onWidgetUpdate = id => { widgets.forEach(w => { if (w.type === 'app' && w.wid === +id) { w.v = (w.v || 0) + 1; wDraw(w); } }); if (fullW && fullW.wid === +id) { fullW.v = (fullW.v || 0) + 1; wFullRender(); } };
 // bring back the saved ones
-widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
 // slow clock: data checks and face updates every few seconds, nothing while another app is open
 let wTimer = 0, wPaused = false, wN = 0;
 function wTickFn() {
@@ -1415,7 +1414,12 @@ function wPause() { wPaused = true; clearInterval(wTimer); }
 function wResume() { if (!wPaused) return; wPaused = false; wPoll(true); wRedraw(); wTimerOn(); }
 window.onShellPause = wPause;
 document.addEventListener('visibilitychange', () => document.hidden ? wPause() : wResume());
-wPoll(true); wKick(); wTimerOn(); setTimeout(buildGlass, 300);
+// brought back after the rest of the launcher has loaded, and never allowed to take it down
+setTimeout(() => {
+  try { widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); }); } catch (e) { console.error(e); }
+  try { wPoll(true); wRedraw(); } catch (e) { console.error(e); }
+  wKick(); wTimerOn(); setTimeout(buildGlass, 300);
+}, 0);
 
 // ---------- Menu ----------
 function openMenu() {
