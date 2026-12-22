@@ -10,25 +10,30 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #flip{z-index:3}
 /* dock: one glass panel filling the black space under the card; grows upward over the card */
 #dock{position:absolute;left:10px;right:10px;bottom:calc(var(--sab) + 8px);z-index:2;border-radius:var(--dr,30px);height:var(--dh,90px);overflow:hidden;
-  transition:height .42s cubic-bezier(.3,1.22,.5,1)}
+  transition:height .3s cubic-bezier(.2,.9,.25,1.03)}
 #deck.dockTop #dock{z-index:4}
+#dock.moving{-webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,150%)) brightness(var(--gbr,.72)) !important;backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,150%)) brightness(var(--gbr,.72)) !important}
 #dockFg{position:absolute;left:10px;right:10px;bottom:calc(var(--sab) + 8px);z-index:2;height:var(--dh,90px);overflow:hidden;border-radius:var(--dr,30px);
-  transition:height .42s cubic-bezier(.3,1.22,.5,1)}
+  transition:height .3s cubic-bezier(.2,.9,.25,1.03)}
 #deck.dockTop #dockFg{z-index:4}
-#drows{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse}
-.drow{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;height:var(--rh,86px);padding:0 var(--dpad,12px);transition:opacity .3s}
+#deck.drawerUp #dock,#deck.drawerUp #dockFg{z-index:10}
+#dockIn{position:absolute;left:0;right:0;top:0;height:var(--dfull,800px);display:flex;flex-direction:column;will-change:transform}
+#drows{position:relative;flex:none;display:flex;flex-direction:column}
+.drow{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;height:var(--rh,86px);padding:0 var(--dpad,12px)}
 .drow:first-child{height:var(--rh0,90px)}
-.drow.off{opacity:0;pointer-events:none}
+.drow.off{display:none}
 .slot{position:relative;width:var(--ic,60px);height:var(--ic,60px)}
-.slot img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;will-change:opacity,filter,transform}
-.slot img.a{opacity:var(--sa,1);filter:blur(calc((1 - var(--sa,1)) * 8px)) brightness(calc(.35 + .65 * var(--sa,1)));transform:scale(calc(.55 + .45 * var(--sa,1)))}
-.slot img.b{opacity:var(--sb,0);filter:blur(calc((1 - var(--sb,0)) * 8px)) brightness(calc(.35 + .65 * var(--sb,0)));transform:scale(calc(.55 + .45 * var(--sb,0)))}
+.slot img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.slot img.a{opacity:var(--sa,1)}
+.slot img.b{opacity:var(--sb,0)}
+#dockFg.flipping .slot img.a{filter:blur(calc((1 - var(--sa,1)) * 8px)) brightness(calc(.35 + .65 * var(--sa,1)));transform:scale(calc(.55 + .45 * var(--sa,1)))}
+#dockFg.flipping .slot img.b{filter:blur(calc((1 - var(--sb,0)) * 8px)) brightness(calc(.35 + .65 * var(--sb,0)));transform:scale(calc(.55 + .45 * var(--sb,0)))}
 .slot img:not([src]){display:none}
 #dockFg.open .slot.vacant::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;opacity:.35;
   background:linear-gradient(#fff,#fff) center/2px 16px no-repeat,linear-gradient(#fff,#fff) center/16px 2px no-repeat}
 /* top dock: thin glass bar above the card; opens into a free placement zone over the card */
 #topdock,#topFg{position:absolute;left:10px;right:10px;top:8px;z-index:2;border-radius:var(--dr,30px);height:var(--th,34px);overflow:hidden;
-  transition:height .42s cubic-bezier(.3,1.15,.5,1)}
+  transition:height .3s cubic-bezier(.2,.9,.25,1.03)}
 #topdock.drag,#topFg.drag,#dock.drag,#dockFg.drag{transition:none}
 #deck.dockTop #topdock,#deck.dockTop #topFg{z-index:4}
 #topFg::before{content:"";position:absolute;left:50%;bottom:10px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.3)}
@@ -66,16 +71,9 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sheet button.danger{color:#ff8a80}
 #sheet hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:4px 10px}
 /* ---------- App drawer: black-tinted liquid glass ---------- */
-#drawer{position:fixed;inset:0;z-index:20;transform:translateY(100%);display:flex;flex-direction:column;
-  border-radius:30px 30px 0 0;overflow:hidden;background:rgba(var(--tc,6,6,9),var(--gt,.42));
-  -webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,150%)) brightness(var(--gbr,.72));backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,150%)) brightness(var(--gbr,.72));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.06);
-  transition:transform .28s cubic-bezier(.2,.9,.25,1.02);will-change:transform;visibility:hidden}
-#drawer.vis{visibility:visible}
-#drawer.drag{transition:none}
-#dimmer{position:fixed;inset:0;z-index:19;background:#000;opacity:0;pointer-events:none;transition:opacity .28s}
-#dimmer.drag{transition:none}
-#dhead{flex:0 0 auto;padding:calc(var(--sat) + 14px) 14px 0}
+#drawer{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#dimmer{display:none}
+#dhead{flex:0 0 auto;padding:2px 12px 0}
 .lg{position:relative;isolation:isolate;background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
   box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
 .glass.moving,#drawer.drag .glass,#drawer.anim .glass{-webkit-backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important;backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important}
@@ -128,7 +126,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #allhead{display:flex;align-items:center;margin:16px 4px 8px}
 #allhead span{font-size:13px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.55);text-transform:uppercase}
 #sortBtn{margin-left:auto;border:0;height:32px;border-radius:16px;padding:0 14px;color:#fff;font:inherit;font-size:13px;font-weight:600}
-#all{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px calc(var(--sab) + 18px);touch-action:pan-y;scrollbar-width:none}
+#all{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 18px;touch-action:pan-y;scrollbar-width:none}
 #all::-webkit-scrollbar{display:none}
 #drawer.searching #tabs,#drawer.searching #top,#drawer.searching #note,#drawer.searching #allhead{display:none}
 #drawer.searching #all{padding-top:14px}
@@ -143,13 +141,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"><div class="sh"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="drows"></div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="flip"></div></div>
-<div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
-<input id="tableFile" type="file" accept="image/*" hidden>
-<div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
-<div id="scrim"></div>
-<div id="sheet"></div>
-<div id="dimmer"></div>
+<div id="deck"><div id="under"><div class="sh"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dockIn"><div id="drows"></div>
 <div id="drawer">
   <div id="dhead">
     <div id="glassRow"><button id="gear" class="lg glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
@@ -166,6 +158,13 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="flip"></div></div>
+<div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
+<input id="tableFile" type="file" accept="image/*" hidden>
+<div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
+<div id="scrim"></div>
+<div id="sheet"></div>
+<div id="dimmer"></div>
 <svg id="glassDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 <input id="file" type="file" accept="image/*" hidden>
 <script>
@@ -310,7 +309,7 @@ function rectFor(p) {
   return {x: 0, y: 0, w: W, h: H, card: false};
 }
 function place(el, r) { Object.assign(el.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'}); }
-let flipIdx = -1;
+let flipIdx = -1, dockFull = 800;
 // Applies a card's images right away when they're preloaded, so a flip never shows a stale or empty card
 function setFlip(i) {
   flipIdx = i;
@@ -322,15 +321,8 @@ function setFlip(i) {
 function skinFlip(i, o) {
   const p = pages[i], r = rectFor(p), sw = r.w / N, rad = r.card ? r.w * 0.035 : 0;
   place(flip, r);
-  const rad0 = o.mask ? 0 : rad;
-  const mk = (el, url, pos) => {
-    el.style.webkitMaskImage = el.style.maskImage = url ? `url(${url})` : 'none';
-    el.style.webkitMaskSize = el.style.maskSize = `${r.w}px ${r.h}px`;
-    el.style.webkitMaskPosition = el.style.maskPosition = pos;
-  };
+  const rad0 = rad;   // no masks on the moving strips: rounded corners only, far cheaper to draw
   strips.forEach((t, k) => {
-    const fpos = `${-k * sw}px 0`, bpos = `${-(N - 1 - k) * sw}px 0`;
-    mk(t.f, o.mask, fpos); mk(t.b, o.maskB, bpos);
     layoutEdges(t, k, sw, r, o, p);
     t.s.style.left = (k ? sw : 0) + 'px';
     t.s.style.width = (sw + (k < N - 1 ? 1.2 : 0)) + 'px';
@@ -447,11 +439,14 @@ function idle() {
   deck.classList.add('dockTop'); layoutDock(); dockLayer('a', cur); dockLayer('b', -1); dockRows(); layoutTop(); renderFree();
   T = {th: 0, k: 900, c: 60, be: 0, kb: 900, cb: 60};
   deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
-  setFlip(cur); draw(); markCount();
-  const u = cur; requestAnimationFrame(() => requestAnimationFrame(() => { if (!mode && cur === u) setUnder(-1); }));
+  dockFg.classList.remove('flipping');
+  // at rest the card is the single flat "under" layer; the strip card is hidden until the next flip
+  setUnder(cur); setFlip(cur); draw(); markCount();
+  const u = cur; requestAnimationFrame(() => requestAnimationFrame(() => { if (!mode && cur === u) flip.style.display = 'none'; }));
   decodeNear(cur);
 }
 function begin(dir) {
+  if ((dir > 0 && cur < pages.length - 1) || (dir < 0 && cur > 0)) { flip.style.display = ''; dockFg.classList.add('flipping'); }
   if (dir > 0 && cur < pages.length - 1) { mode = 'fwd'; setFlip(cur); setUnder(cur + 1); th = 0; }
   else if (dir < 0 && cur > 0) { mode = 'back'; setFlip(cur - 1); setUnder(cur); th = -90; }
   else return false;
@@ -562,23 +557,24 @@ deck.addEventListener('pointermove', e => {
   if (down.dir === 3) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
-    chaseTo(1 - e.clientY / innerHeight); return;
+    chaseTo(pFromY(e.clientY)); return;
   }
   if (down.dir === 4) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
-    zoneDragTo(down.h0 + dy); return;
+    zoneChaseTo(down.zopen ? zoneH + dy : e.clientY - 8); return;
   }
   if (!down.dir) {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
-    // the top zone: swipe up to put it away, swipe down on the bar to pull it open
-    if (down.inTop && ((zoneOpen && dy < -8) || (!zoneOpen && dy > 6)) && Math.abs(dy) > Math.abs(dx)) {
-      clearTimeout(lp); down.dir = 4; down.h0 = (zoneOpen ? zoneH : topBarH) - dy; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
-      zoneDragStart(); zoneDragTo(down.h0 + dy); return;
+    // top zone: swipe down anywhere pulls it down (its edge meets the finger); swipe up on it puts it away
+    const vert = Math.abs(dy) > Math.abs(dx) * 0.8;
+    if (vert && ((!zoneOpen && !dockOpen && dy > 6) || (zoneOpen && down.inTop && dy < -6))) {
+      clearTimeout(lp); down.dir = 4; down.zopen = zoneOpen; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
+      zoneDragStart(); zoneChaseTo(zoneOpen ? zoneH + dy : e.clientY - 8); return;
     }
     if (dy < -6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
       clearTimeout(lp); down.dir = 3; down.ly = e.clientY; down.vy = 0; drawerDragStart();
-      chaseTo(1 - e.clientY / innerHeight); return;
+      chaseTo(pFromY(e.clientY)); return;
     }
     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
       down.dir = dx < 0 ? 1 : -1;
@@ -609,7 +605,7 @@ function release(e) {
   }
   if (down.dir === 3) { const vy = down.vy || 0; down = null; drawerDragEnd(dragP, vy); return; }
   const d = down, v = d.v, fx = d.fx != null ? d.fx : innerWidth, tap = !d.dir; down = null;
-  if (d.dir === 4) { zoneDragEnd(parseFloat(deck.style.getPropertyValue('--th')) || 0, d.vy || 0); return; }
+  if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
   if (!tap) { letGo(v, fx); return; }
   if (d.inTop) {
     if (!zoneOpen) expandZone();
@@ -825,31 +821,32 @@ function sizeGrid() {
 let dragP = 0;
 let animT = 0;
 function settleDrawer() { clearTimeout(animT); drawer.classList.add('anim'); animT = setTimeout(() => drawer.classList.remove('anim'), 320); }
-function setDrawer(p) {
-  dragP = Math.max(0, Math.min(1, p));
-  drawer.style.transform = `translateY(${((1 - dragP) * 100).toFixed(2)}%)`;
-  dimmer.style.opacity = (dragP * 0.35).toFixed(3);
-}
+const panelDrag = on => [dockEl, dockFg].forEach(e => e.classList.toggle('drag', on));
+function setDrawer(p) { dragP = Math.max(0, Math.min(1, p)); dockHeight(); }
 function openDrawer() {
   const was = drawerOpen;
-  drawer.classList.add('vis'); drawer.classList.remove('drag'); dimmer.classList.remove('drag');
-  drawerOpen = true; setDrawer(1); settleDrawer();
+  if (dockOpen) { dockOpen = false; dockFg.classList.remove('open'); dockRows(); }
+  if (zoneOpen) collapseZone();
+  deck.classList.add('drawerUp'); panelDrag(false);
+  drawerOpen = true; setDrawer(1); settleDrawer(); settleGlass(dockEl);
   if (!was) S.vibrate(18);
 }
 function closeDrawer(instant) {
   drawerOpen = false; closeSort(); q.blur();
   if (pickSlot) { pickSlot = null; q.placeholder = 'Search apps'; }
-  drawer.classList.toggle('drag', !!instant); dimmer.classList.toggle('drag', !!instant);
-  setDrawer(0); settleDrawer();
+  panelDrag(!!instant);
+  setDrawer(0); settleDrawer(); settleGlass(dockEl);
   setTimeout(() => {
     if (drawerOpen) return;
-    drawer.classList.remove('vis'); q.value = ''; drawer.classList.remove('searching'); allEl.scrollTop = 0; sortBy = 'recent';
-    // rebuild while it's hidden so the next open is instant
+    deck.classList.remove('drawerUp'); panelDrag(false);
+    q.value = ''; drawer.classList.remove('searching'); allEl.scrollTop = 0; sortBy = 'recent';
+    // rebuild while it's tucked away so the next open is instant
     setTimeout(() => { if (!drawerOpen && !appDrag) refreshData(); }, 60);
-  }, instant ? 0 : 400);
+  }, instant ? 0 : 330);
 }
 function drawerDragStart() {
-  drawer.classList.add('vis', 'drag', 'anim'); dimmer.classList.add('drag');
+  if (dockOpen) { dockOpen = false; dockFg.classList.remove('open'); dockRows(); }
+  deck.classList.add('drawerUp'); panelDrag(true); drawer.classList.add('anim'); dockEl.classList.add('moving');
   S.vibrate(10);
 }
 const dragSpan = () => innerHeight;
@@ -874,28 +871,34 @@ function drawerDragEnd(p, vy) {
 
 // close by dragging down from the header, or from the list when it's scrolled to the top
 let dd = null;
-drawer.addEventListener('touchstart', e => {
+$('dockFg').addEventListener('touchstart', e => {
   if (!drawerOpen || sortMenu.classList.contains('on')) return;
   const t = e.touches[0];
   dd = {y: t.clientY, x: t.clientX, inAll: allEl.contains(e.target), act: false, ly: t.clientY, lt: e.timeStamp, v: 0};
 }, {passive: true});
-drawer.addEventListener('touchmove', e => {
+$('dockFg').addEventListener('touchmove', e => {
   if (!dd) return;
   const t = e.touches[0], dy = t.clientY - dd.y, dx = t.clientX - dd.x;
   if (!dd.act) {
     if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
     if (dy > 0 && Math.abs(dy) > Math.abs(dx) * 0.8 && (!dd.inAll || allEl.scrollTop <= 0) && document.activeElement !== q) {
-      dd.act = true; drawer.classList.add('drag'); dimmer.classList.add('drag');
+      dd.act = true; panelDrag(true); drawer.classList.add('anim'); dockEl.classList.add('moving');
     } else { dd = null; return; }
   }
   e.preventDefault();
   const dt = Math.max(1, e.timeStamp - dd.lt);
   dd.v = 0.7 * dd.v + 0.3 * ((t.clientY - dd.ly) / dt); dd.ly = t.clientY; dd.lt = e.timeStamp;
-  setDrawer(1 - dy / innerHeight);
+  setDrawer(pFromY(8 + dy));
 }, {passive: false});
 const ddEnd = () => { if (dd && dd.act) { if (dd.v > 0.08) closeDrawer(); else if (dd.v < -0.12) openDrawer(); else if (dragP < 0.8) closeDrawer(); else openDrawer(); } dd = null; };
-drawer.addEventListener('touchend', ddEnd);
-drawer.addEventListener('touchcancel', ddEnd);
+$('dockFg').addEventListener('touchend', ddEnd);
+$('dockFg').addEventListener('touchcancel', ddEnd);
+// dock row at the top of the open drawer still launches
+$('drows').addEventListener('click', e => {
+  if (!drawerOpen || suppressClick) return;
+  const sl = e.target.closest('.slot'); if (!sl) return;
+  const a = appByKey(dockKey(cur, +sl.dataset.n)); if (a) launchApp(a.key);
+});
 
 // ---------- interactions ----------
 function launchApp(key) {
@@ -932,15 +935,16 @@ sortMenu.addEventListener('click', e => {
     else S.toast('Install the shell v3 update to sort by size');
   }
 });
-window.onIconPack = () => { iconVer++; if (drawer.classList.contains('vis')) { renderTop(); renderAll(); } };
+window.onIconPack = () => { iconVer++; renderTop(); renderAll(); dockLayer('a', cur); renderFree(); };
 window.onSizes = s => { sizes = typeof s === 'string' ? JSON.parse(s) : s; if (sortBy === 'big' || sortBy === 'small') renderAll(); };
 window.onAppsChanged = () => { iconVer++; if (!drawerOpen) refreshData(); };
 
 // ---------- Look settings: glass and background ----------
-const LOOK_DEF = {tint: 42, tintColor: '#000000', frost: 26, panelBlur: 1.5, refract: 100, bezel: 16, rim: 28, sat: 160, bright: 72, radius: 30,
+const LOOK_DEF = {tint: 42, tintColor: '#000000', frost: 26, panelBlur: 1.5, refract: 0, bezel: 16, rim: 28, sat: 160, bright: 72, radius: 30,
   table: '#000000', tableImg: false, tableDim: 30};
 let look = {...LOOK_DEF};
 try { const t = JSON.parse(localStorage.getItem('stray.look')); if (t) look = {...LOOK_DEF, ...t}; } catch (e) {}
+try { if (localStorage.getItem('stray.lookv') !== '2') { look.refract = 0; localStorage.setItem('stray.lookv', '2'); localStorage.setItem('stray.look', JSON.stringify(look)); } } catch (e) {}
 const saveLook = () => { try { localStorage.setItem('stray.look', JSON.stringify(look)); } catch (e) {} };
 const hexRgb = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
 let tableUrl = '';
@@ -973,7 +977,7 @@ const SETTINGS = [
   ['tintColor', 'Tint color', 'color'],
   ['frost', 'Drawer frost', 0, 60, 1, 'px'],
   ['panelBlur', 'Panel frost', 0, 16, 0.5, 'px'],
-  ['refract', 'Refraction', 0, 250, 5, '%', true],
+  ['refract', 'Refraction (uses more battery, can lag)', 0, 250, 5, '%', true],
   ['bezel', 'Glass edge width', 4, 40, 1, 'px', true],
   ['rim', 'Rim light', 0, 100, 1, '%'],
   ['sat', 'Color boost', 50, 260, 5, '%'],
@@ -1060,7 +1064,10 @@ function buildGlass() {
     const r = Math.min(h / 2, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
     const k = w + 'x' + h + 'r' + Math.round(r); if (glassDone.get(el) === k) return; glassDone.set(el, k);
     const menu = el.id === 'sortMenu';
-    const bfOf = id => `url(#${id}) blur(${menu ? 'calc(var(--pb, 1.5px) + 12px)' : 'var(--pb, 1.5px)'}) saturate(var(--gs, 170%)) brightness(${menu ? 0.8 : 1.05})`;
+    const base = el.id === 'dock' ? 'blur(var(--gb, 26px)) saturate(var(--gs, 150%)) brightness(var(--gbr, .72))'
+      : `blur(${menu ? 'calc(var(--pb, 1.5px) + 12px)' : 'var(--pb, 1.5px)'}) saturate(var(--gs, 170%)) brightness(${menu ? 0.8 : 1.05})`;
+    if (!(look.refract > 0)) { el.style.backdropFilter = el.style.webkitBackdropFilter = base; return; }
+    const bfOf = id => `url(#${id}) ${base}`;
     if (glassIds[k]) { el.style.backdropFilter = el.style.webkitBackdropFilter = bfOf(glassIds[k]); return; }
     const bez = Math.min(look.bezel, Math.max(4, Math.min(w, h) * 0.45)), id = 'lg' + (++gid); glassIds[k] = id;
     const f = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
@@ -1115,8 +1122,10 @@ function dockLayer(which, i) {
 const usedRows = i => { const d = dockOf(i); let r = 0; d.forEach((k, n) => { if (k) r = Math.max(r, Math.floor(n / 5)); }); return r + 1; };
 // Panel = the black space under the card; icons as large as five fit across it
 function layoutDock() {
-  const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement);
+  const W = innerWidth, H = innerHeight;
   const sab = insetOf('--sab');
+  dockFull = Math.round(H - sab - 8 - 8);   // top edge lines up with the top bubble
+  deck.style.setProperty('--dfull', dockFull + 'px');
   const r = rectFor(pages[cur]);
   const minH = dockIc + 2 * DOCK_PAD;
   const top = r.card ? r.y + r.h + 10 : H - sab - 8 - minH;
@@ -1126,7 +1135,10 @@ function layoutDock() {
   st.setProperty('--rh', (dockIc + ROW_EXTRA) + 'px'); st.setProperty('--dpad', DOCK_PAD + 'px');
   dockHeight();
 }
-function dockHeight() { deck.style.setProperty('--dh', (dockBase + (dockWant - 1) * (dockIc + ROW_EXTRA)) + 'px'); }
+const rowsH = () => dockBase + (dockWant - 1) * (dockIc + ROW_EXTRA);
+function dockHeight() { const r = rowsH(); deck.style.setProperty('--dh', Math.round(r + dragP * (dockFull - r)) + 'px'); }
+// drawer progress for a given screen y of the panel's top edge
+function pFromY(y) { const r = rowsH(), bottom = innerHeight - insetOf('--sab') - 8; return (bottom - y - r) / Math.max(1, dockFull - r); }
 function dockRows() {
   dockWant = dockOpen ? 4 : Math.max(usedRows(cur), layerPage.b >= 0 ? usedRows(layerPage.b) : 1);
   rowEls.forEach((row, r) => row.classList.toggle('off', r >= dockWant));
@@ -1317,7 +1329,7 @@ function toggleReverse() {
   w.querySelectorAll('.o').forEach(e => e.animate([{opacity: 1}, {opacity: 1, offset: .3}, {opacity: 0, offset: .7}, {opacity: 0}], {duration: dur, fill: 'forwards'}));
   w.querySelectorAll('.n').forEach(e => e.animate([{opacity: 0}, {opacity: 0, offset: .3}, {opacity: 1, offset: .7}, {opacity: 1}], {duration: dur, fill: 'forwards'}));
   setTimeout(() => {
-    p.rev = !p.rev; save(); setFlip(cur);
+    p.rev = !p.rev; save(); idle();
     requestAnimationFrame(() => requestAnimationFrame(() => { w.remove(); spinning = false; }));
   }, dur);
 }
@@ -1348,9 +1360,21 @@ function zoneSet(open) { zoneOpen = open; topFg.classList.toggle('open', open); 
 function expandZone() { if (zoneOpen) return; S.vibrate(8); zoneSet(true); }
 function collapseZone() { if (!zoneOpen) return; S.vibrate(6); zoneSet(false); }
 // pulling the zone: its edge follows the finger
-function zoneDragStart() { [topEl2, topFg].forEach(e => e.classList.add('drag')); topEl2.classList.add('moving'); topFg.classList.add('open'); }
-function zoneDragTo(h) { deck.style.setProperty('--th', Math.max(topBarH, Math.min(zoneH, h)) + 'px'); }
-function zoneDragEnd(h, vy) { const open = vy > 0.15 ? true : vy < -0.15 ? false : h > (topBarH + zoneH) / 2; if (open !== zoneOpen) S.vibrate(open ? 8 : 6); zoneSet(open); }
+function zoneDragStart() { [topEl2, topFg].forEach(e => e.classList.add('drag')); topEl2.classList.add('moving'); topFg.classList.add('open'); zoneCurH = zoneOpen ? zoneH : topBarH; S.vibrate(8); }
+let zoneCurH = 0, zT = 0, zRaf = 0;
+function zoneDragTo(h) { zoneCurH = Math.max(topBarH, Math.min(zoneH, h)); deck.style.setProperty('--th', Math.round(zoneCurH) + 'px'); }
+function zoneChaseTo(h) {
+  zT = h; if (zRaf) return;
+  const step = () => { const d = Math.max(topBarH, Math.min(zoneH, zT)) - zoneCurH; zoneDragTo(Math.abs(d) < 1 ? zT : zoneCurH + d * 0.6); zRaf = Math.abs(d) < 1 ? 0 : requestAnimationFrame(step); };
+  zRaf = requestAnimationFrame(step);
+}
+function zoneStopChase() { cancelAnimationFrame(zRaf); zRaf = 0; }
+function zoneDragEnd(h, vy, wasOpen) {
+  const span = zoneH - topBarH;
+  const open = vy > 0.08 ? true : vy < -0.12 ? false : wasOpen ? h > zoneH - span * 0.3 : h > topBarH + span * 0.3;
+  if (open !== zoneOpen) S.vibrate(open ? 8 : 6);
+  zoneSet(open);
+}
 // with the zone put away, its apps are invisible but their spots on the card still open them
 function hiddenTap(x, y) {
   if (zoneOpen) return;
@@ -1396,7 +1420,7 @@ window.onBack = () => {
   if (drawerOpen && q.value) { q.value = ''; drawer.classList.remove('searching'); return renderAll(); }
   if (drawerOpen) return closeDrawer();
 };
-window.onHomePressed = () => { closeMenu(); down = null; if (drawerOpen || drawer.classList.contains('vis')) closeDrawer(); else goto(0); };
+window.onHomePressed = () => { closeMenu(); down = null; if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
 window.onShellResume = () => { if (drawerOpen) { loadUsage(); renderNote(); renderTop(); if (!q.value && (sortBy === 'recent' || sortBy === 'freq')) renderAll(); } };
 
 (async () => {
