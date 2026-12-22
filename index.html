@@ -121,16 +121,15 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #drawer{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #dimmer{display:none}
 #dhead{flex:0 0 auto;padding:2px 12px 0}
-.lg{position:relative;isolation:isolate;--lx:var(--tx,0);--ly:var(--ty,0);background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
-  box-shadow:inset calc(1px - var(--lx,0) * 1.5px) calc(1px - var(--ly,0) * 1.5px) 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
+.lg{position:relative;isolation:isolate;background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
 .glass.moving,#drawer.drag .glass,#drawer.anim .glass{-webkit-backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important;backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important}
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(130% 90% at calc(30% + var(--lx,0) * 55%) calc(-10% + var(--ly,0) * 40%),rgba(255,255,255,.15),rgba(255,255,255,0) 62%),
-    radial-gradient(90% 60% at calc(70% - var(--lx,0) * 55%) calc(110% - var(--ly,0) * 40%),rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
+  background:radial-gradient(130% 90% at 30% -10%,rgba(255,255,255,.15),rgba(255,255,255,0) 62%),radial-gradient(90% 60% at 70% 110%,rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
 .ripw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
 .rip{position:absolute;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,0) 50%,rgba(255,255,255,.1) 62%,rgba(255,255,255,.03) 69%,rgba(255,255,255,0) 74%);
-  animation:rip 1.5s cubic-bezier(.25,.6,.3,1) forwards}
+  animation:rip 1.5s cubic-bezier(.25,.6,.3,1) forwards;will-change:transform,opacity}
 @keyframes rip{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
 #gear,#tabBtn,#search,#tabs{transition:transform .45s cubic-bezier(.3,1.7,.45,1)}
 #gear.press,#tabBtn.press,#search.press{transform:scale(.93);transition:transform .12s ease-out}
@@ -854,7 +853,7 @@ function inkFrame(now) {
 // then drawn in WebGL as thick liquid glass: the card under it is bent by the streak's own surface, darkened a little and lit.
 const slime = (() => {
   const cv = $('slime'), MS = 0.25;   // mask scale
-  const IB = 460, IS = 1.6;   // square around the spot that holds its arms, drawn at 1.6x so the fingers survive
+  const IB = 460, IS = 1.3;   // square around the spot that holds its arms, drawn at 1.6x so the fingers survive
   let texInk, im, ictx, imb, ibctx, ibox = null, inkDrawn = false;
   let gl = null, prog, texCard, texMask, texCmask, mask, mctx, blur, bctx, on = false, dryAt = 0, dirty = false, card = null, U = {};
   const mk = document.createElement('canvas');
@@ -931,7 +930,7 @@ const slime = (() => {
   const loadImg = u => new Promise(r => { if (!u) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
   async function begin(x, y) {
     if (!gl && !init()) return;
-    const d = Math.min(2, devicePixelRatio || 2);
+    const d = Math.min(1.5, devicePixelRatio || 2);
     cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
     mask.width = blur.width = Math.ceil(innerWidth * MS); mask.height = blur.height = Math.ceil(innerHeight * MS);
     mctx.fillStyle = '#000'; mctx.fillRect(0, 0, mask.width, mask.height);
@@ -965,7 +964,7 @@ const slime = (() => {
   function frame(now) {
     if (!gl || !on) return false;
     if (inkDrawn) {
-      ibctx.clearRect(0, 0, IB * IS, IB * IS); ibctx.filter = 'blur(1.1px)'; ibctx.drawImage(im, 0, 0); ibctx.filter = 'none';
+      ibctx.clearRect(0, 0, IB * IS, IB * IS); ibctx.filter = 'blur(.9px)'; ibctx.drawImage(im, 0, 0); ibctx.filter = 'none';
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texInk); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imb);
       gl.uniform4f(U.ib, ibox.x, ibox.y, IB, IB);
     }
@@ -1119,7 +1118,7 @@ function wFace(w) {
       const h = now.getHours() % 12 + now.getMinutes() / 60, m = now.getMinutes() + now.getSeconds() / 60, sc = now.getSeconds();
       const hand = (a, l, sw) => `<path d="M50 50L${50 + Math.sin(a) * l} ${50 - Math.cos(a) * l}" stroke-width="${sw}"/>`;
       return svg(`<circle cx="50" cy="50" r="36" stroke-width="2.4"/>` + [...Array(12)].map((_, i) => { const a = i / 6 * Math.PI, r0 = i % 3 ? 31 : 28; return `<path d="M${50 + Math.sin(a) * r0} ${50 - Math.cos(a) * r0}L${50 + Math.sin(a) * 33} ${50 - Math.cos(a) * 33}" stroke-width="2"/>`; }).join('') +
-        hand(h / 6 * Math.PI, 18, 3.6) + hand(m / 30 * Math.PI, 26, 2.6) + `<g opacity=".55">${hand(sc / 30 * Math.PI, 29, 1.2)}</g><circle cx="50" cy="50" r="2" fill="#fff"/>`);
+        hand(h / 6 * Math.PI, 18, 3.6) + hand(m / 30 * Math.PI, 26, 2.6) + (w.sec ? `<g opacity=".55">${hand(sc / 30 * Math.PI, 29, 1.2)}</g>` : '') + `<circle cx="50" cy="50" r="2" fill="#fff"/>`);
     }
     case 'date': {
       const ev = wd.events && wd.events[0];
@@ -1162,7 +1161,7 @@ function needBtn(label, act) { return `<div class="wneed"><button data-w="${act}
 function wFullHtml(w) {
   const now = new Date(), H = t => `<h2>${esc(t)}</h2>`;
   switch (w.type) {
-    case 'clock': return `<div class="wbig">${wFace(w)}</div>${H(now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'}))}<p class="wsub">${now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>`;
+    case 'clock': return `<div class="wbig">${wFace({...w, sec: true})}</div>${H(now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'}))}<p class="wsub">${now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>`;
     case 'date': {
       if (!SV8()) return H(now.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'})) + '<p class="wsub">Events need the shell update.</p>';
       if (wd.events == null) return H('Calendar') + needBtn('Allow calendar', 'perm:android.permission.READ_CALENDAR');
@@ -1215,10 +1214,10 @@ function wFullHtml(w) {
 function wOpenFull(w) {
   fullW = w; S.vibrate(15); wPoll(true);
   wFull.querySelector('.whead b').textContent = W_NAME[w.type] || 'Widget';
-  wFull.classList.add('on'); wFullRender();
+  wFull.classList.add('on'); wFullRender(); wTimerOn();
 }
 function wFullRender() { if (fullW) wFullBody.innerHTML = wFullHtml(fullW); }
-function wCloseFull() { fullW = null; wFull.classList.remove('on'); }
+function wCloseFull() { fullW = null; wFull.classList.remove('on'); wTimerOn(); }
 $('wfullDel').addEventListener('click', () => {
   if (!fullW) return;
   const w = fullW; if (w.type === 'app' && w.wid != null && S.removeWidget) S.removeWidget(w.wid);
@@ -1304,8 +1303,6 @@ function wStep(list, B, dt, t) {
   for (const w of list) {
     if (w.drag || w.mode === 'lock' || (w.mode === 'ui' && !w.picker && w.held)) continue;
     // slow wander, then heavy friction
-    const wob = w.seed || (w.seed = Math.random() * 1000);
-    w.vx += Math.sin(t * 0.00031 + wob) * 0.000008 * dt; w.vy += Math.cos(t * 0.00027 + wob * 1.3) * 0.000008 * dt;
     const f = Math.exp(-dt / 1400); w.vx *= f; w.vy *= f;
     const sp = Math.hypot(w.vx, w.vy); if (sp > 1.6) { w.vx *= 1.6 / sp; w.vy *= 1.6 / sp; }
     w.x += w.vx * dt; w.y += w.vy * dt;
@@ -1346,8 +1343,10 @@ function wFrame(now) {
   if (vis.length) wStep(vis, wBounds(false), dt, now);
   vis.forEach(wPlace);
   if (wPicker.classList.contains('on')) { const B = wBounds(true); pickO = {x: B.x0, y: B.y0}; wStep(pickItems, B, dt, now); pickItems.forEach(wPlace); }
-  if (now - wTick > 1000) { wTick = now; wPoll(); if (wd.media && !wd.mediaAt) wd.mediaAt = Date.now(); widgets.concat(pickItems).forEach(w => { if (/clock|media|battery|notif|date|weather|steps|sleep|screen|alarm/.test(w.type)) wDraw(w); }); if (fullW && /clock|media/.test(fullW.type)) wFullRender(); }
-  if (vis.length || wPicker.classList.contains('on') || carry) wRaf = requestAnimationFrame(wFrame);
+  // keep going only while something is still sliding or being held
+  const live = l => l.some(w => w.drag || Math.abs(w.vx) > 0.004 || Math.abs(w.vy) > 0.004);
+  if (carry || live(vis) || (wPicker.classList.contains('on') && live(pickItems))) wRaf = requestAnimationFrame(wFrame);
+  else { vis.forEach(w => { w.vx = w.vy = 0; }); pickItems.forEach(w => { w.vx = w.vy = 0; }); }
 }
 function wKick() { if (!wRaf) { wLast = 0; wRaf = requestAnimationFrame(wFrame); } }
 function wPageChanged() { wKick(); }
@@ -1399,7 +1398,24 @@ window.onWidgetAdded = id => {
 window.onWidgetUpdate = id => { widgets.forEach(w => { if (w.type === 'app' && w.wid === +id) { w.v = (w.v || 0) + 1; wDraw(w); } }); if (fullW && fullW.wid === +id) { fullW.v = (fullW.v || 0) + 1; wFullRender(); } };
 // bring back the saved ones
 widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
-wPoll(true); wKick(); setTimeout(buildGlass, 300);
+// slow clock: data checks and face updates every few seconds, nothing while another app is open
+let wTimer = 0, wPaused = false, wN = 0;
+function wTickFn() {
+  if (wPaused || (!widgets.length && !wPicker.classList.contains('on'))) return;
+  wN++; wPoll();
+  const m = new Date();
+  widgets.concat(pickItems).forEach(w => {
+    if (!w.el || w.el.style.display === 'none') return;
+    if (w.type === 'clock' ? m.getSeconds() < 5 || w.lastMin !== m.getMinutes() : w.type === 'media' ? wd.media && wd.media.playing : wN % 6 === 0) { w.lastMin = m.getMinutes(); wDraw(w); }
+  });
+  if (fullW && /clock|media/.test(fullW.type)) wFullRender();
+}
+function wTimerOn() { clearInterval(wTimer); wTimer = setInterval(wTickFn, fullW ? 1000 : 5000); }
+function wPause() { wPaused = true; clearInterval(wTimer); }
+function wResume() { if (!wPaused) return; wPaused = false; wPoll(true); wRedraw(); wTimerOn(); }
+window.onShellPause = wPause;
+document.addEventListener('visibilitychange', () => document.hidden ? wPause() : wResume());
+wPoll(true); wKick(); wTimerOn(); setTimeout(buildGlass, 300);
 
 // ---------- Menu ----------
 function openMenu() {
@@ -1725,7 +1741,7 @@ window.onSizes = s => { sizes = typeof s === 'string' ? JSON.parse(s) : s; if (s
 window.onAppsChanged = () => { iconVer++; if (!drawerOpen) refreshData(); };
 
 // ---------- Look settings: glass and background ----------
-const LOOK_DEF = {tilt: 60, tint: 42, tintColor: '#000000', frost: 26, panelBlur: 1.5, refract: 0, bezel: 16, rim: 28, sat: 160, bright: 72, radius: 30,
+const LOOK_DEF = {tint: 42, tintColor: '#000000', frost: 26, panelBlur: 1.5, refract: 0, bezel: 16, rim: 28, sat: 160, bright: 72, radius: 30,
   table: '#000000', tableImg: false, tableDim: 30};
 let look = {...LOOK_DEF};
 try { const t = JSON.parse(localStorage.getItem('stray.look')); if (t) look = {...LOOK_DEF, ...t}; } catch (e) {}
@@ -1758,7 +1774,6 @@ applyLook();
 
 const SETTINGS = [
   ['Glass'],
-  ['tilt', 'Tilt response', 0, 100, 1, '%'],
   ['tint', 'Tint strength', 0, 100, 1, '%'],
   ['tintColor', 'Tint color', 'color'],
   ['frost', 'Drawer frost', 0, 60, 1, 'px'],
@@ -1821,22 +1836,8 @@ $('tableFile').addEventListener('change', async () => {
     look.tableImg = true; saveLook(); applyLook(); renderSettings();
   } catch (e) { S.toast("Couldn't use that image"); }
 });
-// glass catches the light as the phone tilts, and ripples and gives under a touch
-const tilt = {x: 0, y: 0, tx: 0, ty: 0, raf: 0, seen: false};
-addEventListener('deviceorientation', e => {
-  if (e.gamma == null) return;
-  const k = (look.tilt ?? 60) / 100;
-  tilt.tx = Math.max(-1, Math.min(1, e.gamma / 30)) * k;
-  tilt.ty = Math.max(-1, Math.min(1, (e.beta - 50) / 30)) * k;
-  if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltStep);
-});
-function tiltStep() {
-  tilt.raf = 0;
-  tilt.x += (tilt.tx - tilt.x) * 0.18; tilt.y += (tilt.ty - tilt.y) * 0.18;
-  const st = document.documentElement.style, rx = Math.round(tilt.x * 50) / 50, ry = Math.round(tilt.y * 50) / 50;
-  if (rx !== tilt.lx || ry !== tilt.ly) { tilt.lx = rx; tilt.ly = ry; st.setProperty('--tx', rx); st.setProperty('--ty', ry); }
-  if (Math.abs(tilt.tx - tilt.x) > 0.01 || Math.abs(tilt.ty - tilt.y) > 0.01) tilt.raf = requestAnimationFrame(tiltStep);
-}
+// glass ripples and gives under a touch
+const tilt = {x: 0, y: 0};
 function ripple(el, x, y) {
   const r = el.getBoundingClientRect(); if (!r.width) return;
   const w = document.createElement('div'); w.className = 'ripw';
@@ -2301,7 +2302,7 @@ window.onBack = () => {
   if (drawerOpen) return closeDrawer();
 };
 window.onHomePressed = () => { closeMenu(); down = null; if (fullW) wCloseFull(); wPickerClose(); if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
-window.onShellResume = () => { if (drawerOpen) { loadUsage(); renderNote(); renderTop(); if (!q.value && (sortBy === 'recent' || sortBy === 'freq')) renderAll(); } };
+window.onShellResume = () => { wResume(); if (drawerOpen) { loadUsage(); renderNote(); renderTop(); if (!q.value && (sortBy === 'recent' || sortBy === 'freq')) renderAll(); } };
 
 (async () => {
   if (presetPending) {
