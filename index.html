@@ -654,7 +654,7 @@ function bPrep() {
   Object.assign(binfo.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
   paintFace(bcd.querySelector('.ft'), 0); paintFace(bcd.querySelector('.bk'), 0, true); paintFace(bdeck.querySelector('.bst'), 0, true);
   $('btext').style.top = (r.h * s + 22) + 'px';
-  bdeck._k = {pad, s}; bInfoFill(); bReady = true;
+  bdeck._k = {pad, s, dx: r.w * (1 - s) - pad}; bReady = true;
 }
 function setBlank(p) {
   const was = blankP; blankP = p;
@@ -662,14 +662,13 @@ function setBlank(p) {
   const ez = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const a = ez(Math.min(1, p / 0.5)), b = ez(Math.max(0, (p - 0.5) / 0.5)), k = bdeck._k || {pad: 10, s: 0.45};
   const on = p > 0;
-  bdeck.style.display = binfo.style.display = on ? 'block' : 'none';
+  bdeck.style.display = on ? 'block' : 'none'; binfo.style.display = 'none';
   under.style.visibility = on ? 'hidden' : '';
   if (on) stack.style.display = 'none';
   // the card lifts a little as it turns over onto the deck
   bcd.style.transform = `translateZ(${Math.sin(a * Math.PI) * 60}px) rotateY(${-180 * a}deg)`;
   const sc = 1 - (1 - k.s) * b;
-  bdeck.style.transform = `translate(${k.pad * b}px,${k.pad * b}px) scale(${sc})`;
-  binfo.style.opacity = b; binfo.style.pointerEvents = p >= 1 ? 'auto' : 'none';
+  bdeck.style.transform = `translate(${(k.dx || 0) * b}px,${k.pad * b}px) scale(${sc})`;
   deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
   deck.classList.toggle('onBlank', p > 0.5);
 }
