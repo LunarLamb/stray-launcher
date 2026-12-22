@@ -8,6 +8,57 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #topFg .ficon{opacity:var(--bf,1)}
 #bdeck{position:absolute;z-index:3;display:none;transform-origin:0 0;perspective:1800px}
 #bbox,#blid{position:absolute;display:none;pointer-events:none}
+#table{position:absolute;inset:0;z-index:1;display:none;pointer-events:none}
+#cloth{position:absolute;background:url(wp/cloth.png) center/100% 100% no-repeat}
+#watches{position:absolute;width:104px;height:122px}
+.pw{position:absolute;left:0;top:0;width:104px;height:122px;transition:transform .42s cubic-bezier(.3,1.1,.4,1);transform:translate(22px,26px) scale(.9);z-index:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.pw.front{transform:none;z-index:1}
+.pwsvg{position:absolute;inset:0;width:100%;height:100%}
+.pwlid{position:absolute;left:3.33%;top:17.1%;width:93.3%;height:80%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.4,0,.3,1);transform:perspective(420px) rotateY(-97deg)}
+.pw.shut .pwlid{transform:perspective(420px) rotateY(0deg)}
+.pwlid .lo,.pwlid .li{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pwlid .lo svg{position:absolute;left:-3.6%;top:-21.4%;width:107.1%;height:125%}
+.pwlid .li{transform:rotateY(180deg)}
+#wghost{position:absolute;left:0;top:44px;width:104px;text-align:center;z-index:3;opacity:0;transition:opacity .5s;pointer-events:none}
+#wghost.on{opacity:1;animation:ghost 3.2s ease-in-out infinite}
+#wghost b{display:block;font:600 27px Georgia,'Times New Roman',serif;letter-spacing:.04em;color:rgba(200,240,255,.92);text-shadow:0 0 6px rgba(120,220,255,.9),0 0 16px rgba(90,180,255,.7),0 0 30px rgba(140,110,255,.5)}
+#wghost i{display:block;font:italic 11px Georgia,serif;color:rgba(200,240,255,.75);text-shadow:0 0 8px rgba(120,200,255,.8)}
+@keyframes ghost{0%,100%{transform:translateY(0);filter:blur(0)}50%{transform:translateY(-3px);filter:blur(.6px)}}
+#vial{position:absolute;width:34px;height:176px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+#vial .vg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#vial .vfill{position:absolute;left:5px;top:13px;width:24px;height:158px;border-radius:0 0 12px 12px;transform-origin:50% 100%;transform:scaleY(0);z-index:1;
+  background:linear-gradient(90deg,rgba(8,8,14,.92),rgba(52,52,66,.85) 38%,rgba(12,12,18,.94)),linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,0) 6px)}
+#vial .cork{position:absolute;left:6px;top:-9px;width:22px;height:19px;border-radius:3px 3px 6px 6px;z-index:3;opacity:0;
+  background:radial-gradient(circle at 30% 30%,#6e4a26 1px,transparent 2px) 0 0/6px 6px,radial-gradient(circle at 70% 60%,#6e4a26 1px,transparent 2px) 2px 3px/7px 7px,linear-gradient(#c79a63,#9c6f3e);box-shadow:inset 0 -3px 4px rgba(0,0,0,.3)}
+#vial .strap{position:absolute;left:-31px;top:80px;width:96px;height:18px;z-index:4}
+#pedestal{position:absolute;width:100px;height:70px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+#pedestal svg{width:100%;height:100%}
+#ball{position:absolute;width:104px;height:104px;border-radius:50%;opacity:0;--glow:transparent;overflow:hidden;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.32),rgba(255,255,255,.05) 22%,rgba(24,28,46,.4) 58%,rgba(4,5,12,.82));
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 0 0 0 var(--glow),inset 0 0 22px rgba(0,0,0,.5);transition:box-shadow .8s}
+#ball.hazy{box-shadow:0 0 26px 4px var(--glow),inset 0 0 30px var(--glow)}
+#ball .haze{position:absolute;inset:6%;border-radius:50%;opacity:0;transition:opacity .8s;filter:blur(7px);
+  background:radial-gradient(circle at 30% 40%,rgba(235,235,255,.7),transparent 40%),radial-gradient(circle at 70% 65%,rgba(220,225,255,.55),transparent 45%),radial-gradient(circle at 55% 25%,rgba(255,255,255,.4),transparent 35%)}
+#ball.hazy .haze{opacity:.7;animation:haze 16s linear infinite}
+@keyframes haze{to{transform:rotate(360deg)}}
+#ball .who{position:absolute;inset:22%;width:56%;height:56%;border-radius:50%;object-fit:cover;mix-blend-mode:screen;opacity:.85;transition:opacity .6s}
+#ball .shine{position:absolute;left:16%;top:10%;width:34%;height:22%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),transparent 70%)}
+#letter{position:absolute;width:168px;min-height:118px;padding:10px 12px 12px;transform:rotate(-5deg);color:#3a2616;font-family:'Dancing Script',cursive;transition:opacity .35s;
+  background:radial-gradient(circle at 80% 90%,rgba(140,100,50,.18),transparent 40%),linear-gradient(#efe3c4,#dfcda3);box-shadow:0 6px 12px rgba(0,0,0,.5);border-radius:2px}
+#letter.fade{opacity:0}
+#letter b{display:block;font-size:16px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#letter p{margin:0;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#pbb{position:absolute;left:0;top:0;width:88px;height:88px;border-radius:50%;pointer-events:none;touch-action:none;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.42),rgba(255,255,255,.06) 22%,rgba(255,255,255,0) 50%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.13),rgba(255,255,255,0) 40%);
+  border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 0 18px rgba(255,255,255,.08),0 10px 16px rgba(0,0,0,.45)}
+#mT,#mB{position:absolute;display:none;z-index:5;pointer-events:none}
+#pbzoom{position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+#pbzoom.on{opacity:1;pointer-events:auto}
+#pbzoom .zb{width:min(calc(100vw - 30px),420px);aspect-ratio:1;border-radius:50%;transform:scale(.3);transition:transform .35s cubic-bezier(.3,1.2,.4,1);
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.3),rgba(255,255,255,.04) 22%,rgba(255,255,255,0) 50%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.1),rgba(255,255,255,0) 40%);
+  border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 0 40px rgba(255,255,255,.08)}
+#pbzoom.on .zb{transform:none}
+#pbzoom .zout{height:44px;padding:0 20px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:600}
 #topdock.drag,#topFg.drag,#topFg.open,#deck:has(#topFg.open) #topdock{z-index:6}
 #bbox{z-index:2;background:url(wp/box_base.png) center/100% 100% no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 #blid{z-index:4;perspective:700px}
@@ -290,13 +341,23 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="bbox"></div><div id="blid"><div class="lc"><div class="lf"></div><div class="lb"></div></div></div><div id="bdeck"><div class="bst"></div><div class="bcd"><div class="ft"></div><div class="bk"></div></div></div><div id="binfo"><div class="sglass lg"></div><div id="bmeta"></div><div id="btext"></div></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="table"><div id="cloth"></div><div id="watches"><div id="pw-gold" class="pw shut"></div><div id="pw-silver" class="pw front"></div><div id="wghost"></div></div>
+<div id="vial"><svg class="vg" viewBox="0 0 34 176"><rect x="2" y="5" width="30" height="7" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/>
+<path d="M5 12v148a12 12 0 0 0 24 0V12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.38)" stroke-width="1.3"/><path d="M9 18v136" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/></svg>
+<div class="vfill"></div><div class="cork"></div>
+<svg class="strap" viewBox="0 0 96 18"><rect x="0" y="3" width="96" height="12" rx="2" fill="#5a3418"/><rect x="0" y="3" width="96" height="2.2" fill="#7a4a24"/>
+<path d="M3 6h90M3 12h90" stroke="#c9a074" stroke-width=".7" stroke-dasharray="2.4 1.8" opacity=".7"/><circle cx="5" cy="9" r="2.4" fill="#c49a45"/><circle cx="91" cy="9" r="2.4" fill="#c49a45"/>
+<rect x="64" y="1" width="12" height="16" rx="2" fill="none" stroke="#d7b25a" stroke-width="2"/><path d="M70 3v12" stroke="#d7b25a" stroke-width="1.6"/></svg></div><div id="pedestal"><svg viewBox="0 0 100 70"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#1a1d22"/><stop offset=".35" stop-color="#5b626d"/><stop offset=".55" stop-color="#2b2f36"/><stop offset="1" stop-color="#121417"/></linearGradient></defs>
+<ellipse cx="50" cy="62" rx="44" ry="7" fill="#0c0d10"/><path d="M8 60h84l-6-9H14z" fill="url(#st)"/><path d="M40 51h20l-4-18H44z" fill="url(#st)"/><ellipse cx="50" cy="33" rx="18" ry="4" fill="url(#st)"/>
+<path d="M33 31c-4-6-6-14-3-22M67 31c4-6 6-14 3-22M50 29V6" stroke="url(#st)" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div><div id="ball"><div class="haze"></div><img class="who" alt=""><div class="shine"></div></div>
+<div id="letter"><b></b><p></p></div><div id="pbb"></div></div><div id="mT" class="lg glass"></div><div id="mB" class="lg glass"></div><div id="bbox"></div><div id="blid"><div class="lc"><div class="lf"></div><div class="lb"></div></div></div><div id="bdeck"><div class="bst"></div><div class="bcd"><div class="ft"></div><div class="bk"></div></div></div><div id="binfo"><div class="sglass lg"></div><div id="bmeta"></div><div id="btext"></div></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
 <div id="scrim"></div>
 <div id="wpicker" class="lg"><div class="whead"><b>Widgets</b><button id="wpickClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div id="wpickArea"></div><div class="wtip">Hold one to place it</div></div>
 <div id="wfull" class="lg"><div class="whead"><b></b><button id="wfullClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div id="wfullBody"></div><button id="wfullDel">Delete widget</button></div>
+<div id="pbzoom"><div class="zb"></div><button class="zout">Let him out</button></div>
 <div id="sheet"></div>
 <canvas id="slime"></canvas><canvas id="ink"></canvas>
 <div id="dimmer"></div>
@@ -585,20 +646,16 @@ deck.addEventListener('pointermove', e => {
     }
     // top zone: swipe down anywhere pulls it down (its edge meets the finger); swipe up on it puts it away
     const vert = Math.abs(dy) > Math.abs(dx) * 0.8;
-    if (vert && ((!zoneOpen && !dockOpen && dy > 6) || (zoneOpen && down.inTop && dy < -6))) {
+    if (!trinkM && vert && ((!zoneOpen && !dockOpen && dy > 6) || (zoneOpen && down.inTop && dy < -6))) {
       clearTimeout(lp); down.dir = 4; down.zopen = zoneOpen; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
       zoneDragStart(); zoneChaseTo(zoneOpen ? zoneH + dy : e.clientY - topY0()); return;
     }
-    if (dy < -6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
+    if (!trinkM && dy < -6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
       clearTimeout(lp); down.dir = 3; down.ly = e.clientY; down.vy = 0; drawerDragStart();
       chaseTo(pFromY(e.clientY)); return;
     }
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0 && blankP >= 1 && lidShut()) {
-        clearTimeout(lp);
-        if (Date.now() - blockedAt < 2500) { blockedAt = 0; lidTo(0, 320); }
-        else { blockedAt = Date.now(); S.vibrate(6); down.dir = 2; return; }
-      }
+      if (dx < 0 && blankP >= 1 && (lidShut() || trinkM > 0)) { clearTimeout(lp); sceneUnstow(); down.dir = 2; return; }
       if (((dx > 0 && cur === 0 && !blankP) || (dx < 0 && blankP >= 1)) && !dockOpen && !zoneOpen) { clearTimeout(lp); cancelAnimationFrame(lidRaf); if (blankP >= 1) { if (lidP) lidSet(0); stowTo(0, 280); } down.dir = 6; down.b0 = blankP; down.x = e.clientX - Math.sign(dx); down.lx = e.clientX; down.v = 0; return; }
       if (blankP) { down.dir = 2; return; }
     }
@@ -642,7 +699,8 @@ function release(e) {
   if (d.slot != null) return slotTap(d.slot);
   if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
   if (dockOpen) return collapseDock();
-  if (boxHit(d.x, d.y)) { if (lidShut()) { cancelAnimationFrame(lidRaf); lidTo(0, 400); S.vibrate(8); } else stowTo(0, 320, () => blankTo(0)); return; }
+  if (boxHit(d.x, d.y)) { if (lidShut() || trinkM > 0) sceneUnstow(); else stowTo(0, 320, () => blankTo(0)); return; }
+  if (watchHit(d.x, d.y)) { watchTap(); return; }
   if (doubleTapOff(d.x, d.y)) return;
   if (blankP) return;
   if (numberHit(d.x, d.y)) return studyOpen(d.x, d.y);
@@ -672,7 +730,8 @@ function bPrep() {
   const s2 = s / 2, dw = r.w * s2, dh = r.h * s2, bw = dw / 0.89, bh = dh / 0.9315, bx = r.w - pad - bw, by = pad;
   bdeck._k = {pad, s: s2, dx: bx + (bw - dw) / 2, dy: by + (bh - dh) / 2};
   [$('bbox'), $('blid')].forEach(el => Object.assign(el.style, {left: r.x + bx + 'px', top: r.y + by + 'px', width: bw + 'px', height: bh + 'px'}));
-  bReady = true;
+  bReady = true; scenePrep();
+  $('pw-silver').innerHTML = watchSvg('silver'); $('pw-gold').innerHTML = watchSvg('gold'); watchLay(); watchTick();
 }
 // The swipe only turns the first card over onto the deck, the same way the other cards turn.
 // Once it's over, the deck is picked up, shrinks and is put away in its box on its own (stowP), then the lid shuts.
@@ -698,6 +757,7 @@ function blankRender() {
   bb.style.opacity = bl.style.opacity = o;
   deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
   deck.classList.toggle('onBlank', p > 0.5);
+  tableEl.style.display = on ? 'block' : 'none'; tableEl.style.opacity = Math.min(1, p * 1.4); pbEl.style.pointerEvents = p >= 1 ? 'auto' : 'none';
 }
 function stowTo(to, dur, then) {
   cancelAnimationFrame(stowRaf);
@@ -750,11 +810,13 @@ binfo.addEventListener('click', e => {
 function blankTo(target) {
   cancelAnimationFrame(blankAnim);
   if (target === 0 && stowP > 0) { if (lidP) lidSet(0); stowTo(0, 250); }
+  if (target === 0 && trinkM > 0) { cancelAnimationFrame(trinkRaf); trinketsTo(0, 300); }
   const from = blankP, t0 = performance.now(), dur = 260 + 220 * Math.abs(target - from);
   const step = now => {
     const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     setBlank(from + (target - from) * e);
-    if (k < 1) blankAnim = requestAnimationFrame(step); else { if (target !== from) S.vibrate(8); dockLayer('a', DP()); dockRows(); wPageChanged(); if (target === 1 && stowP < 1) stowTo(1, 700, () => setTimeout(() => { if (blankP >= 1 && stowP >= 1 && !(down && down.dir === 6)) lidTo(1, 750); }, 150)); }
+    if (k < 1) blankAnim = requestAnimationFrame(step); else { if (target !== from) S.vibrate(8); dockLayer('a', DP()); dockRows(); wPageChanged(); if (target === 1) { sceneOn(); if (stowP < 1) stowTo(1, 700, () => setTimeout(() => { if (blankP >= 1 && stowP >= 1 && !(down && down.dir === 6)) sceneStow(); }, 150)); }
+      if (target === 0) { sceneOff(); pbZoomClose(); if (trinkM) { trinkM = 0; trinkRender(); } pbHome(); pbPlace(); } }
   };
   blankAnim = requestAnimationFrame(step);
 }
@@ -800,6 +862,7 @@ function glassCases() {
   const out = [];
   [$('dock'), $('topdock')].forEach(el => { const r = el.getBoundingClientRect(); if (r.height > 4) out.push({el, x: r.x, y: r.y, w: r.width, h: r.height, rad: Math.min(look.radius, r.height / 2)}); });
   wVisible().forEach(b => out.push({b, cx: b.x, cy: b.y, r: b.r}));
+  if (blankP >= 1) out.push({b: pb, cx: pb.x, cy: pb.y, r: pb.r});
   return out;
 }
 function inkCase(k) {
@@ -1168,14 +1231,14 @@ const restSave = () => { try { localStorage.setItem('stray.inkrest', JSON.string
 const inkAway = () => !!(rest && rest.in === 'bb');
 function restHost() {
   if (!rest) return null;
-  if (rest.in === 'bb') { const b = widgets.find(w => w.id === rest.id); return b && b.el ? {el: b.el, b} : null; }
+  if (rest.in === 'bb') { if (rest.id === 'pb') return {el: pbEl, b: pb}; const b = widgets.find(w => w.id === rest.id); return b && b.el ? {el: b.el, b} : null; }
   const el = $(rest.in); return el ? {el} : null;
 }
 function restAt(c, x, y) {
   if (c.b) { const lim = c.b.r * 0.35, dx = x - c.b.x, dy = y - c.b.y, d = Math.hypot(dx, dy) || 1, m = Math.min(d, lim); rest = {in: 'bb', id: c.b.id, rx: dx / d * m, ry: dy / d * m}; }
   else { const r = c.el.getBoundingClientRect(); rest = {in: c.el.id, rx: x - r.x, ry: y - r.y}; }
   restSave(); setTimeout(restMount, 240); S.vibrate(10);
-  if (rest.in === 'bb') S.toast('Put away. Hold his bauble to visit');
+  if (rest.in === 'bb') S.toast('Put away. Tap his bauble to visit');
 }
 function restClear() { if (rest && rest.cv) rest.cv.remove(); rest = null; restSave(); cancelAnimationFrame(restRaf); restRaf = 0; }
 function restMount() {
@@ -1391,6 +1454,211 @@ const CARD_INFO = [
   'Upright, Waite gives assured success and reward, and also travel: a voyage, a route, leaving home, flight, a change of place.',
   'Reversed, the motion stops: inertia, fixity, stagnation and permanence.']
 ];
+
+// ---------- The table: the leftmost page is a ragged cloth with things set on it ----------
+// Pocket watches (silver: here, gold: Bellingham), a strapped vial the top dock pours into, a crystal ball the
+// bottom dock becomes, a letter reading out messages, and a clear bauble to keep the ink guy in.
+const tableEl = $('table'), mT = $('mT'), mB = $('mB'), ballEl = $('ball'), letterEl = $('letter'), pbEl = $('pbb');
+const SC = {};   // scene geometry, worked out from the card's place
+let trinkM = 0, trinkRaf = 0, sceneTimer = 0;
+const pb = {id: 'pb', r: 44, x: 0, y: 0, el: pbEl};
+function scenePrep() {
+  const r = rectFor(pages[0]); if (!r || !r.w) return;
+  Object.assign($('cloth').style, {left: r.x - 12 + 'px', top: r.y - 14 + 'px', width: r.w + 24 + 'px', height: r.h + 28 + 'px'});
+  SC.r = r;
+  SC.watch = {x: r.x + 14, y: r.y + 16, d: 104};
+  Object.assign($('watches').style, {left: SC.watch.x + 'px', top: SC.watch.y + 'px'});
+  SC.vial = {w: 34, h: 176, x: r.x + r.w / 2 - 17, y: r.y + 34};
+  Object.assign($('vial').style, {left: SC.vial.x + 'px', top: SC.vial.y + 'px'});
+  SC.ped = {w: 100, h: 70, x: r.x + r.w / 2 - 50, y: r.y + r.h - 96};
+  Object.assign($('pedestal').style, {left: SC.ped.x + 'px', top: SC.ped.y + 'px'});
+  SC.ball = {d: 104, cx: r.x + r.w / 2, cy: SC.ped.y - 40};
+  Object.assign(ballEl.style, {left: SC.ball.cx - 52 + 'px', top: SC.ball.cy - 52 + 'px'});
+  Object.assign(letterEl.style, {left: r.x + 16 + 'px', top: r.y + r.h * 0.4 + 'px'});
+  pbHome(); pbPlace();
+}
+function pbHome() { const r = SC.r; if (r) { pb.x = r.x + r.w * 0.76; pb.y = r.y + r.h * 0.5; } }
+function pbPlace() { pbEl.style.transform = `translate(${pb.x - pb.r}px,${pb.y - pb.r}px)`; }
+
+// --- pocket watches: the front one is open; tap shows the time as a ghostly glow, tap again swaps watches ---
+const NUM = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+function watchSvg(kind) {
+  const g = kind === 'gold' ? ['#fff3b8', '#e2b54c', '#8a5e16', '#5a3a0a'] : ['#ffffff', '#cfd3d8', '#7b8088', '#3d4148'];
+  const id = kind;
+  return `<svg viewBox="0 0 120 140" class="pwsvg">
+    <defs><radialGradient id="c${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${g[0]}"/><stop offset=".45" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></radialGradient>
+    <radialGradient id="f${id}" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e3d9c3"/></radialGradient></defs>
+    <circle cx="60" cy="12" r="9" fill="none" stroke="url(#c${id})" stroke-width="4"/>
+    <rect x="53" y="17" width="14" height="10" rx="3" fill="url(#c${id})" stroke="${g[3]}" stroke-width=".8"/>
+    <circle cx="60" cy="80" r="56" fill="url(#c${id})" stroke="${g[3]}" stroke-width="1.2"/>
+    <circle cx="60" cy="80" r="50" fill="none" stroke="${g[3]}" stroke-width=".8" opacity=".6"/>
+    <circle cx="60" cy="80" r="46" fill="url(#f${id})"/>
+    ${NUM.map((n, i) => { const a = i / 6 * Math.PI; return `<text x="${60 + Math.sin(a) * 37}" y="${80 - Math.cos(a) * 37 + 3}" font-size="7.4" text-anchor="middle" font-family="Georgia,serif" fill="#1d1a16">${n}</text>`; }).join('')}
+    ${[...Array(60)].map((_, i) => { const a = i / 30 * Math.PI, r0 = i % 5 ? 43.5 : 42; return `<line x1="${60 + Math.sin(a) * r0}" y1="${80 - Math.cos(a) * r0}" x2="${60 + Math.sin(a) * 45}" y2="${80 - Math.cos(a) * 45}" stroke="#2a2621" stroke-width="${i % 5 ? .4 : .9}"/>`; }).join('')}
+    <circle cx="60" cy="98" r="9" fill="none" stroke="#2a2621" stroke-width=".5"/>
+    <line class="hs" x1="60" y1="98" x2="60" y2="90" stroke="#8a1c12" stroke-width=".7"/>
+    <path class="hh" d="M60 80 L58.6 80 L60 57 L61.4 80Z" fill="#1d1a16"/>
+    <path class="hm" d="M60 80 L59 80 L60 44 L61 80Z" fill="#1d1a16"/>
+    <circle cx="60" cy="80" r="2.4" fill="#1d1a16"/>
+  </svg>
+  <div class="pwlid"><div class="lo" style="background:radial-gradient(circle at 35% 30%,${g[0]},${g[1]} 45%,${g[2]})"><svg viewBox="0 0 120 140"><g fill="none" stroke="${g[3]}" stroke-width=".7" opacity=".7">
+    ${[44, 38, 32, 26, 20].map(r => `<circle cx="60" cy="80" r="${r}"/>`).join('')}
+    ${[...Array(24)].map((_, i) => { const a = i / 12 * Math.PI; return `<path d="M${60 + Math.cos(a) * 12} ${80 + Math.sin(a) * 12} Q${60 + Math.cos(a + .4) * 30} ${80 + Math.sin(a + .4) * 30} ${60 + Math.cos(a) * 46} ${80 + Math.sin(a) * 46}"/>`; }).join('')}</g></svg></div>
+    <div class="li" style="background:radial-gradient(circle at 60% 40%,${g[1]},${g[2]})"></div></div>`;
+}
+const watches = {front: 'silver', ghost: false, busy: false};
+function watchTimes() {
+  const now = new Date();
+  const here = {h: now.getHours(), m: now.getMinutes(), s: now.getSeconds()};
+  const bt = new Date(now.toLocaleString('en-US', {timeZone: 'America/Los_Angeles'}));
+  return {silver: here, gold: {h: bt.getHours(), m: bt.getMinutes(), s: bt.getSeconds()}};
+}
+function watchTick() {
+  const t = watchTimes();
+  ['silver', 'gold'].forEach(k => {
+    const el = $('pw-' + k); if (!el) return; const v = t[k];
+    el.querySelector('.hh').setAttribute('transform', `rotate(${(v.h % 12 + v.m / 60) * 30} 60 80)`);
+    el.querySelector('.hm').setAttribute('transform', `rotate(${(v.m + v.s / 60) * 6} 60 80)`);
+    el.querySelector('.hs').setAttribute('transform', `rotate(${v.s * 6} 60 98)`);
+  });
+  if (watches.ghost) ghostText();
+}
+function ghostText() {
+  const k = watches.front, d = new Date(), opt = {hour: 'numeric', minute: '2-digit'};
+  if (k === 'gold') opt.timeZone = 'America/Los_Angeles';
+  $('wghost').innerHTML = `<b>${d.toLocaleTimeString([], opt).replace(/\s?[AP]M/i, '')}</b><i>${k === 'gold' ? 'Bellingham' : ''}</i>`;
+}
+function watchLay() {
+  ['silver', 'gold'].forEach(k => { const el = $('pw-' + k), f = watches.front === k; el.classList.toggle('front', f); });
+}
+function watchTap() {
+  if (watches.busy) return;
+  S.vibrate(8);
+  if (!watches.ghost) { watches.ghost = true; ghostText(); $('wghost').classList.add('on'); return; }
+  // close this one, swap them, open the other
+  watches.ghost = false; $('wghost').classList.remove('on'); watches.busy = true;
+  const cur2 = $('pw-' + watches.front);
+  cur2.classList.add('shut');
+  setTimeout(() => {
+    watches.front = watches.front === 'silver' ? 'gold' : 'silver'; watchLay();
+    setTimeout(() => { $('pw-' + watches.front).classList.remove('shut'); watches.busy = false; }, 420);
+  }, 480);
+}
+function watchHit(x, y) {
+  if (blankP < 1 || !SC.watch) return false;
+  return Math.hypot(x - (SC.watch.x + 52), y - (SC.watch.y + 66)) < 64;
+}
+
+// --- messages for the ball and the letter: texts (Textra), missed calls, Discord, Instagram ---
+const MSG_APPS = {'com.textra': ['Text', '#3fa9f5'], 'com.discord': ['Discord', '#5865f2'], 'com.instagram.android': ['Instagram', '#e1306c']};
+function msgList(withCalls) {
+  return (wd.notif || []).filter(n => {
+    if (MSG_APPS[n.pkg]) return true;
+    return withCalls && /dialer|telecom/.test(n.pkg) && (n.cat === 'missed_call' || /missed/i.test(n.title + ' ' + n.text));
+  }).sort((a, b) => b.time - a.time);
+}
+let msgI = 0;
+function sceneMsgs() {
+  const ball = msgList(true), let1 = msgList(false);
+  msgI++;
+  // the ball: hazy when anything is waiting, glowing in that app's colour, with the sender's picture
+  const m = ball.length ? ball[msgI % ball.length] : null;
+  ballEl.classList.toggle('hazy', !!m);
+  const col = m ? (MSG_APPS[m.pkg] ? MSG_APPS[m.pkg][1] : '#e5484d') : 'transparent';
+  ballEl.style.setProperty('--glow', col);
+  const who = ballEl.querySelector('.who');
+  if (m && m.icon) { who.src = m.icon; who.style.opacity = ''; } else { who.removeAttribute('src'); who.style.opacity = '0'; }
+  // the letter: who it's from at the top, then what they said
+  const l = let1.length ? let1[msgI % let1.length] : null;
+  letterEl.classList.add('fade');
+  setTimeout(() => {
+    letterEl.querySelector('b').textContent = l ? `${l.title || 'Someone'}${MSG_APPS[l.pkg] && l.pkg !== 'com.textra' ? ' · ' + MSG_APPS[l.pkg][0] : ''}` : '';
+    letterEl.querySelector('p').textContent = l ? l.text : 'No letters today.';
+    letterEl.classList.remove('fade');
+  }, 350);
+}
+function sceneOn() {
+  if (sceneTimer) return;
+  watchTick(); sceneMsgs(); let n = 0;
+  sceneTimer = setInterval(() => { if (document.hidden) return; watchTick(); if (++n % 7 === 0) sceneMsgs(); }, 1000);
+}
+function sceneOff() { clearInterval(sceneTimer); sceneTimer = 0; }
+
+// --- the docks turn into things on the table: the top one pours into the vial, the bottom one becomes the ball ---
+function trinkRender() {
+  const m = trinkM, cl = (v, a0, a1) => Math.max(0, Math.min(1, (v - a0) / (a1 - a0))), ez = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const T = SC.td, B = SC.bd, V = SC.vial; if (!T || !B || !V) return;
+  const on = m > 0;
+  ['topdock', 'topFg', 'dock', 'dockFg'].forEach(id => $(id).style.visibility = on ? 'hidden' : '');
+  // top: panel to bead, over to the vial, down into it as it fills, then the cork
+  const m1 = ez(cl(m, 0, .28)), m2 = ez(cl(m, .28, .5)), m3 = cl(m, .5, .78), m4 = ez(cl(m, .8, 1));
+  const d0 = 30, cx = T.x + T.w / 2 + (V.x + V.w / 2 - T.x - T.w / 2) * m2, cy = T.y + T.h / 2 + (V.y - 6 - T.y - T.h / 2) * m2 + m3 * 30;
+  const w = T.w + (d0 - T.w) * m1, h = (T.h + (d0 - T.h) * m1) * (1 - m3);
+  mT.style.display = on && m3 < 1 ? 'block' : 'none';
+  Object.assign(mT.style, {left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: Math.max(0, h) + 'px', borderRadius: Math.min(w, Math.max(h, 1)) / 2 + 'px'});
+  $('vial').querySelector('.vfill').style.transform = `scaleY(${m3})`;
+  const ck = $('vial').querySelector('.cork');
+  ck.style.transform = `translate(${(1 - m4) * 26}px,${-(1 - m4) * 34}px) rotate(${(1 - m4) * 38}deg)`; ck.style.opacity = cl(m, .72, .8);
+  // bottom: panel to sphere, lifted over and set down on the stand
+  const n1 = ez(cl(m, 0, .3)), n2 = ez(cl(m, .3, .72)), n3 = cl(m, .72, .86), D = SC.ball.d;
+  const bx = B.x + B.w / 2 + (SC.ball.cx - B.x - B.w / 2) * n2, by = B.y + B.h / 2 + (SC.ball.cy - B.y - B.h / 2) * n2 - Math.sin(n2 * Math.PI) * 60 - Math.sin(n3 * Math.PI) * 6;
+  const bw = B.w + (D - B.w) * n1, bh = B.h + (D - B.h) * n1;
+  mB.style.display = on && n3 < 1 ? 'block' : 'none';
+  Object.assign(mB.style, {left: bx - bw / 2 + 'px', top: by - bh / 2 + 'px', width: bw + 'px', height: bh + 'px', borderRadius: Math.min(bw, bh) / 2 + 'px'});
+  ballEl.style.opacity = n3 >= 1 ? 1 : 0;
+}
+function trinketsTo(to, dur, then) {
+  cancelAnimationFrame(trinkRaf);
+  if (trinkM === 0 && to > 0) {
+    const t = $('topdock').getBoundingClientRect(), b = $('dock').getBoundingClientRect();
+    SC.td = {x: t.x, y: t.y, w: t.width, h: t.height}; SC.bd = {x: b.x, y: b.y, w: b.width, h: b.height};
+    if (zoneOpen) collapseZone(); if (dockOpen) collapseDock();
+  }
+  const from = trinkM, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    trinkM = from + (to - from) * k; trinkRender();
+    if (k < 1) trinkRaf = requestAnimationFrame(step); else { if (to === 1) S.vibrate(10); if (then) then(); }
+  };
+  trinkRaf = requestAnimationFrame(step);
+}
+// putting everything away, and getting it back out
+function sceneStow() { lidTo(1, 750); trinketsTo(1, 1500); }
+function sceneUnstow(then) { cancelAnimationFrame(lidRaf); lidTo(0, 500); trinketsTo(0, 1100, then); S.vibrate(8); }
+
+// --- the clear bauble: lives on this page, can be moved, goes back to its spot when you leave ---
+let pbd = null;
+pbEl.addEventListener('pointerdown', e => {
+  e.stopPropagation(); if (pbd || blankP < 1) return;
+  pbEl.setPointerCapture(e.pointerId);
+  pbd = {id: e.pointerId, x: e.clientX, y: e.clientY, ox: pb.x - e.clientX, oy: pb.y - e.clientY, moved: false};
+});
+pbEl.addEventListener('pointermove', e => {
+  if (!pbd || e.pointerId !== pbd.id) return;
+  if (!pbd.moved && Math.hypot(e.clientX - pbd.x, e.clientY - pbd.y) > 8) pbd.moved = true;
+  if (!pbd.moved) return;
+  const r = SC.r; pb.x = Math.max(r.x + pb.r, Math.min(r.x + r.w - pb.r, e.clientX + pbd.ox)); pb.y = Math.max(r.y + pb.r, Math.min(r.y + r.h - pb.r, e.clientY + pbd.oy)); pbPlace();
+});
+const pbUp = e => { if (!pbd || e.pointerId !== pbd.id) return; const d = pbd; pbd = null; if (!d.moved && e.type === 'pointerup') pbZoom(); };
+pbEl.addEventListener('pointerup', pbUp); pbEl.addEventListener('pointercancel', pbUp);
+// tapped: seen up close, as a big round glass. If he's inside, he moves about in it.
+function pbZoom() {
+  const z = $('pbzoom'); S.vibrate(12); z.classList.add('on');
+  const c = z.querySelector('.zb'), r = c.getBoundingClientRect();
+  const has = rest && rest.in === 'bb' && rest.id === 'pb';
+  z.querySelector('.zout').style.display = has ? '' : 'none';
+  if (has) setTimeout(() => {
+    const q = c.getBoundingClientRect(), R = q.width / 2;
+    homeOn = true; document.body.classList.add('inkHome'); if (rest && rest.cv) rest.cv.style.visibility = 'hidden';
+    inkStart(q.x + R, q.y + R, {cx: q.x + R, cy: q.y + R, r: R - 4, x: q.x + 18, y: q.y + 18, w: q.width - 36, h: q.height - 36});
+  }, 320);
+}
+function pbZoomClose() { const z = $('pbzoom'); if (!z.classList.contains('on')) return; z.classList.remove('on'); homeClose(); if (rest && rest.cv) rest.cv.style.visibility = ''; }
+$('pbzoom').addEventListener('pointerdown', e => e.stopPropagation());
+$('pbzoom').addEventListener('click', e => {
+  if (e.target.closest('.zout')) { pbZoomClose(); restClear(); S.toast('He\u2019s out. Hold anywhere to call him'); return; }
+  if (!e.target.closest('.zb')) pbZoomClose();
+});
 
 // ---------- Card study: tap a card's number and it is set in a glass case with its notes ----------
 const study = $('study'), smini = $('smini'), sinfo = $('sinfo'), stext = $('stext');
@@ -2032,7 +2300,7 @@ setTimeout(() => {
     if (WIDGETS_ON) widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
   } catch (e) { console.error(e); }
   // with widgets shelved, an ink guy put away in a bauble comes back out
-  if (!WIDGETS_ON && rest && rest.in === 'bb') restClear();
+  if (!WIDGETS_ON && rest && rest.in === 'bb' && rest.id !== 'pb') restClear();
   try { restMount(); } catch (e) { console.error(e); }
   try { wPoll(true); wRedraw(); glowApply(); autoNight(); } catch (e) { console.error(e); }
   wKick(); wTimerOn(); setTimeout(buildGlass, 300);
@@ -2648,6 +2916,7 @@ const settleGlass = (...els) => { els.forEach(e => e.classList.add('moving')); c
 function expandDock() { if (dockOpen) return; dockOpen = true; dockFg.classList.add('open'); settleGlass(dockEl); S.vibrate(8); dockRows(); }
 function collapseDock() { if (!dockOpen) return; dockOpen = false; dockFg.classList.remove('open'); settleGlass(dockEl); dockRows(); }
 function onDockBar(x, y) {
+  if (typeof trinkM !== 'undefined' && trinkM > 0) return false;
   if (drawerOpen || x < DOCK_MARGIN || x > innerWidth - DOCK_MARGIN) return false;
   const top = dockEl.getBoundingClientRect().top;
   return y > top - 18 && y < top + 26;
@@ -2947,6 +3216,7 @@ function catOf(a) {
 }
 
 window.onBack = () => {
+  if ($('pbzoom').classList.contains('on')) return pbZoomClose();
   if (studyOn) return studyClose();
   if (fullW) return wCloseFull();
   if (wPicker.classList.contains('on')) return wPickerClose();
