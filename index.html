@@ -7,6 +7,44 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck{position:fixed;inset:0;perspective:2600px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
 #under,#stack,#nx,#flip,#topFg .ficon{translate:var(--bx,0px) 0}
 #wlayer{position:absolute;inset:0;z-index:5;pointer-events:none}
+#study{position:absolute;z-index:7;display:none;--mini:none}
+#study.on{display:block}
+#study .sglass{position:absolute;inset:0;border-radius:18px;opacity:0;transition:opacity .35s;background:rgba(var(--tc,0,0,0),calc(.45 + var(--gt,.42) * .4))}
+#study.small .sglass{opacity:1}
+#smini{position:absolute;left:0;top:0;transform-origin:0 0;background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:transform .45s cubic-bezier(.3,1.15,.4,1);z-index:2}
+#study.small #smini{transform:var(--mini)}
+#smini.spin{animation:sspin .4s ease}
+@keyframes sspin{50%{filter:brightness(.2)}}
+#stog,#sinfo,#stext{position:absolute;opacity:0;transition:opacity .3s .15s;z-index:3}
+#study.small #stog,#study.small #sinfo,#study.small #stext{opacity:1}
+#stog{left:10px;top:calc(var(--mh) + 16px);width:var(--mw);display:flex;border-radius:14px;background:rgba(255,255,255,.08);padding:3px}
+#stog button{flex:1;height:30px;border:0;border-radius:11px;background:none;color:rgba(255,255,255,.6);font:inherit;font-size:12px;font-weight:600}
+#stog button.on{background:rgba(255,255,255,.16);color:#fff}
+#sinfo{left:calc(50% + 4px);right:10px;top:10px;color:#fff}
+.snum{font-size:12px;letter-spacing:.12em;color:rgba(255,255,255,.55)}.sname{font-size:19px;font-weight:600;margin:2px 0 1px;line-height:1.15}.sstate{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:8px}
+#sinfo dl{margin:0;font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px}#sinfo dt{color:rgba(255,255,255,.5)}#sinfo dd{margin:0}
+#sclose{position:absolute;right:-4px;top:-4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);padding:7px}#sclose svg{width:100%;height:100%}
+#stext{left:12px;right:12px;top:calc(var(--mh) + 60px);bottom:12px;overflow:auto;color:rgba(255,255,255,.88);font-size:13.5px;line-height:1.45;touch-action:pan-y}
+#stext h4{margin:10px 0 3px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}#stext p{margin:0 0 6px}#stext .sq{font-style:italic;color:#fff}#stext .ssrc{font-size:11px;color:rgba(255,255,255,.4);margin-top:12px}
+.spulsew{position:absolute;overflow:hidden;z-index:8;pointer-events:none}
+.spulse{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0) 58%,rgba(255,255,255,.28) 66%,rgba(255,255,255,.06) 70%,rgba(255,255,255,0) 72%);animation:rip .8s cubic-bezier(.25,.6,.3,1) forwards;will-change:transform,opacity}
+.g1{filter:brightness(1.3) drop-shadow(0 0 5px rgba(255,255,255,.65))}
+.g2{filter:brightness(1.2) drop-shadow(0 0 7px rgba(120,190,255,.95))}
+.g3{filter:brightness(1.15) drop-shadow(0 0 8px rgba(40,80,255,1))}
+.g4{filter:brightness(1.15) drop-shadow(0 0 9px rgba(175,70,255,1))}
+#topdock[data-wx=sun]{background:rgba(255,234,150,.2) !important;-webkit-backdrop-filter:blur(14px) saturate(140%) !important;backdrop-filter:blur(14px) saturate(140%) !important}
+#topdock[data-wx=rain]{background:rgba(90,150,230,.22) !important;-webkit-backdrop-filter:blur(20px) saturate(130%) !important;backdrop-filter:blur(20px) saturate(130%) !important}
+#topdock[data-wx=cloud]{background:rgba(200,205,214,.18) !important;-webkit-backdrop-filter:blur(28px) saturate(80%) !important;backdrop-filter:blur(28px) saturate(80%) !important}
+#topdock[data-wx=ice]{background:rgba(214,234,255,.3) !important;-webkit-backdrop-filter:blur(34px) saturate(110%) brightness(1.1) !important;backdrop-filter:blur(34px) saturate(110%) brightness(1.1) !important}
+.contacts{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.contact{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.06)}
+.contact b{flex:1;font-size:14px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.contact small{display:block;font-weight:400;color:rgba(255,255,255,.55)}
+.contact button,.wtog button{height:34px;padding:0 14px;border:0;border-radius:17px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:13px;font-weight:600}
+.wtog{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.wtog button{height:52px;border-radius:18px}.wtog button.on{background:rgba(255,255,255,.32)}
+.wtog label{grid-column:1/-1;text-align:left;font-size:13px;color:rgba(255,255,255,.7)}.wtog input{grid-column:1/-1;width:100%;accent-color:#fff}
+#viz{display:block;width:100%;height:90px;margin-top:14px}
+.srules li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:#fff}
+.srules{list-style:none;margin:0;padding:0}.srow select{width:100%;height:36px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;border:0;font:inherit}
 .bb,.bb.lg{position:absolute;left:0;top:0;border-radius:50%;pointer-events:auto;touch-action:none;will-change:transform;transition:opacity .25s}
 .bb.lg{background:rgba(var(--tc,0,0,0),calc(.3 + var(--gt,.42) * .7))}
 .bb .bbc{position:absolute;inset:13%;pointer-events:none}
@@ -229,7 +267,7 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="wlayer"></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
@@ -575,7 +613,9 @@ function release(e) {
   if (d.slot != null) return slotTap(d.slot);
   if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
   if (dockOpen) return collapseDock();
+  if (doubleTapOff(d.x, d.y)) return;
   if (blankP) return;
+  if (numberHit(d.x, d.y)) return studyOpen(d.x, d.y);
   if (sunHit(d.x, d.y)) return toggleNight();
   if (nameBoxHit(d.x, d.y)) return toggleReverse();
   hiddenTap(d.x, d.y);
@@ -1099,6 +1139,322 @@ function homeClose() {
   setTimeout(() => { if (!homeOn) document.body.classList.remove('inkHome'); }, 400);
 }
 
+// Card study notes. Quoted meanings: A. E. Waite, The Pictorial Key to the Tarot (1911).
+// Image notes paraphrase Waite. Planet, sign or element and Hebrew letter follow the Golden Dawn attributions the deck was built on.
+const CARD_INFO = [
+ ['The Fool', '0', 'Air', 'Aleph',
+  'Folly, mania, extravagance, intoxication, delirium, frenzy, bewrayment.',
+  'Negligence, absence, distribution, carelessness, apathy, nullity, vanity.',
+  'A young man in bright clothes steps toward the edge of a cliff with a white rose in one hand, a small bag on a staff over his shoulder, and a dog at his heels. The sun shines behind him. Waite calls him the spirit in search of experience, walking light as if the world could not hold him.',
+  'Read upright, Waite gives this card the extremes of a mind running free: folly, mania, wild spending, drunkenness, frenzy. It is energy without the brakes on, the step taken before the ground is checked.',
+  'Reversed, the frenzy drains out and leaves neglect behind: carelessness, apathy, absence, things given away or scattered, vanity and nothing much at all. The energy is not misused here, it is simply missing.'],
+ ['The Magician', 'I', 'Mercury', 'Beth',
+  'Skill, diplomacy, address, subtlety; sickness, pain, loss, disaster, snares of enemies; self-confidence, will.',
+  'Physician, Magus, mental disease, disgrace, disquiet.',
+  'A young robed figure stands at a table holding a wand up toward the sky while his other hand points to the earth. A figure eight floats over his head and a serpent belt circles his waist. The cup, sword, pentacle and wand of the four suits lie on the table, and flowers grow around him. Waite reads it as the divine will in man, power drawn down from above and passed below.',
+  'Upright, Waite lists skill, diplomacy, address and subtlety, with self-confidence and will at the center. He also lists a darker run of sickness, pain, loss and the snares of enemies, the risks that come with that much skill in play.',
+  'Reversed, the card points to a healer or magus figure, and to trouble of the mind: mental illness, disgrace, and unrest.'],
+ ['The High Priestess', 'II', 'Moon', 'Gimel',
+  'Secrets, mystery, the future as yet unrevealed; silence, tenacity; mystery, wisdom, science.',
+  'Passion, moral or physical ardour, conceit, surface knowledge.',
+  'A seated woman sits between a black pillar and a white one, in front of a veil worked with palms and pomegranates. She holds a scroll half hidden by her mantle, with a crescent moon at her feet. Waite calls her the secret tradition and the inner law, and ties her to the Shekinah, the indwelling glory.',
+  'Upright, Waite gives secrets, mystery and the future not yet shown, along with silence, tenacity, wisdom and learning. Something is known here that is not being said.',
+  'Reversed, the quiet turns to heat: passion of the mind or body, conceit, and knowledge that only goes skin deep.'],
+ ['The Empress', 'III', 'Venus', 'Daleth',
+  'Fruitfulness, action, initiative, length of days; the unknown, clandestine; also difficulty, doubt, ignorance.',
+  'Light, truth, the unravelling of involved matters, public rejoicings; according to another reading, vacillation.',
+  'A richly dressed woman rests on cushions, crowned with twelve stars, holding a scepter topped with a globe. A field of grain grows in front of her and a waterfall runs through the trees behind. Waite reads her as the earthly paradise and universal fruitfulness, the door into earthly life.',
+  'Upright, Waite gives fruitfulness, action, initiative and long life. He also adds the hidden and the unknown, and with them difficulty, doubt and ignorance.',
+  'Reversed, the hidden things come into the light: truth, tangled matters worked loose, and public celebration. Another reading he notes is wavering and indecision.'],
+ ['The Emperor', 'IV', 'Aries', 'Heh',
+  'Stability, power, protection, realization; a great person; aid, reason, conviction; also authority and will.',
+  'Benevolence, compassion, credit; also confusion to enemies, obstruction, immaturity.',
+  'A crowned king sits on a stone throne carved with rams heads, holding an ankh scepter in one hand and a globe in the other, with bare mountains behind him. Waite reads him as worldly power and the will carried out, the partner of the Empress, and a higher kingship of the mind.',
+  'Upright, Waite gives stability, power, protection and things made real. It is a great person, help, reason, conviction, authority and will.',
+  'Reversed, the hard edge softens into kindness, compassion and credit. It can also mean confusion for enemies, blockage, and a lack of maturity.'],
+ ['The Hierophant', 'V', 'Taurus', 'Vav',
+  'Marriage, alliance, captivity, servitude; by another account, mercy and goodness; inspiration; the man to whom the Querent has recourse.',
+  'Society, good understanding, concord, over-kindness, weakness.',
+  'A figure in a triple crown sits between two pillars holding a triple cross, his hand raised in blessing. Two crossed keys lie at his feet and two ministers kneel before him. Waite calls him the ruler of outward religion and grace given through the church, the public counterpart to the High Priestess.',
+  'Upright, Waite gives marriage, alliance, and also captivity and servitude, the bonds that come with belonging. Another account gives mercy, goodness and inspiration, and the person the asker turns to for guidance.',
+  'Reversed, the card turns toward ordinary social life: good understanding, harmony, and kindness that goes too far into weakness.'],
+ ['The Lovers', 'VI', 'Gemini', 'Zayin',
+  'Attraction, love, beauty, trials overcome.',
+  'Failure, foolish designs. Another account speaks of marriage frustrated and contrarieties of all kinds.',
+  'A man and a woman stand unclothed in a garden beneath a great sun, with a winged angel above them pouring down its influence. A tree of flames stands behind the man and a fruit tree with a serpent stands behind the woman. Waite reads it as human love in its first innocence and a mystery of covenant.',
+  'Upright, Waite keeps it short: attraction, love, beauty, and trials overcome.',
+  'Reversed, the bond fails: foolish plans, a marriage blocked, and every kind of contradiction.'],
+ ['The Chariot', 'VII', 'Cancer', 'Cheth',
+  'Succour, providence; also war, triumph, presumption, vengeance, trouble.',
+  'Riot, quarrel, dispute, litigation, defeat.',
+  'A crowned prince with a drawn sword rides a canopied chariot pulled by two sphinxes, one black and one white, with a walled city behind him. Waite reads it as triumph of the mind and conquest in the outer world, a victor who is still bound by ordinary understanding.',
+  'Upright, Waite gives help and providence, and also war, triumph, presumption, revenge and trouble. It is the card of winning and of what winning costs.',
+  'Reversed, the march falls apart into riot, quarrels, disputes, lawsuits and defeat.'],
+ ['Strength', 'VIII', 'Leo', 'Teth',
+  'Power, energy, action, courage, magnanimity; also complete success and honours.',
+  'Despotism, abuse of power, weakness, discord, sometimes even disgrace.',
+  'A woman in white, with a figure eight over her head, gently closes the jaws of a lion. A chain of flowers runs from her to the beast. Waite reads the lion as the passions and the card as the higher nature set free, its confidence resting in God and not in itself.',
+  'Upright, Waite gives power, energy, action, courage and generosity of spirit, with full success and honors.',
+  'Reversed, power goes wrong: tyranny, abuse of power, weakness, discord, and sometimes disgrace.'],
+ ['The Hermit', 'IX', 'Virgo', 'Yod',
+  'Prudence, circumspection; also and especially treason, dissimulation, roguery, corruption.',
+  'Concealment, disguise, policy, fear, unreasoned caution.',
+  'An old man in a gray cloak stands alone on a height holding up a lantern with a star inside it, leaning on a staff. Waite says this is a card of attainment, not of searching: the light is raised so others can find their way, and the divine mysteries guard themselves against those not ready for them.',
+  'Upright, Waite gives prudence and caution, and also, especially, treason, deceit, roguery and corruption. Something is being held back, for good reasons or bad ones.',
+  'Reversed, the hiding becomes the point: concealment, disguise, scheming, fear, and caution that has no good reason behind it.'],
+ ['Wheel of Fortune', 'X', 'Jupiter', 'Kaph',
+  'Destiny, fortune, success, elevation, luck, felicity.',
+  'Increase, abundance, superfluity.',
+  'A great wheel marked with letters turns in the sky, with a sphinx seated on top, a serpent going down one side and a jackal headed figure rising on the other. The four living creatures read in the corners of the clouds. Waite reads it as the constant motion of the universe and the flow of human life, and says it denies blind chance.',
+  'Upright, Waite gives destiny, fortune, success, rising up, luck and happiness.',
+  'Reversed, the gain keeps coming past the point of need: increase, abundance, more than enough.'],
+ ['Justice', 'XI', 'Libra', 'Lamed',
+  'Equity, rightness, probity, executive; triumph of the deserving side in law.',
+  'Law in all its departments, legal complications, bigotry, bias, excessive severity.',
+  'A crowned figure in red sits between two pillars holding an upright sword in one hand and scales in the other. Waite separates the justice that pays each person back for their works from a higher election that cannot be earned, and says the law of this card is untouched by either.',
+  'Upright, Waite gives fairness, rightness, honesty and the power to carry out a decision, with the deserving side winning in law.',
+  'Reversed, the card stays in the courts but turns sour: legal tangles, bigotry, bias, and severity beyond what is fair.'],
+ ['The Hanged Man', 'XII', 'Water', 'Mem',
+  'Wisdom, circumspection, discernment, trials, sacrifice, intuition, divination, prophecy.',
+  'Selfishness, the crowd, body politic.',
+  'A man hangs upside down by one foot from a living wooden cross, his free leg bent across the other and a halo around his head. His face is calm, entranced rather than in pain. Waite says the card shows the relation between the divine and the universe and hints at an awakening that follows a mystical death.',
+  'Upright, Waite gives wisdom, caution, discernment, trials and sacrifice, along with intuition, divination and prophecy.',
+  'Reversed, the inward view turns outward and small: selfishness, the crowd, the body politic.'],
+ ['Death', 'XIII', 'Scorpio', 'Nun',
+  'End, mortality, destruction, corruption; also, for a man, the loss of a benefactor; for a woman, many contrarieties.',
+  'Inertia, sleep, lethargy, petrifaction, somnambulism; hope destroyed.',
+  'A skeleton in black armor rides a white horse carrying a black banner marked with a white rose. A king lies fallen, while a bishop, a woman and a child kneel before him, and the sun rises between two towers. Waite says this is a mystical death, a change in the form of consciousness, not ordinary death.',
+  'Upright, Waite gives endings, mortality, destruction and decay. He adds the loss of a benefactor, and for others many setbacks.',
+  'Reversed, nothing ends and nothing moves: inertia, sleep, lethargy, turning to stone, walking in sleep, and hope destroyed.'],
+ ['Temperance', 'XIV', 'Sagittarius', 'Samekh',
+  'Economy, moderation, frugality, management, accommodation.',
+  'Things connected with churches, religions, sects, the priesthood, sometimes even the priest who will marry the Querent; also disunion, unfortunate combinations, competing interests.',
+  'A winged angel with a sun on its brow pours liquid from one cup into another, with one foot on land and one in a pool. A path leads off to a crown of light in the hills. Waite says it holds part of the secret of eternal life in this life, tempering the soul and the body together.',
+  'Upright, Waite gives economy, moderation, thrift, good management and making room for others.',
+  'Reversed, the card turns to church matters, religions, sects and priests, and also to disunion, bad combinations and interests pulling against each other.'],
+ ['The Devil', 'XV', 'Capricorn', 'Ayin',
+  'Ravage, violence, vehemence, extraordinary efforts, force, fatality; that which is predestined but is not for this reason evil.',
+  'Evil fatality, weakness, pettiness, blindness.',
+  'A horned, bat winged figure crouches on a block, holding a downturned torch, with a man and a woman chained loosely below him, both grown horns and tails. Waite reads the chains as being bound to the material and calls the figure the Dweller on the Threshold.',
+  'Upright, Waite gives ravage, violence, force and great effort, and fate: what is set to happen, which he says is not evil just because it is fated.',
+  'Reversed, the fate turns bad and small: evil fortune, weakness, pettiness and blindness.'],
+ ['The Tower', 'XVI', 'Mars', 'Peh',
+  'Misery, distress, indigence, adversity, calamity, disgrace, deception, ruin. It is a card in particular of unforeseen catastrophe.',
+  'According to one account, the same in a lesser degree; also oppression, imprisonment, tyranny.',
+  'Lightning strikes a tall tower and knocks off its crown, flames burst from the windows and two people fall headfirst. Waite reads it as the ruin of a house of life or doctrine, perhaps a house of falsehood, the two figures being the dead letter and its false reading.',
+  'Upright, Waite gives misery, distress, poverty, adversity, disaster, disgrace, deception and ruin, above all the catastrophe nobody saw coming.',
+  'Reversed, one account gives the same thing at a smaller scale. He also lists oppression, imprisonment and tyranny.'],
+ ['The Star', 'XVII', 'Aquarius', 'Tzaddi',
+  'Loss, theft, privation, abandonment; another reading says hope and bright prospects.',
+  'Arrogance, haughtiness, impotence.',
+  'A naked woman kneels at a pool, pouring water from two jugs, one onto the land and one into the water, under one great star and seven smaller ones, with a bird in a tree behind her. Waite names her the Great Mother, pouring out what each part of the world can take in.',
+  'Upright, Waite gives two readings side by side: loss, theft, going without and being abandoned, or by another reading, hope and bright prospects.',
+  'Reversed, the card gives arrogance, haughtiness and powerlessness.'],
+ ['The Moon', 'XVIII', 'Pisces', 'Qoph',
+  'Hidden enemies, danger, calumny, darkness, terror, deception, occult forces, error.',
+  'Instability, inconstancy, silence, lesser degrees of deception and error.',
+  'A moon with a face shines between two towers while a dog and a wolf howl up at it and a crayfish crawls out of a pool onto a path that winds off into the distance. Waite reads it as the life of the imagination apart from the life of the spirit, its reflected light calming the animal nature.',
+  'Upright, Waite gives hidden enemies, danger, slander, darkness, terror, deception, occult forces and error.',
+  'Reversed, the danger shrinks to unsteadiness: instability, fickleness, silence, and smaller deceptions and mistakes.'],
+ ['The Sun', 'XIX', 'Sun', 'Resh',
+  'Material happiness, fortunate marriage, contentment.',
+  'The same in a lesser sense.',
+  'A naked child rides a white horse in front of a wall of sunflowers, holding a red banner, with a great sun blazing above. Waite reads it as the move from the light of this world to the light of the next, the child standing for simplicity and a mind brought back into harmony.',
+  'Upright, Waite gives material happiness, a fortunate marriage and contentment.',
+  'Reversed, he says the same good things come, only in a smaller way.'],
+ ['Judgement', 'XX', 'Fire', 'Shin',
+  'Change of position, renewal, outcome. Another account specifies total loss through lawsuit.',
+  'Weakness, pusillanimity, simplicity; also deliberation, decision, sentence.',
+  'An angel in the clouds blows a trumpet hung with a cross banner, and below a man, a woman and a child rise from their coffins with arms raised. Waite reads it as a change answering a call from within, a card of eternal life to compare with Temperance.',
+  'Upright, Waite gives a change of position, renewal and an outcome. Another account gives total loss through a lawsuit.',
+  'Reversed, he gives weakness, cowardice and simplicity, and also deliberation, decision and sentence.'],
+ ['The World', 'XXI', 'Saturn', 'Tav',
+  'Assured success, recompense, voyage, route, emigration, flight, change of place.',
+  'Inertia, fixity, stagnation, permanence.',
+  'A dancing figure, draped in a sash, holds a wand in each hand inside a great oval wreath, with the four living creatures in the corners. Waite reads it as the perfection and end of the cosmos, the universe rapt in understanding itself, and the world restored.',
+  'Upright, Waite gives assured success and reward, and also travel: a voyage, a route, leaving home, flight, a change of place.',
+  'Reversed, the motion stops: inertia, fixity, stagnation and permanence.']
+];
+
+// ---------- Card study: tap a card's number and it is set in a glass case with its notes ----------
+const study = $('study'), smini = $('smini'), sinfo = $('sinfo'), stext = $('stext');
+let studyOn = false;
+function numberHit(x, y) {
+  const p = pages[cur]; if (!p || !p.card || blankP) return false;
+  const bi = boxIndex(p), af = ARTF[bi]; if (!af) return false;
+  const r = rectFor(p), cx = r.x + (af[0] + af[2]) / 2 * r.w;
+  if (Math.abs(x - cx) > r.w * 0.13) return false;
+  // the numeral sits at the top of the art; turned over, it sits at the bottom
+  const y0 = p.rev ? af[3] - 0.08 : af[1], y1 = p.rev ? af[3] : af[1] + 0.08;
+  return y > r.y + y0 * r.h && y < r.y + y1 * r.h;
+}
+function studyHtml(p) {
+  const c = CARD_INFO[boxIndex(p)], rev = !!p.rev; if (!c) return ['', ''];
+  const [name, num, attr, heb, up, down, img, readUp, readDown] = c;
+  const info = `<div class="snum">${num}</div><div class="sname">${esc(name)}</div><div class="sstate">${rev ? 'Reversed' : 'Upright'}</div>
+    <dl><dt>Sign</dt><dd>${esc(attr)}</dd><dt>Letter</dt><dd>${esc(heb)}</dd><dt>${rev ? 'Reversed' : 'Upright'}</dt><dd>${esc((rev ? down : up).split(/[;.]/)[0])}</dd></dl>`;
+  const text = `<h4>The card</h4><p>${esc(img)}</p>
+    <h4>${rev ? 'Reversed' : 'Upright'}</h4><p class="sq">“${esc(rev ? down : up)}”</p><p>${esc(rev ? readDown : readUp)}</p>
+    <h4>${rev ? 'Upright' : 'Reversed'}</h4><p class="sq">“${esc(rev ? up : down)}”</p>
+    <p class="ssrc">Quoted meanings from A. E. Waite, The Pictorial Key to the Tarot (1911); image notes follow Waite. Sign and letter are the Golden Dawn attributions.</p>`;
+  return [info, text];
+}
+function studyLayout() {
+  const r = rectFor(pages[cur]), pad = 10, s = (r.w / 2 - pad * 1.5) / r.w;
+  Object.assign(study.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
+  smini.style.width = r.w + 'px'; smini.style.height = r.h + 'px';
+  study.style.setProperty('--mini', `translate(${pad}px,${pad}px) scale(${s})`);
+  study.style.setProperty('--mh', (r.h * s) + 'px'); study.style.setProperty('--mw', (r.w * s) + 'px');
+}
+function studyFill() {
+  const p = pages[cur], [info, text] = studyHtml(p);
+  sinfo.innerHTML = info + '<button id="sclose" aria-label="Close">' + svg(L('M34 34l32 32M66 34L34 66', 5)) + '</button>';
+  stext.innerHTML = text; stext.scrollTop = 0;
+  paintFace(smini, cur);
+  study.querySelectorAll('#stog button').forEach(b => b.classList.toggle('on', (b.dataset.r === '1') === !!p.rev));
+}
+function studyOpen(x, y) {
+  if (studyOn || phase) return;
+  studyOn = true; S.vibrate(14);
+  studyLayout(); studyFill();
+  // a pulse runs out from the number across the card
+  const r = rectFor(pages[cur]), wrap = document.createElement('div'), ring = document.createElement('div');
+  wrap.className = 'spulsew'; Object.assign(wrap.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: r.w * 0.035 + 'px'});
+  const d = Math.hypot(r.w, r.h) * 2.1; ring.className = 'spulse';
+  Object.assign(ring.style, {width: d + 'px', height: d + 'px', left: (x - r.x - d / 2) + 'px', top: (y - r.y - d / 2) + 'px'});
+  wrap.appendChild(ring); deck.appendChild(wrap); setTimeout(() => wrap.remove(), 900);
+  setTimeout(() => { study.classList.add('on'); under.style.opacity = '0'; requestAnimationFrame(() => requestAnimationFrame(() => study.classList.add('small'))); }, 260);
+}
+function studyClose() {
+  if (!studyOn) return;
+  study.classList.remove('small');
+  setTimeout(() => { study.classList.remove('on'); under.style.opacity = ''; studyOn = false; idle(); }, 420);
+}
+study.addEventListener('pointerdown', e => e.stopPropagation());
+study.addEventListener('click', e => {
+  if (e.target.closest('#sclose') || e.target.closest('#smini')) return studyClose();
+  const b = e.target.closest('#stog button'); if (!b) return;
+  const p = pages[cur], want = b.dataset.r === '1'; if (!!p.rev === want) return;
+  p.rev = want; save(); S.vibrate(10);
+  smini.classList.remove('spin'); void smini.offsetWidth; smini.classList.add('spin');
+  setTimeout(studyFill, 200);
+});
+
+// ---------- Sundown: the cards turn to their reversed side at sunset and back at sunrise ----------
+let LOC = null; try { LOC = JSON.parse(localStorage.getItem('stray.loc')); } catch (e) {}
+function getLoc() {
+  if (SV() >= 8) { const l = J(() => S.getLocation(), null); if (l) { LOC = l; try { localStorage.setItem('stray.loc', JSON.stringify(l)); } catch (e) {} } }
+  return LOC;
+}
+function sunTimes(lat, lon, ms) {
+  const rad = Math.PI / 180, jd = ms / 86400000 + 2440587.5, n = Math.round(jd - 2451545 + 0.0008 - 0.5);
+  const js = n - lon / 360, M = (357.5291 + 0.98560028 * js) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const lam = (M + C + 180 + 102.9372) % 360, jt = 2451545 + js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
+  const dec = Math.asin(Math.sin(lam * rad) * Math.sin(23.44 * rad));
+  const cw = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+  if (cw > 1 || cw < -1) return null;
+  const w0 = Math.acos(cw) / rad, toMs = j => (j - 2440587.5) * 86400000;
+  return {rise: toMs(jt - w0 / 360), set: toMs(jt + w0 / 360)};
+}
+function setNight(night, animate) {
+  const p = pages[cur];
+  pages.forEach(q => { if (q.card && q !== p) q.rev = night; });
+  if (p && p.card && !!p.rev !== night) { if (animate && !phase && !blankP && !studyOn) toggleReverse(); if (!spinning) { p.rev = night; idle(); } }
+  save();
+}
+function autoNight() {
+  const l = LOC || getLoc(); if (!l) return;
+  const now = Date.now(), t = sunTimes(l.lat, l.lon, now); if (!t) return;
+  const night = now < t.rise || now >= t.set, k = night ? 'night' : 'day';
+  let last = null; try { last = localStorage.getItem('stray.autoNight'); } catch (e) {}
+  if (last === k) return;
+  try { localStorage.setItem('stray.autoNight', k); } catch (e) {}
+  setNight(night, true);
+}
+
+// ---------- Top dock takes on the weather: sun yellow, rain blue, cloud grey, snow and ice white-blue ----------
+function weatherKind(c) {
+  if (c == null) return '';
+  if ([56, 57, 66, 67, 71, 73, 75, 77, 85, 86].includes(c)) return 'ice';
+  if ((c >= 51 && c <= 65) || (c >= 80 && c <= 82) || c >= 95) return 'rain';
+  if (c <= 1) return 'sun';
+  return 'cloud';
+}
+function applyWeatherTint() {
+  const c = wd.weather && wd.weather.current;
+  $('topdock').dataset.wx = c ? weatherKind(c.weather_code) : '';
+}
+
+// ---------- Notification glow on icons: brighter for one, then blue, dark blue, purple as they stack up ----------
+let notifCount = {};
+function glowLevel(pkg) { const n = notifCount[pkg] || 0; return n >= 4 ? 4 : n; }
+function glowApply() {
+  notifCount = {};
+  (wd.notif || []).forEach(x => { if (!x.ongoing) notifCount[x.pkg] = (notifCount[x.pkg] || 0) + 1; });
+  const set = (img, pkg) => { if (!img) return; for (let g = 1; g <= 4; g++) img.classList.toggle('g' + g, glowLevel(pkg) === g); };
+  slots.forEach((sl, n) => { const a = appByKey(dockKey(DP(), n)); set(sl.querySelector('img.a'), a && a.pkg); });
+  document.querySelectorAll('#drawer .app').forEach(el => { const a = appByKey(el.dataset.k); set(el.firstChild, a && a.pkg); });
+  document.querySelectorAll('#topFg .ficon').forEach(el => { const it = freeOf(cur)[+el.dataset.i]; const a = it && appByKey(it.key); set(el, a && a.pkg); });
+}
+
+// ---------- Saved layouts: the whole setup kept under a name, to try other ideas and come back ----------
+const LAYK = 'stray.layouts';
+const layouts = () => { try { return JSON.parse(localStorage.getItem(LAYK)) || {}; } catch (e) { return {}; } };
+async function layoutSave(name) {
+  const all = layouts(), ls = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('stray.') && k !== LAYK) ls[k] = localStorage.getItem(k); }
+  const blobs = pages.filter(p => p.wp && !p.src).map(p => p.id).concat(look.tableImg ? ['table'] : []);
+  for (const id of blobs) { const b = await getWp(id).catch(() => null); if (b) await putWp('L/' + name + '/' + id, b).catch(() => {}); }
+  all[name] = {t: Date.now(), ls, blobs};
+  try { localStorage.setItem(LAYK, JSON.stringify(all)); S.toast('Layout saved'); } catch (e) { S.toast("Couldn't save: storage is full"); }
+}
+async function layoutLoad(name) {
+  const L2 = layouts()[name]; if (!L2) return;
+  const keep = new Set([LAYK]);
+  for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k.startsWith('stray.') && !keep.has(k)) localStorage.removeItem(k); }
+  for (const k in L2.ls) localStorage.setItem(k, L2.ls[k]);
+  for (const id of L2.blobs || []) { const b = await getWp('L/' + name + '/' + id).catch(() => null); if (b) await putWp(id, b).catch(() => {}); }
+  location.reload();
+}
+async function layoutDelete(name) {
+  const all = layouts(), L2 = all[name]; if (!L2) return;
+  for (const id of L2.blobs || []) await delWp('L/' + name + '/' + id).catch(() => {});
+  delete all[name]; try { localStorage.setItem(LAYK, JSON.stringify(all)); } catch (e) {}
+}
+
+// ---------- Triggers: when something happens to the phone, open an app ----------
+const TRIG = [['headphones_in', 'Headphones plugged in'], ['headphones_out', 'Headphones unplugged'], ['bt_on', 'Bluetooth device connects'], ['bt_off', 'Bluetooth device disconnects'],
+  ['charging', 'Starts charging'], ['unplugged', 'Stops charging'], ['wifi_on', 'Wi-Fi connects'], ['wifi_off', 'Wi-Fi drops']];
+let triggers = []; try { triggers = JSON.parse(localStorage.getItem('stray.triggers')) || []; } catch (e) {}
+const trigSave = () => { try { localStorage.setItem('stray.triggers', JSON.stringify(triggers)); } catch (e) {} };
+window.onTrigger = ev => { triggers.filter(t => t.ev === ev).forEach(t => { const a = appByKey(t.key); if (a) launchApp(a.key); }); };
+
+// ---------- Screen off: double tap an empty spot ----------
+let lastTap = null;
+function doubleTapOff(x, y) {
+  const now = Date.now(), hit = lastTap && now - lastTap.t < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40;
+  lastTap = hit ? null : {t: now, x, y};
+  if (!hit) return false;
+  if (SV() < 9) { S.toast('Screen off needs the app update'); return true; }
+  if (!S.lockScreen()) { S.toast('Turn on "Stray screen off" in Accessibility'); S.openLockAccess(); }
+  return true;
+}
+
+// ---------- Music visualizer, only while the Now playing view is open ----------
+let vizOn = false;
+window.onViz = bands => {
+  const cv = $('viz'); if (!cv || !vizOn) return;
+  const g = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 2), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.4; g.lineCap = 'round';
+  const n = bands.length, gap = W / n;
+  bands.forEach((v, i) => { const h = Math.max(2, v / 255 * H * 0.9); g.beginPath(); g.moveTo(gap * (i + 0.5), H / 2 - h / 2); g.lineTo(gap * (i + 0.5), H / 2 + h / 2); g.stroke(); });
+};
+function vizStart() { if (SV() >= 9 && !vizOn) { vizOn = S.startViz(); } }
+function vizStop() { if (vizOn) { vizOn = false; S.stopViz(); } }
+
 // ---------- Trail gestures: a capital R refreshes the launcher, a circle in the middle opens the widgets ----------
 function resample(pts, n) {
   let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -1151,7 +1507,7 @@ function inkGesture(path) {
 const WKEY = 'stray.widgets', BR = 44;
 const W_TYPES = [
   ['clock', 'Clock'], ['date', 'Calendar'], ['weather', 'Weather'], ['battery', 'Battery'], ['media', 'Now playing'],
-  ['notif', 'Notifications'], ['alarm', 'Alarm'], ['steps', 'Steps'], ['sleep', 'Sleep'], ['screen', 'Screen time'], ['blank', 'Empty'], ['app', 'App widgets']
+  ['notif', 'Notifications'], ['alarm', 'Alarm'], ['steps', 'Steps'], ['sleep', 'Sleep'], ['screen', 'Screen time'], ['toggles', 'Quick toggles'], ['blank', 'Empty'], ['app', 'App widgets']
 ];
 const W_NAME = Object.fromEntries(W_TYPES);
 let widgets = [];
@@ -1164,14 +1520,14 @@ const wid = () => Math.random().toString(36).slice(2, 9);
 
 // --- live data, fetched only while some widget needs it ---
 const wd = {battery: null, media: null, notif: [], events: null, alarm: null, health: null, usage: null, weather: null};
-const want = t => widgets.some(w => w.type === t) || wPicker.classList.contains('on');
+const want = t => ((t === 'notif' || t === 'weather') && SV() >= 8) || widgets.some(w => w.type === t) || wPicker.classList.contains('on');
 const J = (f, d) => { try { const v = f(); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const SV8 = () => SV() >= 8;
 function wPoll(force) {
   const now = Date.now(), due = (k, ms) => { if (force || !wPoll[k] || now - wPoll[k] > ms) { wPoll[k] = now; return true; } return false; };
   if (want('battery') && due('b', 60e3) && S.getBattery) wd.battery = J(() => S.getBattery(), null);
   if (want('media') && SV8() && due('m', 1500)) { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); }
-  if (want('notif') && SV8() && due('n', 20e3)) wd.notif = J(() => S.getNotifications(), []);
+  if (want('notif') && SV8() && due('n', 20e3)) { wd.notif = J(() => S.getNotifications(), []); glowApply(); }
   if (want('date') && SV8() && due('e', 600e3)) wd.events = J(() => S.getEvents(7), null);
   if (want('alarm') && SV8() && due('a', 300e3)) wd.alarm = J(() => S.getNextAlarm(), null);
   if ((want('steps') || want('sleep')) && SV8() && due('h', 900e3)) S.getHealth();
@@ -1179,14 +1535,14 @@ function wPoll(force) {
   if (want('weather') && due('w', 1800e3)) fetchWeather();
 }
 window.onHealth = h => { wd.health = h; wRedraw(); };
-window.onNotifChange = () => { if (want('notif')) wd.notif = J(() => S.getNotifications(), []); if (want('media')) wd.media = J(() => S.getMedia(), null); wRedraw(); };
-window.onPerms = () => { wPoll(true); wRedraw(); };
+window.onNotifChange = () => { if (want('notif')) { wd.notif = J(() => S.getNotifications(), []); glowApply(); } if (want('media')) wd.media = J(() => S.getMedia(), null); wRedraw(); };
+window.onPerms = () => { wPoll(true); if (fullW && fullW.type === 'media') vizStart(); wRedraw(); if (drawerOpen) renderAll(); };
 async function fetchWeather() {
-  const loc = SV8() ? J(() => S.getLocation(), null) : null;
+  const loc = getLoc();
   if (!loc) { wd.weather = {need: 'location'}; return; }
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
-    const r = await fetch(u); wd.weather = await r.json(); wRedraw();
+    const r = await fetch(u); wd.weather = await r.json(); wRedraw(); applyWeatherTint();
   } catch (e) { wPoll.w = 0; }
 }
 
@@ -1259,6 +1615,7 @@ function wFace(w) {
       return svg(ICON.hourglass + T(50, 88, 11, u ? hm(t) : '--', 500));
     }
     case 'blank': return '';
+    case 'toggles': return svg(L('M40 26h20l-3 16H43zM43 42v28a7 7 0 0 0 14 0V42M50 52v8'));
     case 'app': return w.wid != null ? `<img class="wimg" src="__widget/?id=${w.wid}&w=${Math.round(BR * 4)}&h=${Math.round(BR * 4)}&v=${w.v || 0}" alt="">` : svg(ICON.grid);
   }
   return '';
@@ -1290,7 +1647,7 @@ function wFullHtml(w) {
       if (!SV8()) return H('Now playing') + '<p class="wsub">Needs the shell update.</p>';
       if (!S.hasNotifAccess()) return H('Now playing') + needBtn('Allow notification access', 'notif');
       const m = wd.media; if (!m) return H('Nothing playing');
-      return `<div class="wbig">${wFace(w)}</div>${H(m.title || '')}<p class="wsub">${esc(m.artist || '')}</p><div class="wctl"><button data-w="media:prev">${svg(L('M64 34L40 50l24 16zM36 34v32'))}</button><button data-w="media:${m.playing ? 'pause' : 'play'}">${svg(m.playing ? ICON.pause : ICON.play)}</button><button data-w="media:next">${svg(L('M36 34l24 16-24 16zM64 34v32'))}</button></div>`;
+      return `<div class="wbig">${wFace(w)}</div>${H(m.title || '')}<p class="wsub">${esc(m.artist || '')}</p><div class="wctl"><button data-w="media:prev">${svg(L('M64 34L40 50l24 16zM36 34v32'))}</button><button data-w="media:${m.playing ? 'pause' : 'play'}">${svg(m.playing ? ICON.pause : ICON.play)}</button><button data-w="media:next">${svg(L('M36 34l24 16-24 16zM64 34v32'))}</button></div>` + (SV() >= 9 ? (vizOn ? '<canvas id="viz"></canvas>' : needBtn('Show visualizer (needs microphone access)', 'perm:android.permission.RECORD_AUDIO,android.permission.MODIFY_AUDIO_SETTINGS')) : '');
     }
     case 'notif': {
       if (!SV8()) return H('Notifications') + '<p class="wsub">Needs the shell update.</p>';
@@ -1313,6 +1670,17 @@ function wFullHtml(w) {
       return H(hm(Object.values(u).reduce((a, v) => a + v[0], 0))) + '<p class="wsub">Last 24 hours</p><ul class="wbars">' + rows.map(r => `<li><span>${esc(name(r[0]))}</span><i style="width:${r[1] / max * 100}%"></i><b>${hm(r[1])}</b></li>`).join('') + '</ul>';
     }
     case 'blank': return '<p class="wsub">Empty glass.</p>';
+    case 'toggles': {
+      if (SV() < 9) return H('Quick toggles') + '<p class="wsub">Needs the app update.</p>';
+      const dnd = J(() => S.getDnd(), {}), br = J(() => S.getBrightness(), null);
+      return H('Quick toggles') + `<div class="wtog">
+        <button data-w="torch" class="${S.getTorch() ? 'on' : ''}">Flashlight</button><button data-w="dnd" class="${dnd.on ? 'on' : ''}">Do not disturb</button>
+        <button data-w="panel:internet">Internet</button><button data-w="panel:wifi">Wi-Fi</button>
+        <button data-w="panel:bluetooth">Bluetooth</button><button data-w="panel:volume">Volume</button>
+        <button data-w="panel:nfc">NFC</button><button data-w="lockoff">Screen off</button>
+        <label>Brightness${br && br.auto ? ' (auto)' : ''}</label><input type="range" min="1" max="255" value="${br ? br.level : 128}" data-wr="bright">
+        <button data-w="autobright" class="${br && br.auto ? 'on' : ''}">Auto brightness</button></div>`;
+    }
     case 'app': {
       if (w.wid == null) return H('App widget');
       const fw = innerWidth - 60, info = J(() => S.widgetInfo(w.wid), {}), ww = Math.max(fw, 40), hh = Math.round(Math.min(innerHeight * 0.6, Math.max(info.h || 120, 110) * (fw / Math.max(info.w || fw, 1)) ));
@@ -1329,11 +1697,11 @@ function wOpenFull(w) {
   wFull.querySelector('.whead b').textContent = home ? 'Home' : W_NAME[w.type] || 'Widget';
   wFull.classList.add('on');
   if (home) { wFullBody.innerHTML = '<div id="home"></div><div class="wneed"><button data-w="letout">Let him out</button></div>'; setTimeout(homeOpen, 330); }
-  else wFullRender();
+  else { if (w.type === 'media') vizStart(); wFullRender(); }
   wTimerOn();
 }
 function wFullRender() { if (fullW && !fullW.home) wFullBody.innerHTML = wFullHtml(fullW); }
-function wCloseFull() { if (fullW) fullW.home = false; homeClose(); fullW = null; wFull.classList.remove('on'); wTimerOn(); }
+function wCloseFull() { vizStop(); if (fullW) fullW.home = false; homeClose(); fullW = null; wFull.classList.remove('on'); wTimerOn(); }
 $('wfullDel').addEventListener('click', () => {
   if (!fullW) return;
   const w = fullW; if (w.type === 'app' && w.wid != null && S.removeWidget) S.removeWidget(w.wid);
@@ -1349,11 +1717,17 @@ wFull.addEventListener('click', e => {
   if (a.startsWith('perm:')) S.requestPerms(a.slice(5));
   else if (a === 'letout') { restClear(); wCloseFull(); S.toast('He\u2019s out. Hold anywhere to call him'); }
   else if (a === 'notif') S.openNotifAccess();
+  else if (a === 'torch') { S.setTorch(!S.getTorch()); wFullRender(); }
+  else if (a === 'dnd') { const d = J(() => S.getDnd(), {}); S.setDnd(!d.on); setTimeout(wFullRender, 300); }
+  else if (a.startsWith('panel:')) S.openPanel(a.slice(6));
+  else if (a === 'lockoff') { if (!S.lockScreen()) { S.toast('Turn on "Stray screen off" in Accessibility'); S.openLockAccess(); } }
+  else if (a === 'autobright') { const br = J(() => S.getBrightness(), {}); S.setBrightness(br.level || 128, !br.auto); setTimeout(wFullRender, 200); }
   else if (a === 'alarms') S.openAlarms();
   else if (a.startsWith('media:')) { S.mediaAction(a.slice(6)); setTimeout(() => { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); wFullRender(); }, 300); }
   else if (a === 'tap') { const r = b.getBoundingClientRect(), k = +b.dataset.ww / r.width; S.widgetTap(fullW.wid, +b.dataset.ww, +b.dataset.hh, (e.clientX - r.x) * k, (e.clientY - r.y) * k); }
 });
 wFull.addEventListener('pointerdown', e => e.stopPropagation());
+wFull.addEventListener('change', e => { if (e.target.dataset.wr === 'bright') S.setBrightness(+e.target.value, false); });
 
 // --- the baubles themselves ---
 function wMake(w, host) {
@@ -1519,7 +1893,7 @@ window.onWidgetUpdate = id => { widgets.forEach(w => { if (w.type === 'app' && w
 let wTimer = 0, wPaused = false, wN = 0;
 function wTickFn() {
   if (wPaused || (!widgets.length && !wPicker.classList.contains('on'))) return;
-  wN++; wPoll();
+  wN++; wPoll(); if (wN % 6 === 1) autoNight();
   const m = new Date();
   widgets.concat(pickItems).forEach(w => {
     if (!w.el || w.el.style.display === 'none') return;
@@ -1529,7 +1903,7 @@ function wTickFn() {
 }
 function wTimerOn() { clearInterval(wTimer); wTimer = setInterval(wTickFn, fullW ? 1000 : 5000); }
 function wPause() { wPaused = true; clearInterval(wTimer); }
-function wResume() { if (!wPaused) return; wPaused = false; wPoll(true); wRedraw(); wTimerOn(); }
+function wResume() { autoNight(); if (!wPaused) return; wPaused = false; wPoll(true); wRedraw(); wTimerOn(); }
 window.onShellPause = wPause;
 document.addEventListener('visibilitychange', () => document.hidden ? wPause() : wResume());
 // brought back after the rest of the launcher has loaded, and never allowed to take it down
@@ -1542,7 +1916,7 @@ setTimeout(() => {
     widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
   } catch (e) { console.error(e); }
   try { restMount(); } catch (e) { console.error(e); }
-  try { wPoll(true); wRedraw(); } catch (e) { console.error(e); }
+  try { wPoll(true); wRedraw(); glowApply(); autoNight(); } catch (e) { console.error(e); }
   wKick(); wTimerOn(); setTimeout(buildGlass, 300);
 }, 0);
 
@@ -1637,7 +2011,7 @@ try { launchLog = JSON.parse(localStorage.getItem(LOGK)) || {}; } catch (e) {}
 
 function loadApps() {
   try { apps = JSON.parse(S.getApps ? S.getApps() : '[]'); } catch (e) { apps = []; }
-  apps.forEach(a => { a.key = a.pkg + '/' + a.cls; a.lower = (a.label || '').toLowerCase(); });
+  apps.forEach(a => { a.key = a.pkg + '/' + a.cls + (a.user != null ? '@' + a.user : ''); a.lower = (a.label || '').toLowerCase(); });
 }
 const hasUsage = () => SV() >= 3 && S.hasUsageAccess();
 function loadUsage() {
@@ -1667,7 +2041,7 @@ function iconEl(a) {
   if (SV() >= 3) {
     const img = document.createElement('img');
     img.decoding = 'async'; img.loading = 'lazy'; img.alt = '';
-    img.src = `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${icPx}&v=${iconVer}&k=${encodeURIComponent(SV() >= 4 ? S.getIconPack() : '')}`;
+    img.src = `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${icPx}&v=${iconVer}&k=${encodeURIComponent(SV() >= 4 ? S.getIconPack() : '')}${a.user != null ? '&u=' + a.user : ''}`;
     return img;
   }
   const i = document.createElement('i'); i.dataset.k = a.key; lazyIcons.observe(i); return i;
@@ -1692,6 +2066,7 @@ function fill(el, list, emptyMsg) {
   el.textContent = '';
   if (!list.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = emptyMsg; el.appendChild(e); return; }
   const f = document.createDocumentFragment(); list.forEach(a => f.appendChild(cell(a))); el.appendChild(f);
+  if (typeof glowApply === 'function' && wd.notif.length) glowApply();
 }
 function renderTop() {
   let list;
@@ -1707,7 +2082,13 @@ function renderAll() {
   if (s) {
     const hits = apps.filter(a => a.lower.includes(s))
       .sort((x, y) => (y.lower.startsWith(s) - x.lower.startsWith(s)) || byLabel(x, y));
-    fill(allEl, hits, 'No matches');
+    fill(allEl, hits, hits.length ? 'No matches' : (SV() >= 9 ? 'No apps match' : 'No matches'));
+    if (SV() >= 9 && s.length > 1) {
+      const cs = J(() => S.searchContacts(s), null), box = document.createElement('div'); box.className = 'contacts';
+      if (cs == null) box.innerHTML = '<div class="contact"><b>Search your contacts too</b><button data-cperm="1">Allow</button></div>';
+      else box.innerHTML = cs.map(c => `<div class="contact"><b>${esc(c.name)}<small>${esc(c.number)}</small></b><button data-call="${esc(c.number)}">Call</button><button data-text="${esc(c.number)}">Text</button></div>`).join('');
+      if (box.innerHTML) allEl.prepend(box);
+    }
   } else if (sortBy === 'cat') {
     const groups = new Map(CATS.map(c => [c, []]));
     sorted('az').forEach(a => groups.get(catOf(a)).push(a));
@@ -1835,11 +2216,13 @@ function launchApp(key) {
   const a = apps.find(x => x.key === key); if (!a) return;
   launchLog[a.pkg] = [((launchLog[a.pkg] || [0])[0] || 0) + 1, Date.now()];
   try { localStorage.setItem(LOGK, JSON.stringify(launchLog)); } catch (e) {}
-  S.launch(a.pkg, a.cls);
+  if (a.user != null && S.launchUser) S.launchUser(a.pkg, a.cls, a.user); else S.launch(a.pkg, a.cls);
   setTimeout(() => closeDrawer(true), 350);
 }
 drawer.addEventListener('click', e => {
   if (suppressClick) return;
+  const cb = e.target.closest('[data-call],[data-text],[data-cperm]');
+  if (cb) { if (cb.dataset.call) S.callNumber(cb.dataset.call); else if (cb.dataset.text) S.textNumber(cb.dataset.text); else S.requestPerms('android.permission.READ_CONTACTS,android.permission.CALL_PHONE'); return; }
   const c = e.target.closest('.app'); if (!c || !c.dataset.k) return;
   if (pickSlot) { setDock(pickSlot.page, pickSlot.n, c.dataset.k); S.vibrate(12); closeDrawer(); return; }
   launchApp(c.dataset.k);
@@ -1929,7 +2312,18 @@ function pageSettings() {
     <div class="sgrp">Launcher</div><div class="sbtns col">
       <button data-m="packs">Icon pack</button>
       <button data-m="system">Change system wallpaper</button>
-      <button data-m="setup">Launcher setup</button></div>`;
+      <button data-m="setup">Launcher setup</button></div>
+    <div class="sgrp">Layouts</div><div class="sbtns col">
+      ${Object.keys(layouts()).map(n => `<div class="sbtns"><button data-lay="load" data-n="${esc(n)}">Load ${esc(n)}</button><button data-lay="del" data-n="${esc(n)}" class="danger">Delete</button></div>`).join('')}
+      <button data-lay="save">Save this layout</button></div>
+    <div class="sgrp">When something happens, open an app</div>
+    <ul class="srules">${triggers.map((t, i) => `<li><span>${esc((TRIG.find(x => x[0] === t.ev) || [, t.ev])[1])} → ${esc((appByKey(t.key) || {}).label || t.key)}</span><button data-trdel="${i}" class="danger">Remove</button></li>`).join('')}</ul>
+    <div class="srow"><select id="trEv">${TRIG.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
+      <select id="trApp">${apps.slice().sort(byLabel).map(a => `<option value="${esc(a.key)}">${esc(a.label)}</option>`).join('')}</select></div>
+    <div class="sbtns"><button data-tradd="1">Add rule</button></div>
+    <div class="sgrp">Access</div><div class="sbtns col">
+      <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
+      <button data-acc="lock">Screen off by double tap</button></div>`;
 }
 function renderSettings() {
   setBody.innerHTML = SETTINGS.map(r => {
@@ -1952,6 +2346,16 @@ setBody.addEventListener('input', e => {
 setBody.addEventListener('click', async e => {
   const im = e.target.dataset.img, rs = e.target.dataset.reset, m = e.target.dataset.m;
   if (m) { await menuAction(m); if (m !== 'packs') renderSettings(); return; }
+  const lay = e.target.dataset.lay, n = e.target.dataset.n;
+  if (lay === 'save') { const name = (prompt('Name this layout') || '').trim(); if (name) { await layoutSave(name); renderSettings(); } return; }
+  if (lay === 'load' && confirm(`Switch to "${n}"? Save this one first if you want to keep it.`)) return layoutLoad(n);
+  if (lay === 'del' && confirm(`Delete "${n}"?`)) { await layoutDelete(n); renderSettings(); return; }
+  if (e.target.dataset.tradd) { triggers.push({ev: $('trEv').value, key: $('trApp').value}); trigSave(); renderSettings(); return; }
+  if (e.target.dataset.trdel != null) { triggers.splice(+e.target.dataset.trdel, 1); trigSave(); renderSettings(); return; }
+  const acc = e.target.dataset.acc;
+  if (acc === 'notif' && SV() >= 8) S.openNotifAccess();
+  if (acc === 'loc' && SV() >= 8) S.requestPerms('android.permission.ACCESS_COARSE_LOCATION');
+  if (acc === 'lock') { if (SV() >= 9) S.openLockAccess(); else S.toast('Needs the app update'); }
   if (im === 'pick') { const f = $('tableFile'); f.value = ''; f.click(); }
   if (im === 'clear') { look.tableImg = false; saveLook(); delWp('table').catch(() => {}); if (tableUrl) URL.revokeObjectURL(tableUrl); tableUrl = ''; applyLook(); renderSettings(); }
   if (rs === 'glass') { Object.keys(LOOK_DEF).filter(k => !k.startsWith('table')).forEach(k => look[k] = LOOK_DEF[k]); saveLook(); applyLook(true); renderSettings(); }
@@ -2072,7 +2476,7 @@ function setDock(i, n, key) { const d = dockOf(i); d[n] = key; save(); if (i ===
 const appByKey = key => apps.find(x => x.key === key) || (key && apps.length === 0 ? {key, pkg: key.split('/')[0], cls: key.split('/').slice(1).join('/')} : null);
 function iconSrc(a) {
   if (!a) return '';
-  if (SV() >= 3) return `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${Math.round(dockIc * (devicePixelRatio || 2))}&v=${iconVer}&k=${encodeURIComponent(SV() >= 4 ? S.getIconPack() : '')}`;
+  if (SV() >= 3) return `__icon/?p=${encodeURIComponent(a.pkg)}&c=${encodeURIComponent(a.cls)}&s=${Math.round(dockIc * (devicePixelRatio || 2))}&v=${iconVer}&k=${encodeURIComponent(SV() >= 4 ? S.getIconPack() : '')}${a.user != null ? '&u=' + a.user : ''}`;
   return S.getIcon ? S.getIcon(a.pkg, a.cls, 128) : '';
 }
 let layerPage = {a: -2, b: -2};
@@ -2177,6 +2581,7 @@ function openAppMenu(a, src) {
     <button data-x="files" data-p="${esc(a.pkg)}">Open file location</button>
     <button data-x="perms" data-p="${esc(a.pkg)}">App permissions</button>
     <button data-x="uninstall" data-p="${esc(a.pkg)}" class="danger">Uninstall</button>` +
+    (() => { let sc = []; try { sc = JSON.parse(S.getShortcuts ? S.getShortcuts(a.pkg, 64) : '[]') || []; } catch (e) {} return sc.length ? '<hr>' + sc.slice(0, 5).map(x => `<button data-x="sc" data-p="${esc(a.pkg)}" data-id="${esc(x.id)}">${esc(x.label)}</button>`).join('') : ''; })() +
     (src ? `<hr><button data-x="undock" data-src='${JSON.stringify(src)}'>Remove from this page</button>` : '');
   document.body.classList.add('menu');
 }
@@ -2184,6 +2589,7 @@ sheet.addEventListener('click', e => {
   const x = e.target.dataset && e.target.dataset.x; if (!x) return;
   e.stopImmediatePropagation(); closeMenu();
   const pkg = e.target.dataset.p;
+  if (x === 'sc') { S.startShortcut(pkg, e.target.dataset.id); return; }
   if (x === 'files') S.appInfo(pkg);
   else if (x === 'perms') (SV() >= 5 ? S.appPermissions(pkg) : S.appInfo(pkg));
   else if (x === 'uninstall') S.uninstall(pkg);
@@ -2423,6 +2829,7 @@ function catOf(a) {
 }
 
 window.onBack = () => {
+  if (studyOn) return studyClose();
   if (fullW) return wCloseFull();
   if (wPicker.classList.contains('on')) return wPickerClose();
   if (document.body.classList.contains('menu')) return closeMenu();
@@ -2433,7 +2840,7 @@ window.onBack = () => {
   if (drawerOpen && q.value) { q.value = ''; drawer.classList.remove('searching'); return renderAll(); }
   if (drawerOpen) return closeDrawer();
 };
-window.onHomePressed = () => { closeMenu(); down = null; if (fullW) wCloseFull(); wPickerClose(); if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
+window.onHomePressed = () => { closeMenu(); down = null; if (fullW) wCloseFull(); wPickerClose(); studyClose(); if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
 window.onShellResume = () => { wResume(); if (drawerOpen) { loadUsage(); renderNote(); renderTop(); if (!q.value && (sortBy === 'recent' || sortBy === 'freq')) renderAll(); } };
 
 (async () => {
