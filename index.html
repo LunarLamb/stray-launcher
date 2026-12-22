@@ -517,7 +517,7 @@ deck.addEventListener('pointerdown', e => {
   deck.setPointerCapture(e.pointerId);
   lp = setTimeout(() => {
     if (!down || down.dir) return;
-    const src = down.slot != null ? {type: 'dock', page: cur, n: down.slot} : (down.fi != null && zoneOpen) ? {type: 'free', page: cur, i: down.fi} : null;
+    const src = down.slot != null ? {type: 'dock', page: DP(), n: down.slot} : (down.fi != null && zoneOpen) ? {type: 'free', page: cur, i: down.fi} : null;
     const key = src ? (src.type === 'dock' ? dockKey(DP(), src.n) : (freeOf(cur)[src.i] || {}).key) : null;
     if (key && appByKey(key)) { down.held = {key, src, hx: down.cx, hy: down.cy}; S.vibrate(15); return; }
     if (inkAway()) return;
@@ -1493,7 +1493,7 @@ function inkGesture(path) {
   let turn = 0; for (let i = 1; i < path.length; i++) { let d = Math.atan2(path[i][1] - cy, path[i][0] - cx) - Math.atan2(path[i - 1][1] - cy, path[i - 1][0] - cx); d = Math.atan2(Math.sin(d), Math.cos(d)); turn += d; }
   const closed = Math.hypot(path[0][0] - path[path.length - 1][0], path[0][1] - path[path.length - 1][1]) < size * 0.4;
   const mid = cx > innerWidth * 0.22 && cx < innerWidth * 0.78 && cy > innerHeight * 0.25 && cy < innerHeight * 0.75;
-  if (closed && cv < 0.28 && Math.abs(turn) > Math.PI * 1.65 && w / h > 0.55 && w / h < 1.8 && mid) { S.vibrate(25); return wPickerOpen(); }
+  if (WIDGETS_ON && closed && cv < 0.28 && Math.abs(turn) > Math.PI * 1.65 && w / h > 0.55 && w / h < 1.8 && mid) { S.vibrate(25); return wPickerOpen(); }
   // R: compare against the R shapes, position and size taken out but not rotation
   const s = normShape(resample(path, 48));
   let best = 9; for (const t of R_SHAPES) { let d = 0; for (let i = 0; i < 48; i++) d += Math.hypot(s[i][0] - t[i][0], s[i][1] - t[i][1]); best = Math.min(best, d / 48); }
@@ -1504,7 +1504,7 @@ function inkGesture(path) {
 }
 
 // ---------- Widgets: glass baubles that drift, knock into each other and hold live info ----------
-const WKEY = 'stray.widgets', BR = 44;
+const WKEY = 'stray.widgets', BR = 44, WIDGETS_ON = false;   // shelved for now: saved widgets are kept, not shown
 const W_TYPES = [
   ['clock', 'Clock'], ['date', 'Calendar'], ['weather', 'Weather'], ['battery', 'Battery'], ['media', 'Now playing'],
   ['notif', 'Notifications'], ['alarm', 'Alarm'], ['steps', 'Steps'], ['sleep', 'Sleep'], ['screen', 'Screen time'], ['toggles', 'Quick toggles'], ['blank', 'Empty'], ['app', 'App widgets']
@@ -1515,12 +1515,12 @@ try { widgets = JSON.parse(localStorage.getItem(WKEY)) || []; } catch (e) {}
 const wSave = () => { try { localStorage.setItem(WKEY, JSON.stringify(widgets.map(({el, vx, vy, drag, ...w}) => w))); } catch (e) {} };
 const wLayer = $('wlayer');
 const pageKey = () => blankP > 0.5 ? 'blank' : (pages[cur] && pages[cur].id);
-const wVisible = () => widgets.filter(w => w.el && w.el.style.display !== 'none');
+const wVisible = () => WIDGETS_ON ? widgets.filter(w => w.el && w.el.style.display !== 'none') : [];
 const wid = () => Math.random().toString(36).slice(2, 9);
 
 // --- live data, fetched only while some widget needs it ---
 const wd = {battery: null, media: null, notif: [], events: null, alarm: null, health: null, usage: null, weather: null};
-const want = t => ((t === 'notif' || t === 'weather') && SV() >= 8) || widgets.some(w => w.type === t) || wPicker.classList.contains('on');
+const want = t => ((t === 'notif' || t === 'weather') && SV() >= 8) || (WIDGETS_ON && (widgets.some(w => w.type === t) || wPicker.classList.contains('on')));
 const J = (f, d) => { try { const v = f(); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const SV8 = () => SV() >= 8;
 function wPoll(force) {
@@ -1892,7 +1892,7 @@ window.onWidgetUpdate = id => { widgets.forEach(w => { if (w.type === 'app' && w
 // slow clock: data checks and face updates every few seconds, nothing while another app is open
 let wTimer = 0, wPaused = false, wN = 0;
 function wTickFn() {
-  if (wPaused || (!widgets.length && !wPicker.classList.contains('on'))) return;
+  if (wPaused) return;
   wN++; wPoll(); if (wN % 6 === 1) autoNight();
   const m = new Date();
   widgets.concat(pickItems).forEach(w => {
@@ -1913,8 +1913,10 @@ setTimeout(() => {
       localStorage.setItem('stray.blankSeed', '1');
       widgets.push({id: wid(), type: 'blank', r: BR, x: innerWidth / 2, y: innerHeight * 0.45, mode: 'free', page: 'blank', vx: 0, vy: 0}); wSave();
     }
-    widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
+    if (WIDGETS_ON) widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
   } catch (e) { console.error(e); }
+  // with widgets shelved, an ink guy put away in a bauble comes back out
+  if (!WIDGETS_ON && rest && rest.in === 'bb') restClear();
   try { restMount(); } catch (e) { console.error(e); }
   try { wPoll(true); wRedraw(); glowApply(); autoNight(); } catch (e) { console.error(e); }
   wKick(); wTimerOn(); setTimeout(buildGlass, 300);
@@ -2468,7 +2470,7 @@ const drows = $('drows'), dockFg = $('dockFg'), topFg = $('topFg'), rowEls = [],
   }
 })();
 const BLANKI = -9;   // the blank page, in the dock's page numbering
-let blankDock = []; try { blankDock = JSON.parse(localStorage.getItem('stray.blankdock')) || []; } catch (e) {}
+let blankDock = []; try { if (localStorage.getItem('stray.blankfix') !== '1') { localStorage.setItem('stray.blankdock', '[]'); localStorage.setItem('stray.blankfix', '1'); } blankDock = JSON.parse(localStorage.getItem('stray.blankdock')) || []; } catch (e) {}
 const DP = () => blankP > 0.5 ? BLANKI : cur;
 const dockOf = i => { if (i === BLANKI) return blankDock; const p = pages[i]; if (!p) return []; if (!Array.isArray(p.dock)) p.dock = []; return p.dock; };
 const dockKey = (i, n) => dockOf(i)[n] || null;
@@ -2641,7 +2643,7 @@ function startDrag(key, from, x, y) {
 }
 function srcEl(from, lift) {
   let el = null;
-  if (from.type === 'dock' && from.page === cur) el = slots[from.n].querySelector('img.a');
+  if (from.type === 'dock' && from.page === DP()) el = slots[from.n].querySelector('img.a');
   else if (from.type === 'free' && from.page === cur) el = topFg.querySelector(`.ficon[data-i="${from.i}"]`);
   if (el) el.classList.toggle('lifted', lift);
 }
@@ -2693,8 +2695,8 @@ function dropDrag() {
   const h = d.hot, from = d.from;
   if (h && h.type === 'trash') { removeFrom(from); S.vibrate(20); }
   else if (h && h.type === 'slot') {
-    const dk = dockOf(cur), there = dk[h.n] || null;
-    if (from.type === 'dock' && from.page === cur && from.n === h.n) return;
+    const dk = dockOf(DP()), there = dk[h.n] || null;
+    if (from.type === 'dock' && from.page === DP() && from.n === h.n) return;
     if (from.type === 'dock') { dockOf(from.page)[from.n] = there; dk[h.n] = d.key; }   // swap
     else if (from.type === 'free') {
       const it = freeOf(from.page)[from.i];
