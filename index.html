@@ -68,8 +68,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 /* the rest of the deck under the card being turned up: a face-down back with stacked edges */
 #stack{position:absolute;display:none;z-index:0;background:center/100% 100% no-repeat;
   box-shadow:0 1.5px 0 #e4dcc6,0 3px 0 #d3c8ab,0 4.5px 0 #c4b796,0 6px 0 #b3a582,0 7.5px 0 #9f916f,0 12px 20px rgba(0,0,0,.55)}
-#scrim{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
-#sheet{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+#scrim{position:fixed;inset:0;z-index:69;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+#sheet{position:fixed;z-index:70;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(28,28,32,.96);border-radius:22px;padding:6px;transform:translateY(130%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
 body.menu #scrim{opacity:1;pointer-events:auto}
 body.menu #sheet{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
 #sheet h3{margin:12px 14px 6px;font-size:12px;font-weight:600;color:#8a8a92;letter-spacing:.06em;text-transform:uppercase}
@@ -107,6 +107,11 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 .srow input[type=color]{width:100%;height:40px;border:0;border-radius:12px;padding:0;background:none}
 .srow input[type=color]::-webkit-color-swatch-wrapper{padding:0}.srow input[type=color]::-webkit-color-swatch{border:0;border-radius:12px}
 .sbtns{display:flex;gap:10px}
+.sbtns.col{flex-direction:column;gap:8px}
+.sbtns.col button{flex:none}
+.sbtns .danger{color:#ff8a80}
+#ink{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+.inked{filter:brightness(.62) saturate(.7);transform:scale(.93);transition:filter .12s,transform .12s}
 .sbtns button{flex:1;height:42px;border:0;border-radius:14px;color:#fff;font:inherit;font-size:14px;font-weight:600;background:rgba(255,255,255,.12)}
 #search{display:flex;align-items:center;gap:10px;height:46px;border-radius:23px;padding:0 16px}
 #search svg{flex:0 0 auto;opacity:.6}
@@ -173,6 +178,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
 <div id="scrim"></div>
 <div id="sheet"></div>
+<canvas id="ink"></canvas>
 <div id="dimmer"></div>
 <svg id="glassDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 <input id="file" type="file" accept="image/*" hidden>
@@ -413,13 +419,13 @@ deck.addEventListener('pointerdown', e => {
     const src = down.slot != null ? {type: 'dock', page: cur, n: down.slot} : (down.fi != null && zoneOpen) ? {type: 'free', page: cur, i: down.fi} : null;
     const key = src ? (src.type === 'dock' ? dockKey(cur, src.n) : (freeOf(cur)[src.i] || {}).key) : null;
     if (key && appByKey(key)) { down.held = {key, src, hx: down.cx, hy: down.cy}; S.vibrate(15); return; }
-    if (down.inDock || down.inTop) return;
-    down = null; openMenu();
+    down.ink = true; inkStart(down.cx, down.cy);
   }, 450);
 });
 deck.addEventListener('pointermove', e => {
   if (!down || e.pointerId !== down.id) return;
   down.cx = e.clientX; down.cy = e.clientY;
+  if (down.ink) { inkMove(e.clientX, e.clientY); return; }
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
   if (down.held) {
     if (!appDrag && Math.hypot(e.clientX - down.held.hx, e.clientY - down.held.hy) > 10) startDrag(down.held.key, down.held.src, e.clientX, e.clientY);
@@ -471,6 +477,7 @@ deck.addEventListener('pointermove', e => {
 function release(e) {
   if (!down || (e && e.pointerId !== down.id)) return;
   clearTimeout(lp);
+  if (down.ink) { down = null; inkEnd(); return; }
   if (down.held) {
     const h = down.held; down = null;
     if (appDrag) dropDrag(); else { const a = appByKey(h.key); if (a) openAppMenu(a, h.src); }
@@ -503,6 +510,131 @@ deck.addEventListener('pointercancel', release);
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('resize', () => { if (!phase) idle(); });
 
+// ---------- Ink: hold anywhere off an app to put down a spot of ink that follows the finger ----------
+const inkC = $('ink'), inkG = inkC.getContext('2d');
+let ink = null, inkTrail = [], inkRaf = 0;
+const TRAIL_MS = 800;
+function inkTargets() {
+  const out = [], add = (el, kind) => { const r = el.getBoundingClientRect(); if (r.width && r.height) out.push({el, x: r.x + r.width / 2, y: r.y + r.height / 2, kind}); };
+  document.querySelectorAll('#dockFg .slot:not(.vacant), #topFg .ficon, #night').forEach(el => add(el));
+  const r = rectFor(pages[cur]);
+  if (r.card) [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]].forEach(([x, y]) => out.push({el: null, x, y}));
+  return out;
+}
+function inkStart(x, y) {
+  const d = devicePixelRatio || 2;
+  inkC.width = Math.round(innerWidth * d); inkC.height = Math.round(innerHeight * d);
+  inkG.setTransform(d, 0, 0, d, 0, 0);
+  const n = 6, tendrils = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2 + Math.random() * 0.6, len = 46 + Math.random() * 46, segs = 14;
+    tendrils.push({a, len, segs, seg: len / segs, wob: Math.random() * 100, spd: 0.6 + Math.random() * 0.8,
+      w: 2.6 + Math.random() * 1.4, pts: Array.from({length: segs + 1}, () => ({x, y})), tip: {x, y}, touching: null});
+  }
+  ink = {x, y, r: 0, R: 13, born: performance.now(), out: 0, tendrils, targets: inkTargets(), lastTick: 0, ending: false};
+  inkTrail = [{x, y, t: performance.now()}];
+  S.vibrate(20);
+  if (!inkRaf) inkRaf = requestAnimationFrame(inkFrame);
+}
+function inkMove(x, y) {
+  if (!ink) return;
+  ink.x = x; ink.y = y;
+  const l = inkTrail[inkTrail.length - 1];
+  if (!l || Math.hypot(x - l.x, y - l.y) > 3) inkTrail.push({x, y, t: performance.now()});
+}
+function inkEnd() { if (ink) { ink.ending = true; ink.endAt = performance.now(); } }
+function setTouched(t, tgt) {
+  if (t.touching === tgt) return;
+  if (t.touching && t.touching.el && !ink.tendrils.some(o => o !== t && o.touching === t.touching)) t.touching.el.classList.remove('inked');
+  t.touching = tgt;
+  if (tgt && tgt.el) {
+    tgt.el.classList.add('inked');
+    const now = performance.now(); if (now - ink.lastTick > 140) { ink.lastTick = now; S.vibrate(4); }
+  }
+}
+function inkFrame(now) {
+  inkRaf = 0;
+  const g = inkG; g.clearRect(0, 0, innerWidth, innerHeight);
+  // slime trail: a darker, wet glassy streak that fades quickly
+  while (inkTrail.length && now - inkTrail[0].t > TRAIL_MS) inkTrail.shift();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (let i = 1; i < inkTrail.length; i++) {
+    const a = inkTrail[i - 1], b = inkTrail[i], k = 1 - (now - b.t) / TRAIL_MS; if (k <= 0) continue;
+    const e = k * k * (3 - 2 * k);
+    g.strokeStyle = `rgba(0,0,0,${0.22 * e})`; g.lineWidth = 24 * (0.55 + 0.45 * e);
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+    g.strokeStyle = `rgba(6,10,14,${0.12 * e})`; g.lineWidth = 13 * (0.55 + 0.45 * e);
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+    // wet sheen along one side of the streak
+    const nx = -(b.y - a.y), ny = b.x - a.x, nl = Math.hypot(nx, ny) || 1, o = 6 * (0.55 + 0.45 * e);
+    g.strokeStyle = `rgba(255,255,255,${0.24 * e})`; g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(a.x - nx / nl * o, a.y - ny / nl * o); g.lineTo(b.x - nx / nl * o, b.y - ny / nl * o); g.stroke();
+    g.strokeStyle = `rgba(255,255,255,${0.06 * e})`; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(a.x + nx / nl * o * 1.3, a.y + ny / nl * o * 1.3); g.lineTo(b.x + nx / nl * o * 1.3, b.y + ny / nl * o * 1.3); g.stroke();
+  }
+  if (ink) {
+    const t = (now - ink.born) / 1000;
+    const grow = Math.min(1, (now - ink.born) / 160), shrink = ink.ending ? Math.max(0, 1 - (now - ink.endAt) / 220) : 1;
+    const s = grow * shrink, R = ink.R * s;
+    // tendrils: wander, and reach for whatever is close by
+    for (const td of ink.tendrils) {
+      const base = {x: ink.x + Math.cos(td.a) * R * 0.7, y: ink.y + Math.sin(td.a) * R * 0.7};
+      td.a += 0.004 * Math.sin(t * 0.7 + td.wob);
+      let ang = td.a + 0.9 * Math.sin(t * td.spd + td.wob) + 0.35 * Math.sin(t * td.spd * 2.3 + td.wob * 1.7);
+      let reach = td.len * (0.75 + 0.25 * Math.sin(t * 1.3 + td.wob)) * s, goal = null;
+      let best = null, bd = 1e9;
+      for (const tg of ink.targets) {
+        const dd = Math.hypot(tg.x - ink.x, tg.y - ink.y);
+        if (dd < td.len * s + 34 && dd < bd && !ink.tendrils.some(o => o !== td && o.touching === tg)) {
+          const da = Math.atan2(tg.y - ink.y, tg.x - ink.x) - td.a, w = Math.cos(da);
+          if (w > 0.2) { bd = dd; best = tg; }
+        }
+      }
+      if (best) { goal = {x: best.x, y: best.y}; }
+      else goal = {x: base.x + Math.cos(ang) * reach, y: base.y + Math.sin(ang) * reach};
+      td.tip.x += (goal.x - td.tip.x) * 0.16; td.tip.y += (goal.y - td.tip.y) * 0.16;
+      setTouched(td, best && Math.hypot(td.tip.x - best.x, td.tip.y - best.y) < 12 ? best : null);
+      // chain: pulled from the tip, then pinned to the spot
+      const P = td.pts, L = td.seg * Math.max(0.05, s) * (best ? Math.max(1, bd / td.len) : 1);
+      P[P.length - 1].x = td.tip.x; P[P.length - 1].y = td.tip.y;
+      for (let i = P.length - 2; i >= 0; i--) { const q = P[i + 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; }
+      P[0].x = base.x; P[0].y = base.y;
+      for (let i = 1; i < P.length; i++) { const q = P[i - 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; if (d > L) { p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; } }
+      // a wave travels out along the length so it snakes, strongest mid-way, calm at the base and where it touches
+      const Q = P.map((p, i) => {
+        if (!i || i === P.length - 1) return {x: p.x, y: p.y};
+        const f = i / (P.length - 1), q = P[i + 1], o = P[i - 1], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
+        const amp = (best ? 3 : 7) * Math.sin(Math.PI * f) * s;
+        const w = Math.sin(i * 0.85 - t * 5.2 * td.spd + td.wob) + 0.4 * Math.sin(i * 1.9 - t * 3.1 + td.wob * 2);
+        return {x: p.x - ty / tl * amp * w, y: p.y + tx / tl * amp * w};
+      });
+      g.strokeStyle = '#040404';
+      for (let i = 1; i < Q.length - 1; i++) {
+        const f = i / (Q.length - 1), a = i === 1 ? Q[0] : {x: (Q[i - 1].x + Q[i].x) / 2, y: (Q[i - 1].y + Q[i].y) / 2}, c = {x: (Q[i].x + Q[i + 1].x) / 2, y: (Q[i].y + Q[i + 1].y) / 2};
+        g.lineWidth = Math.max(0.5, td.w * Math.pow(1 - f, 0.8) * s + 0.4);
+        g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(Q[i].x, Q[i].y, i === Q.length - 2 ? Q[i + 1].x : c.x, i === Q.length - 2 ? Q[i + 1].y : c.y); g.stroke();
+      }
+    }
+    // the spot: a slightly unsteady drop with a wet highlight
+    if (R > 0.5) {
+      g.beginPath();
+      for (let i = 0; i <= 28; i++) {
+        const a = i / 28 * Math.PI * 2, rr = R * (1 + 0.07 * Math.sin(a * 3 + t * 3.1) + 0.05 * Math.sin(a * 5 - t * 4.3));
+        const px = ink.x + Math.cos(a) * rr, py = ink.y + Math.sin(a) * rr;
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.closePath(); g.fillStyle = '#030303'; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; g.stroke();
+      const hl = g.createRadialGradient(ink.x - R * 0.38, ink.y - R * 0.42, 0, ink.x - R * 0.38, ink.y - R * 0.42, R * 0.55);
+      hl.addColorStop(0, 'rgba(255,255,255,.32)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = hl; g.beginPath(); g.arc(ink.x - R * 0.38, ink.y - R * 0.42, R * 0.55, 0, Math.PI * 2); g.fill();
+    }
+    if (ink.ending && shrink <= 0) { ink.tendrils.forEach(td => setTouched(td, null)); ink = null; }
+  }
+  if (ink || inkTrail.length) inkRaf = requestAnimationFrame(inkFrame);
+  else g.clearRect(0, 0, innerWidth, innerHeight);
+}
+
 // ---------- Menu ----------
 function openMenu() {
   S.vibrate(20);
@@ -526,7 +658,9 @@ $('scrim').addEventListener('click', closeMenu);
 sheet.addEventListener('click', async e => {
   if (e.target.dataset && e.target.dataset.pack != null) { closeMenu(); S.setIconPack(e.target.dataset.pack); S.toast('Applying icons'); return; }
   const a = e.target.dataset && e.target.dataset.a; if (!a) return;
-  closeMenu();
+  closeMenu(); menuAction(a);
+});
+async function menuAction(a) {
   const p = pages[cur];
   if (a === 'pick') {
     if (S.version() < 2) { S.toast('Install the shell v2 APK to pick images'); return; }
@@ -556,7 +690,8 @@ sheet.addEventListener('click', async e => {
       `<hr><button data-pack="">None (grayscale only)${curPack ? '' : ' ✓'}</button>`;
     setTimeout(() => document.body.classList.add('menu'), 50);
   }
-});
+  if (settingsEl.classList.contains('on')) renderSettings();
+}
 
 // Scale a picked photo so it still covers the screen in either orientation
 async function shrink(file) {
@@ -873,6 +1008,18 @@ const SETTINGS = [
   ['tableDim', 'Wallpaper dim', 0, 90, 1, '%'],
 ];
 const setBody = $('setBody'), settingsEl = $('settings');
+function pageSettings() {
+  const p = pages[cur], many = pages.length > 1;
+  return `<div class="sgrp">Page ${cur + 1} of ${pages.length}</div><div class="sbtns col">
+      <button data-m="pick">Choose wallpaper for this page</button>
+      ${p.wp || p.src ? '<button data-m="clear">Use system wallpaper on this page</button>' : ''}
+      <button data-m="add">Add page</button>
+      ${many ? '<button data-m="del" class="danger">Delete this page</button>' : ''}</div>
+    <div class="sgrp">Launcher</div><div class="sbtns col">
+      <button data-m="packs">Icon pack</button>
+      <button data-m="system">Change system wallpaper</button>
+      <button data-m="setup">Launcher setup</button></div>`;
+}
 function renderSettings() {
   setBody.innerHTML = SETTINGS.map(r => {
     if (r.length === 1) return `<div class="sgrp">${r[0]}</div>`;
@@ -880,7 +1027,7 @@ function renderSettings() {
     if (a === 'color') return `<div class="srow"><label>${label}<i>${look[k]}</i></label><input type="color" data-k="${k}" value="${look[k]}"></div>`;
     if (a === 'image') return `<div class="srow"><label>${label}<i>${look.tableImg ? 'On' : 'Off'}</i></label><div class="sbtns"><button data-img="pick">Choose image</button><button data-img="clear">Remove</button></div></div>`;
     return `<div class="srow"><label>${label}<i>${look[k]}${unit}</i></label><input type="range" data-k="${k}" min="${a}" max="${b}" step="${step}" value="${look[k]}"></div>`;
-  }).join('') + `<div class="sgrp">Reset</div><div class="sbtns"><button data-reset="glass">Reset glass</button><button data-reset="bg">Reset background</button></div>`;
+  }).join('') + pageSettings() + `<div class="sgrp">Reset</div><div class="sbtns"><button data-reset="glass">Reset glass</button><button data-reset="bg">Reset background</button></div>`;
 }
 let rebuildT = 0;
 setBody.addEventListener('input', e => {
@@ -892,7 +1039,8 @@ setBody.addEventListener('input', e => {
   if (def[6]) { clearTimeout(rebuildT); rebuildT = setTimeout(rebuildGlass, 180); }
 });
 setBody.addEventListener('click', async e => {
-  const im = e.target.dataset.img, rs = e.target.dataset.reset;
+  const im = e.target.dataset.img, rs = e.target.dataset.reset, m = e.target.dataset.m;
+  if (m) { await menuAction(m); if (m !== 'packs') renderSettings(); return; }
   if (im === 'pick') { const f = $('tableFile'); f.value = ''; f.click(); }
   if (im === 'clear') { look.tableImg = false; saveLook(); delWp('table').catch(() => {}); if (tableUrl) URL.revokeObjectURL(tableUrl); tableUrl = ''; applyLook(); renderSettings(); }
   if (rs === 'glass') { Object.keys(LOOK_DEF).filter(k => !k.startsWith('table')).forEach(k => look[k] = LOOK_DEF[k]); saveLook(); applyLook(true); renderSettings(); }
