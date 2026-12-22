@@ -7,6 +7,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck{position:fixed;inset:0;perspective:2600px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
 #topFg .ficon{opacity:var(--bf,1)}
 #bdeck{position:absolute;z-index:3;display:none;transform-origin:0 0;perspective:1800px}
+#bbox,#blid{position:absolute;display:none;pointer-events:none}
+#bbox{z-index:2;background:url(wp/box_base.png) center/100% 100% no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#blid{z-index:4;perspective:700px}
+#blid .lc{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
+#blid .lf,#blid .lb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:center/100% 100% no-repeat}
+#blid .lf{background-image:url(wp/box_lid.png);filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
+#blid .lb{background-image:url(wp/box_lining.png);transform:rotateY(180deg)}
 #bdeck .bst{position:absolute;inset:0;background:center/100% 100% no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;
   box-shadow:0 1.5px 0 #2a3a66,0 3px 0 #22305a,0 4.5px 0 #1c284e,0 6px 0 #172142,0 7.5px 0 #121a36,0 12px 20px rgba(0,0,0,.55)}
 #bdeck .bcd{position:absolute;inset:0;transform-style:preserve-3d}
@@ -282,7 +289,7 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="bdeck"><div class="bst"></div><div class="bcd"><div class="ft"></div><div class="bk"></div></div></div><div id="binfo"><div class="sglass lg"></div><div id="bmeta"></div><div id="btext"></div></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="bbox"></div><div id="blid"><div class="lc"><div class="lf"></div><div class="lb"></div></div></div><div id="bdeck"><div class="bst"></div><div class="bcd"><div class="ft"></div><div class="bk"></div></div></div><div id="binfo"><div class="sglass lg"></div><div id="bmeta"></div><div id="btext"></div></div><div id="wlayer"></div><div id="study"><div class="sglass lg"></div><div id="smini"></div><div id="stog"><button data-r="0">Upright</button><button data-r="1">Reversed</button></div><div id="sinfo"></div><div id="stext"></div></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
@@ -654,13 +661,18 @@ function bPrep() {
   Object.assign(binfo.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
   paintFace(bcd.querySelector('.ft'), 0); paintFace(bcd.querySelector('.bk'), 0, true); paintFace(bdeck.querySelector('.bst'), 0, true);
   $('btext').style.top = (r.h * s + 22) + 'px';
-  bdeck._k = {pad, s, dx: r.w * (1 - s) - pad}; bReady = true;
+  // half the earlier size, set into an engraved wooden box in the top right
+  const s2 = s / 2, dw = r.w * s2, dh = r.h * s2, bw = dw / 0.89, bh = dh / 0.9315, bx = r.w - pad - bw, by = pad;
+  bdeck._k = {pad, s: s2, dx: bx + (bw - dw) / 2, dy: by + (bh - dh) / 2};
+  [$('bbox'), $('blid')].forEach(el => Object.assign(el.style, {left: r.x + bx + 'px', top: r.y + by + 'px', width: bw + 'px', height: bh + 'px'}));
+  bReady = true;
 }
 function setBlank(p) {
   const was = blankP; blankP = p;
   if (p > 0 && (!bReady || was === 0)) bPrep();
   const ez = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const a = ez(Math.min(1, p / 0.5)), b = ez(Math.max(0, (p - 0.5) / 0.5)), k = bdeck._k || {pad: 10, s: 0.45};
+  const cl = (v, a0, a1) => Math.max(0, Math.min(1, (v - a0) / (a1 - a0)));
+  const a = ez(cl(p, 0, 0.35)), b = ez(cl(p, 0.35, 0.75)), c = ez(cl(p, 0.78, 1)), o = cl(p, 0.6, 0.76), k = bdeck._k || {pad: 10, s: 0.23};
   const on = p > 0;
   bdeck.style.display = on ? 'block' : 'none'; binfo.style.display = 'none';
   under.style.visibility = on ? 'hidden' : '';
@@ -668,7 +680,13 @@ function setBlank(p) {
   // the card lifts a little as it turns over onto the deck
   bcd.style.transform = `translateZ(${Math.sin(a * Math.PI) * 60}px) rotateY(${-180 * a}deg)`;
   const sc = 1 - (1 - k.s) * b;
-  bdeck.style.transform = `translate(${(k.dx || 0) * b}px,${k.pad * b}px) scale(${sc})`;
+  bdeck.style.transform = `translate(${(k.dx || 0) * b}px,${(k.dy || 0) * b}px) scale(${sc * (1 - 0.02 * c)})`;
+  // the box is there as the deck comes down; then the lid swings over and shuts
+  const bb = $('bbox'), bl = $('blid');
+  bb.style.display = bl.style.display = on && o > 0 ? 'block' : 'none';
+  bb.style.opacity = bl.style.opacity = o;
+  bl.firstChild.style.transform = `rotateY(${-178 * (1 - c)}deg)`;
+  bl.style.zIndex = c > 0 ? 4 : 2;   // the open lid lies under the deck until it starts to close
   deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
   deck.classList.toggle('onBlank', p > 0.5);
 }
