@@ -8,6 +8,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #topFg .ficon{opacity:var(--bf,1)}
 #bdeck{position:absolute;z-index:3;display:none;transform-origin:0 0;perspective:1800px}
 #bbox,#blid{position:absolute;display:none;pointer-events:none}
+#topdock.drag,#topFg.drag,#topFg.open,#deck:has(#topFg.open) #topdock{z-index:6}
 #bbox{z-index:2;background:url(wp/box_base.png) center/100% 100% no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 #blid{z-index:4;perspective:700px}
 #blid .lc{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
@@ -593,7 +594,12 @@ deck.addEventListener('pointermove', e => {
       chaseTo(pFromY(e.clientY)); return;
     }
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-      if (((dx > 0 && cur === 0 && !blankP) || (dx < 0 && blankP >= 1)) && !dockOpen && !zoneOpen) { clearTimeout(lp); down.dir = 6; down.b0 = blankP; down.x = e.clientX - Math.sign(dx); down.lx = e.clientX; down.v = 0; return; }
+      if (dx < 0 && blankP >= 1 && lidShut()) {
+        clearTimeout(lp);
+        if (Date.now() - blockedAt < 2500) { blockedAt = 0; lidTo(0, 320); }
+        else { blockedAt = Date.now(); S.vibrate(6); down.dir = 2; return; }
+      }
+      if (((dx > 0 && cur === 0 && !blankP) || (dx < 0 && blankP >= 1)) && !dockOpen && !zoneOpen) { clearTimeout(lp); cancelAnimationFrame(lidRaf); if (blankP >= 1 && lidP) lidTo(0, 200); down.dir = 6; down.b0 = blankP; down.x = e.clientX - Math.sign(dx); down.lx = e.clientX; down.v = 0; return; }
       if (blankP) { down.dir = 2; return; }
     }
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
@@ -636,6 +642,7 @@ function release(e) {
   if (d.slot != null) return slotTap(d.slot);
   if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
   if (dockOpen) return collapseDock();
+  if (boxHit(d.x, d.y)) { if (lidShut()) { cancelAnimationFrame(lidRaf); lidTo(0, 450); S.vibrate(8); } else blankTo(0); return; }
   if (doubleTapOff(d.x, d.y)) return;
   if (blankP) return;
   if (numberHit(d.x, d.y)) return studyOpen(d.x, d.y);
@@ -672,7 +679,8 @@ function setBlank(p) {
   if (p > 0 && (!bReady || was === 0)) bPrep();
   const ez = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const cl = (v, a0, a1) => Math.max(0, Math.min(1, (v - a0) / (a1 - a0)));
-  const a = ez(cl(p, 0, 0.35)), b = ez(cl(p, 0.35, 0.75)), c = ez(cl(p, 0.78, 1)), o = cl(p, 0.6, 0.76), k = bdeck._k || {pad: 10, s: 0.23};
+  if (p < 1) lidSet(0);
+  const a = ez(cl(p, 0, 0.4)), b = ez(cl(p, 0.4, 1)), c = 0, o = cl(p, 0.65, 0.9), k = bdeck._k || {pad: 10, s: 0.23};
   const on = p > 0;
   bdeck.style.display = on ? 'block' : 'none'; binfo.style.display = 'none';
   under.style.visibility = on ? 'hidden' : '';
@@ -685,10 +693,32 @@ function setBlank(p) {
   const bb = $('bbox'), bl = $('blid');
   bb.style.display = bl.style.display = on && o > 0 ? 'block' : 'none';
   bb.style.opacity = bl.style.opacity = o;
-  bl.firstChild.style.transform = `rotateY(${-178 * (1 - c)}deg)`;
-  bl.style.zIndex = c > 0 ? 4 : 2;   // the open lid lies under the deck until it starts to close
   deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
   deck.classList.toggle('onBlank', p > 0.5);
+}
+// the lid: shuts by itself a moment after the deck is put away; tap the box to open it
+let lidP = 0, lidRaf = 0, blockedAt = 0;
+function lidSet(v) {
+  lidP = v;
+  const bl = $('blid'); bl.firstChild.style.transform = `rotateY(${-178 * (1 - v)}deg)`;
+  bl.style.zIndex = v > 0 ? 4 : 2;   // lying open it sits under the deck; swinging over, above it
+}
+function lidTo(to, dur, then) {
+  cancelAnimationFrame(lidRaf);
+  const from = lidP, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    lidSet(from + (to - from) * e);
+    if (k < 1) lidRaf = requestAnimationFrame(step);
+    else { if (to === 1) S.vibrate(14); if (then) then(); }
+  };
+  lidRaf = requestAnimationFrame(step);
+}
+const lidShut = () => lidP > 0.5;
+function boxHit(x, y) {
+  if (blankP < 1) return false;
+  const r = $('bbox').getBoundingClientRect();
+  return x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 12;
 }
 function bInfoFill() {
   const night = pages.some(q => q.card && q.rev), l = LOC;
@@ -710,7 +740,7 @@ function blankTo(target) {
   const step = now => {
     const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     setBlank(from + (target - from) * e);
-    if (k < 1) blankAnim = requestAnimationFrame(step); else { if (target !== from) S.vibrate(8); dockLayer('a', DP()); dockRows(); wPageChanged(); }
+    if (k < 1) blankAnim = requestAnimationFrame(step); else { if (target !== from) S.vibrate(8); dockLayer('a', DP()); dockRows(); wPageChanged(); if (target === 1 && !lidShut()) setTimeout(() => { if (blankP >= 1 && !(down && down.dir === 6)) lidTo(1, 1300); }, 350); }
   };
   blankAnim = requestAnimationFrame(step);
 }
