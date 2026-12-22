@@ -41,8 +41,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #topFg::before{content:"";position:absolute;left:50%;bottom:10px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.3)}
 #dbar{position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.3);pointer-events:none;z-index:1;transition:opacity .2s}
 #deck.drawerUp #dbar{opacity:0}
-#night{position:absolute;right:8px;top:calc((var(--thc,34px) - 30px) / 2);width:30px;height:30px;display:flex;align-items:center;justify-content:center;z-index:1}
-#night svg{width:20px;height:20px;stroke:rgba(255,255,255,.62);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #topdock.hot{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 0 24px rgba(255,255,255,.18)}
 .ficon{position:absolute;width:var(--ic,60px);height:var(--ic,60px);border-radius:50%;opacity:0;transform:scale(.6);
   transition:opacity .3s,transform .38s cubic-bezier(.3,1.4,.5,1)}
@@ -81,11 +79,19 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #drawer{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #dimmer{display:none}
 #dhead{flex:0 0 auto;padding:2px 12px 0}
-.lg{position:relative;isolation:isolate;background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
-  box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
+.lg{position:relative;isolation:isolate;--lx:var(--tx,0);--ly:var(--ty,0);background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
+  box-shadow:inset calc(1px - var(--lx,0) * 1.5px) calc(1px - var(--ly,0) * 1.5px) 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
 .glass.moving,#drawer.drag .glass,#drawer.anim .glass{-webkit-backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important;backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important}
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%,rgba(255,255,255,0) 70%,rgba(255,255,255,.05))}
+  background:radial-gradient(130% 90% at calc(30% + var(--lx,0) * 55%) calc(-10% + var(--ly,0) * 40%),rgba(255,255,255,.15),rgba(255,255,255,0) 62%),
+    radial-gradient(90% 60% at calc(70% - var(--lx,0) * 55%) calc(110% - var(--ly,0) * 40%),rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
+.ripw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.rip{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,0) 52%,rgba(255,255,255,.2) 64%,rgba(255,255,255,.05) 70%,rgba(255,255,255,0) 74%);
+  animation:rip .6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes rip{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
+#gear,#tabBtn,#search,#tabs{transition:transform .45s cubic-bezier(.3,1.7,.45,1)}
+#gear.press,#tabBtn.press,#search.press{transform:scale(.93);transition:transform .12s ease-out}
 #srow{display:flex;gap:10px;margin-top:6px}
 #search{flex:1;min-width:0}
 #gear{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
@@ -110,7 +116,8 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 .sbtns.col{flex-direction:column;gap:8px}
 .sbtns.col button{flex:none}
 .sbtns .danger{color:#ff8a80}
-#ink{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+#slime,#ink{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+#ink{z-index:41}
 .inked{filter:brightness(.62) saturate(.7);transform:scale(.93);transition:filter .12s,transform .12s}
 .sbtns button{flex:1;height:42px;border:0;border-radius:14px;color:#fff;font:inherit;font-size:14px;font-weight:600;background:rgba(255,255,255,.12)}
 #search{display:flex;align-items:center;gap:10px;height:46px;border-radius:23px;padding:0 16px}
@@ -118,7 +125,13 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #q{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 #q::placeholder{color:rgba(255,255,255,.45)}
 #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
-#tabs{display:flex;height:40px;border-radius:20px;margin-top:12px;padding:4px}
+#trow{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px}
+#tabs{display:flex;flex:1 1 0;min-width:0;height:40px;border-radius:20px;padding:4px;overflow:hidden;transition:flex-grow .35s cubic-bezier(.3,1.2,.4,1),opacity .25s,padding .35s}
+#tabBtn{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+#tabBtn svg{transition:transform .35s cubic-bezier(.3,1.4,.4,1)}
+#drawer.tcol #tabs{flex-grow:0;opacity:0;padding:0;pointer-events:none}
+#drawer.tcol #tabBtn svg{transform:rotate(180deg)}
+#drawer.tcol #top{display:none}
 #tabs button{flex:1;position:relative;z-index:2;background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:14px;font-weight:600;transition:color .25s}
 #tabs button.on{color:#fff}
 #thumb{position:absolute;z-index:1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:16px;background:rgba(255,255,255,.1);
@@ -163,7 +176,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       <input id="q" type="search" placeholder="Search apps" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     </label><button id="gear" class="lg glass" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-    <div id="tabs" class="lg glass"><div id="thumb" class="glass"></div><button data-t="freq">Frequent</button><button data-t="recent">Recent</button><button data-t="new">New</button></div>
+    <div id="trow"><div id="tabs" class="lg glass"><div id="thumb" class="glass"></div><button data-t="freq">Frequent</button><button data-t="recent">Recent</button><button data-t="new">New</button></div><button id="tabBtn" class="lg glass" aria-label="Collapse quick sorts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
     <div id="top" class="grid"></div>
     <div id="note" class="lg"><span></span><button></button></div>
     <div id="allhead"><span>All apps</span><button id="sortBtn" class="lg glass">Recent</button></div>
@@ -172,13 +185,13 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
   <div id="sortShade"></div>
   <div id="sortMenu" class="lg glass"></div>
 </div>
-</div></div><div id="topdock" class="lg glass"></div><div id="topFg"><div id="night"></div></div><div id="flip"><div id="flipFace"></div></div></div>
+</div></div><div id="topdock" class="lg glass"></div><div id="topFg"></div><div id="flip"><div id="flipFace"></div></div></div>
 <div id="settings"><div id="setHead"><b>Settings</b><button id="setDone">Done</button></div><div id="setBody"></div></div>
 <input id="tableFile" type="file" accept="image/*" hidden>
 <div id="trash" class="lg glass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7M6 7l1 12.2c.1.9.8 1.8 1.8 1.8h6.4c1 0 1.7-.9 1.8-1.8L18 7M10 11v6M14 11v6"/></svg></div>
 <div id="scrim"></div>
 <div id="sheet"></div>
-<canvas id="ink"></canvas>
+<canvas id="slime"></canvas><canvas id="ink"></canvas>
 <div id="dimmer"></div>
 <svg id="glassDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 <input id="file" type="file" accept="image/*" hidden>
@@ -202,6 +215,10 @@ const PRESET = 'rws-4';
 // Each card's art frame (left, top, right, bottom) as fractions of the card; the name box starts at the frame's bottom line
 const ARTF = [[0.0417, 0.0243, 0.9602, 0.9059], [0.0435, 0.0243, 0.9611, 0.9081], [0.0426, 0.0254, 0.9574, 0.9038], [0.0407, 0.0249, 0.9583, 0.9065], [0.0417, 0.0254, 0.9602, 0.9065], [0.0426, 0.0254, 0.9574, 0.9049], [0.0417, 0.0238, 0.9574, 0.9005], [0.0417, 0.0254, 0.9611, 0.9027], [0.0407, 0.0259, 0.9602, 0.9043], [0.0435, 0.0249, 0.9611, 0.9059], [0.0426, 0.0254, 0.9565, 0.9043], [0.0426, 0.0243, 0.9583, 0.9032], [0.0435, 0.0249, 0.9574, 0.9065], [0.0417, 0.0254, 0.9583, 0.9065], [0.0426, 0.0243, 0.9574, 0.9038], [0.0426, 0.0243, 0.9574, 0.9054], [0.0417, 0.0238, 0.9611, 0.9022], [0.0407, 0.0249, 0.9574, 0.9038], [0.0426, 0.0249, 0.9583, 0.9027], [0.0407, 0.0249, 0.9574, 0.9022], [0.0417, 0.0249, 0.9583, 0.9038], [0.0407, 0.0249, 0.9593, 0.9016]];
 const BOXF = ARTF.map(a => a[3]);
+// spots in each card's art for the ink hands to take hold of
+const DETAILS = [[[0.221,0.378],[0.87,0.273],[0.787,0.57],[0.475,0.704],[0.815,0.731],[0.407,0.412],[0.776,0.075],[0.675,0.444],[0.908,0.129],[0.263,0.664],[0.579,0.543],[0.718,0.15],[0.422,0.298],[0.667,0.745],[0.676,0.631],[0.73,0.358]],[[0.54,0.878],[0.488,0.539],[0.191,0.204],[0.527,0.333],[0.399,0.792],[0.659,0.738],[0.915,0.222],[0.695,0.464],[0.141,0.804],[0.291,0.265],[0.27,0.474],[0.699,0.875],[0.846,0.094],[0.926,0.865],[0.882,0.308],[0.285,0.583]],[[0.546,0.448],[0.448,0.225],[0.596,0.786],[0.122,0.415],[0.868,0.146],[0.219,0.49],[0.374,0.097],[0.372,0.863],[0.816,0.406],[0.644,0.258],[0.775,0.823],[0.698,0.125],[0.262,0.635],[0.313,0.38],[0.413,0.551],[0.724,0.577]],[[0.869,0.731],[0.534,0.734],[0.562,0.575],[0.694,0.623],[0.2,0.168],[0.445,0.309],[0.858,0.514],[0.438,0.497],[0.705,0.705],[0.615,0.404],[0.448,0.147],[0.334,0.195],[0.732,0.457],[0.092,0.225],[0.513,0.071],[0.228,0.769]],[[0.491,0.182],[0.415,0.263],[0.499,0.382],[0.154,0.482],[0.489,0.837],[0.227,0.392],[0.64,0.715],[0.273,0.761],[0.117,0.308],[0.104,0.838],[0.801,0.448],[0.581,0.269],[0.851,0.346],[0.236,0.645],[0.44,0.698],[0.268,0.557]],[[0.579,0.796],[0.232,0.761],[0.44,0.281],[0.739,0.829],[0.534,0.378],[0.924,0.795],[0.537,0.571],[0.861,0.885],[0.527,0.684],[0.202,0.325],[0.748,0.368],[0.524,0.112],[0.45,0.835],[0.163,0.859],[0.494,0.192],[0.773,0.228]],[[0.568,0.585],[0.249,0.098],[0.455,0.069],[0.344,0.16],[0.583,0.124],[0.39,0.246],[0.794,0.343],[0.25,0.458],[0.744,0.074],[0.494,0.501],[0.253,0.625],[0.75,0.498],[0.681,0.202],[0.762,0.617],[0.518,0.205],[0.152,0.285]],[[0.837,0.634],[0.756,0.776],[0.27,0.694],[0.183,0.775],[0.698,0.369],[0.711,0.694],[0.726,0.471],[0.664,0.843],[0.407,0.251],[0.526,0.142],[0.824,0.862],[0.219,0.262],[0.57,0.776],[0.457,0.069],[0.894,0.713],[0.758,0.226]],[[0.488,0.328],[0.341,0.445],[0.279,0.324],[0.533,0.078],[0.173,0.207],[0.486,0.428],[0.425,0.735],[0.278,0.621],[0.631,0.802],[0.241,0.802],[0.326,0.217],[0.548,0.517],[0.656,0.57],[0.75,0.678],[0.629,0.405],[0.255,0.53]],[[0.712,0.87],[0.353,0.847],[0.465,0.194],[0.171,0.225],[0.458,0.328],[0.11,0.871],[0.391,0.651],[0.499,0.876],[0.218,0.132],[0.291,0.334],[0.54,0.61],[0.386,0.516],[0.539,0.097],[0.389,0.119],[0.52,0.414],[0.628,0.683]],[[0.441,0.19],[0.187,0.174],[0.706,0.806],[0.314,0.818],[0.326,0.284],[0.564,0.832],[0.686,0.209],[0.088,0.883],[0.113,0.492],[0.83,0.863],[0.219,0.087],[0.901,0.773],[0.619,0.059],[0.185,0.718],[0.739,0.371],[0.489,0.311]],[[0.732,0.508],[0.511,0.389],[0.5,0.252],[0.519,0.05],[0.412,0.834],[0.149,0.853],[0.179,0.322],[0.769,0.601],[0.731,0.858],[0.885,0.831],[0.177,0.77],[0.127,0.174],[0.881,0.516],[0.325,0.596],[0.569,0.854],[0.84,0.405]],[[0.44,0.794],[0.731,0.15],[0.83,0.883],[0.394,0.706],[0.755,0.058],[0.873,0.21],[0.583,0.774],[0.389,0.261],[0.528,0.052],[0.381,0.16],[0.142,0.186],[0.507,0.424],[0.54,0.667],[0.353,0.577],[0.719,0.616],[0.436,0.508]],[[0.591,0.159],[0.688,0.34],[0.612,0.439],[0.382,0.512],[0.268,0.301],[0.781,0.188],[0.618,0.672],[0.208,0.815],[0.565,0.548],[0.444,0.406],[0.701,0.091],[0.154,0.247],[0.753,0.437],[0.529,0.859],[0.802,0.518],[0.261,0.716]],[[0.461,0.317],[0.461,0.132],[0.473,0.047],[0.619,0.245],[0.634,0.386],[0.304,0.469],[0.771,0.404],[0.747,0.645],[0.371,0.734],[0.295,0.378],[0.624,0.721],[0.894,0.491],[0.459,0.436],[0.351,0.623],[0.097,0.155],[0.15,0.583]],[[0.475,0.134],[0.483,0.042],[0.731,0.111],[0.299,0.217],[0.332,0.092],[0.757,0.315],[0.145,0.148],[0.697,0.212],[0.529,0.754],[0.899,0.063],[0.152,0.884],[0.304,0.712],[0.13,0.057],[0.178,0.596],[0.731,0.714],[0.918,0.316]],[[0.378,0.151],[0.089,0.393],[0.779,0.231],[0.773,0.079],[0.868,0.352],[0.568,0.159],[0.686,0.323],[0.326,0.285],[0.223,0.172],[0.18,0.705],[0.517,0.069],[0.922,0.224],[0.1,0.627],[0.302,0.08],[0.249,0.392],[0.805,0.674]],[[0.768,0.335],[0.185,0.465],[0.318,0.352],[0.798,0.235],[0.208,0.111],[0.514,0.072],[0.599,0.168],[0.158,0.246],[0.496,0.714],[0.84,0.536],[0.469,0.471],[0.903,0.444],[0.423,0.168],[0.518,0.813],[0.611,0.493],[0.794,0.112]],[[0.496,0.345],[0.658,0.106],[0.656,0.326],[0.419,0.069],[0.755,0.188],[0.344,0.149],[0.311,0.239],[0.515,0.189],[0.747,0.523],[0.842,0.345],[0.526,0.569],[0.239,0.47],[0.491,0.468],[0.173,0.544],[0.902,0.662],[0.718,0.442]],[[0.282,0.147],[0.45,0.189],[0.24,0.506],[0.669,0.108],[0.456,0.055],[0.809,0.188],[0.535,0.335],[0.633,0.679],[0.433,0.435],[0.102,0.429],[0.271,0.229],[0.752,0.306],[0.641,0.81],[0.474,0.751],[0.368,0.312],[0.817,0.551]],[[0.11,0.556],[0.686,0.552],[0.47,0.071],[0.438,0.416],[0.608,0.119],[0.456,0.514],[0.484,0.848],[0.264,0.381],[0.394,0.678],[0.833,0.363],[0.281,0.512],[0.134,0.647],[0.107,0.424],[0.524,0.63],[0.612,0.385],[0.876,0.565]],[[0.719,0.402],[0.262,0.401],[0.23,0.538],[0.766,0.539],[0.644,0.832],[0.209,0.317],[0.488,0.716],[0.456,0.152],[0.901,0.632],[0.333,0.824],[0.471,0.061],[0.131,0.226],[0.123,0.705],[0.381,0.355],[0.912,0.27],[0.181,0.883]]];
+// The Fool's sun (fractions of the card): the hidden day / night switch
+const SUN_AT = [0.895, 0.05, 0.14];
 // Corner radii of each card outline (TL, TR, BR, BL) at 1080px wide
 const RADII = [[42, 32, 41, 36], [32, 42, 34, 37], [40, 36, 38, 41], [38, 42, 43, 44], [32, 35, 39, 42], [44, 39, 37, 32], [33, 41, 38, 37], [42, 38, 34, 33], [39, 40, 44, 46], [44, 33, 38, 34], [39, 42, 37, 43], [34, 40, 39, 43], [43, 46, 42, 41], [35, 42, 41, 35], [37, 38, 39, 39], [35, 42, 32, 43], [44, 45, 38, 43], [44, 46, 38, 35], [40, 37, 43, 35], [39, 37, 41, 32], [40, 32, 38, 41], [37, 46, 32, 44]];
 const DECK = ["00_The_Fool","01_The_Magician","02_The_High_Priestess","03_The_Empress","04_The_Emperor","05_The_Hierophant","06_The_Lovers","07_The_Chariot","08_Strength","09_The_Hermit","10_Wheel_of_Fortune","11_Justice","12_The_Hanged_Man","13_Death","14_Temperance","15_The_Devil","16_The_Tower","17_The_Star","18_The_Moon","19_The_Sun","20_Judgement","21_The_World"];
@@ -412,7 +429,7 @@ deck.addEventListener('pointerdown', e => {
   const t = e.target && e.target.closest ? e.target : null;
   const sl = t && t.closest('.slot'), fi = t && t.closest('.ficon');
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
-    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, night: !!(t && t.closest('#night')), onBar: onDockBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg'))};
+    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, onBar: onDockBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg'))};
   deck.setPointerCapture(e.pointerId);
   lp = setTimeout(() => {
     if (!down || down.dir) return;
@@ -490,7 +507,6 @@ function release(e) {
   }
   const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
   if (d.dir === 5) { dockDragEnd(d.vy || 0); return; }
-  if (d.night) return toggleNight();
   if (d.onBar && tap && !d.inTop) return dockOpen ? collapseDock() : expandDock();
   if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
   if (!tap) { letGo(v); return; }
@@ -502,6 +518,7 @@ function release(e) {
   if (d.slot != null) return slotTap(d.slot);
   if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
   if (dockOpen) return collapseDock();
+  if (sunHit(d.x, d.y)) return toggleNight();
   if (nameBoxHit(d.x, d.y)) return toggleReverse();
   hiddenTap(d.x, d.y);
 }
@@ -510,130 +527,306 @@ deck.addEventListener('pointercancel', release);
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('resize', () => { if (!phase) idle(); });
 
-// ---------- Ink: hold anywhere off an app to put down a spot of ink that follows the finger ----------
+// ---------- Ink: hold anywhere off an app; a writhing spot of ink follows the finger and puts out small grasping hands ----------
+// Hands reach for things close by (icons, details in the card art, the camera, the clock and status icons), close into fists
+// on them, stretch when the spot is dragged away and snap into smoke. Hands that find nothing sink back and others come up.
+// Where the spot goes it leaves a wet liquid glass streak that bends what's under it, until the finger lifts and it dries.
 const inkC = $('ink'), inkG = inkC.getContext('2d');
-let ink = null, inkTrail = [], inkRaf = 0;
-const TRAIL_MS = 800;
+let ink = null, inkRaf = 0, inkSmoke = [], CUT = null;
+const INK_R = 32, ARMS = 5;
 function inkTargets() {
-  const out = [], add = (el, kind) => { const r = el.getBoundingClientRect(); if (r.width && r.height) out.push({el, x: r.x + r.width / 2, y: r.y + r.height / 2, kind}); };
-  document.querySelectorAll('#dockFg .slot:not(.vacant), #topFg .ficon, #night').forEach(el => add(el));
-  const r = rectFor(pages[cur]);
-  if (r.card) [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]].forEach(([x, y]) => out.push({el: null, x, y}));
+  const out = [], add = (x, y, el) => out.push({x, y, el, claimed: null});
+  document.querySelectorAll('#dockFg .slot:not(.vacant), #topFg .ficon').forEach(el => {
+    const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0 && r.top < innerHeight) add(r.x + r.width / 2, r.y + r.height / 2, el);
+  });
+  const p = pages[cur], r = rectFor(p);
+  if (r.card) {
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v]) => add(r.x + u * r.w, r.y + v * r.h, null));
+    const bi = boxIndex(p), pts = DETAILS[bi] || [], af = ARTF[bi];
+    pts.forEach(([u, v]) => {
+      // reversed cards have their art turned within its frame
+      if (p.rev && af && u > af[0] && u < af[2] && v > af[1] && v < af[3]) { u = af[0] + af[2] - u; v = af[1] + af[3] - v; }
+      add(r.x + u * r.w, r.y + v * r.h, null);
+    });
+  }
+  // the status bar: camera, clock, and the icons on the right
+  const sat = insetOf('--sat'), W = innerWidth, sal = insetOf('--sal'), sar = insetOf('--sar');
+  const cx = CUT ? (CUT[0] + CUT[2]) / 2 : W / 2, cy = CUT ? (CUT[1] + CUT[3]) / 2 : Math.max(10, sat / 2);
+  add(cx, cy, null);
+  [sal + 22, sal + 46].forEach(x => add(x, cy, null));
+  [W - sar - 22, W - sar - 48, W - sar - 72].forEach(x => add(x, cy, null));
   return out;
+}
+function newArm(now, a) {
+  return {a: a != null ? a : Math.random() * Math.PI * 2, len: 62 + Math.random() * 48, grow: 0, state: 'grow', born: now, idle: 1800 + Math.random() * 1800,
+    wob: Math.random() * 100, spd: 0.7 + Math.random() * 0.7, w: 4.6 + Math.random() * 1.4, open: 1, target: null,
+    tip: {x: ink.x, y: ink.y}, pts: Array.from({length: 13}, () => ({x: ink.x, y: ink.y}))};
 }
 function inkStart(x, y) {
   const d = devicePixelRatio || 2;
   inkC.width = Math.round(innerWidth * d); inkC.height = Math.round(innerHeight * d);
   inkG.setTransform(d, 0, 0, d, 0, 0);
-  const n = 6, tendrils = [];
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2 + Math.random() * 0.6, len = 46 + Math.random() * 46, segs = 14;
-    tendrils.push({a, len, segs, seg: len / segs, wob: Math.random() * 100, spd: 0.6 + Math.random() * 0.8,
-      w: 2.6 + Math.random() * 1.4, pts: Array.from({length: segs + 1}, () => ({x, y})), tip: {x, y}, touching: null});
-  }
-  ink = {x, y, r: 0, R: 13, born: performance.now(), out: 0, tendrils, targets: inkTargets(), lastTick: 0, ending: false};
-  inkTrail = [{x, y, t: performance.now()}];
+  const now = performance.now();
+  ink = {x, y, px: x, py: y, born: now, last: now, ending: false, arms: [], targets: inkTargets(), lastSpawn: 0, lastTick: 0};
+  for (let i = 0; i < ARMS; i++) { const a = newArm(now, i / ARMS * Math.PI * 2 + Math.random() * 0.8); a.born = now + i * 70; ink.arms.push(a); }
+  slime.begin(x, y);
   S.vibrate(20);
   if (!inkRaf) inkRaf = requestAnimationFrame(inkFrame);
 }
 function inkMove(x, y) {
   if (!ink) return;
+  slime.paint(ink.x, ink.y, x, y);
   ink.x = x; ink.y = y;
-  const l = inkTrail[inkTrail.length - 1];
-  if (!l || Math.hypot(x - l.x, y - l.y) > 3) inkTrail.push({x, y, t: performance.now()});
 }
-function inkEnd() { if (ink) { ink.ending = true; ink.endAt = performance.now(); } }
-function setTouched(t, tgt) {
-  if (t.touching === tgt) return;
-  if (t.touching && t.touching.el && !ink.tendrils.some(o => o !== t && o.touching === t.touching)) t.touching.el.classList.remove('inked');
-  t.touching = tgt;
-  if (tgt && tgt.el) {
-    tgt.el.classList.add('inked');
-    const now = performance.now(); if (now - ink.lastTick > 140) { ink.lastTick = now; S.vibrate(4); }
-  }
+function inkEnd() { if (ink) { ink.ending = true; ink.endAt = performance.now(); } slime.dry(); }
+function claim(arm, tg) {
+  arm.target = tg; tg.claimed = arm; arm.state = 'grab'; arm.grabAt = performance.now();
+  if (tg.el) tg.el.classList.add('inked');
+  const now = performance.now(); if (now - ink.lastTick > 90) { ink.lastTick = now; S.vibrate(7); }
+}
+function letGo(arm) {
+  const tg = arm.target; arm.target = null; if (!tg) return;
+  tg.claimed = null; if (tg.el && !ink.targets.some(o => o.el === tg.el && o.claimed)) tg.el.classList.remove('inked');
+}
+function smokeFrom(arm) {
+  arm.pts.forEach((p, i) => { if (i % 2) return; for (let k = 0; k < 2; k++) inkSmoke.push({x: p.x + (Math.random() - .5) * 4, y: p.y + (Math.random() - .5) * 4,
+    vx: (Math.random() - .5) * 0.03, vy: -0.015 - Math.random() * 0.03, r: 2 + Math.random() * 3, born: performance.now(), life: 650 + Math.random() * 500}); });
+  for (let k = 0; k < 6; k++) inkSmoke.push({x: arm.tip.x, y: arm.tip.y, vx: (Math.random() - .5) * 0.06, vy: -0.02 - Math.random() * 0.03, r: 3 + Math.random() * 3, born: performance.now(), life: 800 + Math.random() * 500});
+}
+// a small hand at the end of an arm: open and grasping, or a fist
+function drawHand(g, x, y, ang, hs, open, t, wob) {
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const P = (f, s) => [x + ca * f - sa * s, y + sa * f + ca * s];   // f along the arm, s across it
+  g.beginPath(); g.ellipse(x, y, hs * 0.5, hs * 0.42, ang, 0, Math.PI * 2); g.fill();
+  const fingers = [-0.42, -0.14, 0.14, 0.42];
+  g.lineCap = 'round';
+  fingers.forEach((o, k) => {
+    const spread = o * (0.6 + 0.7 * open), wig = 0.25 * Math.sin(t * 5 + k * 1.3 + wob);
+    const base = P(hs * 0.38, o * hs * 0.72), len = hs * (k === 1 || k === 2 ? 0.78 : 0.66) * (0.45 + 0.55 * open);
+    const a1 = ang + spread * 0.8, curl = (1 - open) * 2.0 + 0.35 + wig * open;
+    const m = [base[0] + Math.cos(a1) * len * 0.55, base[1] + Math.sin(a1) * len * 0.55];
+    const bend = a1 + curl * (k < 2 ? 0.55 : -0.55) + (1 - open) * (k < 2 ? 0.9 : -0.9);
+    const e = [m[0] + Math.cos(bend) * len * 0.5, m[1] + Math.sin(bend) * len * 0.5];
+    g.lineWidth = hs * 0.24; g.beginPath(); g.moveTo(base[0], base[1]); g.lineTo(m[0], m[1]); g.stroke();
+    g.lineWidth = hs * 0.18; g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(e[0], e[1]); g.stroke();
+  });
+  // thumb
+  const tb = P(hs * 0.05, -hs * 0.45), ta = ang - 1.0 - 0.5 * open + 0.15 * Math.sin(t * 4 + wob), tl = hs * 0.55 * (0.5 + 0.5 * open);
+  g.lineWidth = hs * 0.22; g.beginPath(); g.moveTo(tb[0], tb[1]); g.lineTo(tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl); g.stroke();
+  if (open < 0.5) { g.beginPath(); g.ellipse(P(hs * 0.42, 0)[0], P(hs * 0.42, 0)[1], hs * 0.36, hs * 0.5, ang, 0, Math.PI * 2); g.fill(); }
 }
 function inkFrame(now) {
   inkRaf = 0;
   const g = inkG; g.clearRect(0, 0, innerWidth, innerHeight);
-  // slime trail: a darker, wet glassy streak that fades quickly
-  while (inkTrail.length && now - inkTrail[0].t > TRAIL_MS) inkTrail.shift();
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  for (let i = 1; i < inkTrail.length; i++) {
-    const a = inkTrail[i - 1], b = inkTrail[i], k = 1 - (now - b.t) / TRAIL_MS; if (k <= 0) continue;
-    const e = k * k * (3 - 2 * k);
-    g.strokeStyle = `rgba(0,0,0,${0.22 * e})`; g.lineWidth = 24 * (0.55 + 0.45 * e);
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-    g.strokeStyle = `rgba(6,10,14,${0.12 * e})`; g.lineWidth = 13 * (0.55 + 0.45 * e);
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-    // wet sheen along one side of the streak
-    const nx = -(b.y - a.y), ny = b.x - a.x, nl = Math.hypot(nx, ny) || 1, o = 6 * (0.55 + 0.45 * e);
-    g.strokeStyle = `rgba(255,255,255,${0.24 * e})`; g.lineWidth = 1.8;
-    g.beginPath(); g.moveTo(a.x - nx / nl * o, a.y - ny / nl * o); g.lineTo(b.x - nx / nl * o, b.y - ny / nl * o); g.stroke();
-    g.strokeStyle = `rgba(255,255,255,${0.06 * e})`; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(a.x + nx / nl * o * 1.3, a.y + ny / nl * o * 1.3); g.lineTo(b.x + nx / nl * o * 1.3, b.y + ny / nl * o * 1.3); g.stroke();
-  }
+  const live = slime.frame(now);
   if (ink) {
+    const dt = Math.min(50, now - ink.last); ink.last = now;
     const t = (now - ink.born) / 1000;
-    const grow = Math.min(1, (now - ink.born) / 160), shrink = ink.ending ? Math.max(0, 1 - (now - ink.endAt) / 220) : 1;
-    const s = grow * shrink, R = ink.R * s;
-    // tendrils: wander, and reach for whatever is close by
-    for (const td of ink.tendrils) {
-      const base = {x: ink.x + Math.cos(td.a) * R * 0.7, y: ink.y + Math.sin(td.a) * R * 0.7};
-      td.a += 0.004 * Math.sin(t * 0.7 + td.wob);
-      let ang = td.a + 0.9 * Math.sin(t * td.spd + td.wob) + 0.35 * Math.sin(t * td.spd * 2.3 + td.wob * 1.7);
-      let reach = td.len * (0.75 + 0.25 * Math.sin(t * 1.3 + td.wob)) * s, goal = null;
-      let best = null, bd = 1e9;
-      for (const tg of ink.targets) {
-        const dd = Math.hypot(tg.x - ink.x, tg.y - ink.y);
-        if (dd < td.len * s + 34 && dd < bd && !ink.tendrils.some(o => o !== td && o.touching === tg)) {
-          const da = Math.atan2(tg.y - ink.y, tg.x - ink.x) - td.a, w = Math.cos(da);
-          if (w > 0.2) { bd = dd; best = tg; }
+    const grow = Math.min(1, (now - ink.born) / 180), shrink = ink.ending ? Math.max(0, 1 - (now - ink.endAt) / 260) : 1;
+    const s = grow * shrink, R = INK_R * s;
+    g.fillStyle = '#030303'; g.strokeStyle = '#030303'; g.lineJoin = 'round'; g.lineCap = 'round';
+    // keep a few hands out; when one sinks or snaps, another rises somewhere else
+    const alive = ink.arms.filter(a => a.state !== 'gone');
+    if (!ink.ending && alive.length < ARMS && now - ink.lastSpawn > 260) { ink.arms.push(newArm(now)); ink.lastSpawn = now; }
+    ink.arms = ink.arms.filter(a => a.state !== 'gone');
+    for (const arm of ink.arms) {
+      if (now < arm.born) continue;
+      const base = {x: ink.x + Math.cos(arm.a) * R * 0.78, y: ink.y + Math.sin(arm.a) * R * 0.78};
+      arm.a += 0.0006 * dt * Math.sin(t * 0.6 + arm.wob);
+      if (ink.ending && arm.state !== 'sink') { letGo(arm); arm.state = 'sink'; }
+      if (arm.state === 'grow') { arm.grow = Math.min(1, arm.grow + dt / 320); if (arm.grow >= 1) { arm.state = 'roam'; arm.roamAt = now; } }
+      if (arm.state === 'sink') { arm.grow -= dt / (ink.ending ? 220 : 420); if (arm.grow <= 0) { arm.state = 'gone'; continue; } }
+      let goal, stretch = 1, reach = arm.len;
+      if (arm.state === 'grab') {
+        const tg = arm.target; goal = {x: tg.x, y: tg.y};
+        const dist = Math.hypot(tg.x - base.x, tg.y - base.y); stretch = Math.max(1, dist / arm.len);
+        arm.open = Math.max(0, arm.open - dt / 140);
+        if (stretch > 3.1) {   // pulled too far: it snaps and goes up in smoke
+          smokeFrom(arm); letGo(arm); arm.state = 'gone'; S.vibrate(14); continue;
+        }
+      } else {
+        // reaching in and out, wandering, until something close is worth grabbing
+        arm.open = Math.min(1, arm.open + dt / 260);
+        reach = arm.len * (0.62 + 0.38 * Math.sin(t * arm.spd * 1.7 + arm.wob)) * arm.grow;
+        const ang = arm.a + 0.8 * Math.sin(t * arm.spd + arm.wob) + 0.3 * Math.sin(t * arm.spd * 2.4 + arm.wob * 1.7);
+        goal = {x: base.x + Math.cos(ang) * reach, y: base.y + Math.sin(ang) * reach};
+        if (arm.state === 'roam') {
+          let best = null, bd = 1e9;
+          for (const tg of ink.targets) {
+            if (tg.claimed) continue;
+            const dd = Math.hypot(tg.x - base.x, tg.y - base.y);
+            if (dd > arm.len * 1.25 || dd >= bd) continue;
+            const da = Math.atan2(tg.y - ink.y, tg.x - ink.x) - arm.a;
+            if (Math.cos(da) > 0.15) { bd = dd; best = tg; }
+          }
+          if (best) {
+            goal = {x: best.x, y: best.y};
+            if (Math.hypot(arm.tip.x - best.x, arm.tip.y - best.y) < 7) claim(arm, best);
+          }
+          if (now - arm.roamAt > arm.idle && arm.state === 'roam') arm.state = 'sink';
         }
       }
-      if (best) { goal = {x: best.x, y: best.y}; }
-      else goal = {x: base.x + Math.cos(ang) * reach, y: base.y + Math.sin(ang) * reach};
-      td.tip.x += (goal.x - td.tip.x) * 0.16; td.tip.y += (goal.y - td.tip.y) * 0.16;
-      setTouched(td, best && Math.hypot(td.tip.x - best.x, td.tip.y - best.y) < 12 ? best : null);
-      // chain: pulled from the tip, then pinned to the spot
-      const P = td.pts, L = td.seg * Math.max(0.05, s) * (best ? Math.max(1, bd / td.len) : 1);
-      P[P.length - 1].x = td.tip.x; P[P.length - 1].y = td.tip.y;
-      for (let i = P.length - 2; i >= 0; i--) { const q = P[i + 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; }
+      const k = arm.state === 'grab' ? 0.35 : 0.17;
+      arm.tip.x += (goal.x - arm.tip.x) * k; arm.tip.y += (goal.y - arm.tip.y) * k;
+      // chain: pulled from the hand, pinned to the spot
+      const P = arm.pts, n = P.length - 1;
+      const L = arm.state === 'grab' ? Math.hypot(arm.tip.x - base.x, arm.tip.y - base.y) / n * 1.02 : Math.max(0.3, reach / n);
+      P[n].x = arm.tip.x; P[n].y = arm.tip.y;
+      for (let i = n - 1; i >= 0; i--) { const q = P[i + 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; }
       P[0].x = base.x; P[0].y = base.y;
-      for (let i = 1; i < P.length; i++) { const q = P[i - 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; if (d > L) { p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; } }
-      // a wave travels out along the length so it snakes, strongest mid-way, calm at the base and where it touches
+      for (let i = 1; i <= n; i++) { const q = P[i - 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; if (d > L) { p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; } }
+      if (arm.state !== 'grab') { arm.tip.x = P[n].x; arm.tip.y = P[n].y; }
+      // a wave rolls along the arm; pulled taut it calms and thins
+      const taut = 1 / (stretch * stretch), sc = arm.grow * s;
       const Q = P.map((p, i) => {
-        if (!i || i === P.length - 1) return {x: p.x, y: p.y};
-        const f = i / (P.length - 1), q = P[i + 1], o = P[i - 1], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
-        const amp = (best ? 3 : 7) * Math.sin(Math.PI * f) * s;
-        const w = Math.sin(i * 0.85 - t * 5.2 * td.spd + td.wob) + 0.4 * Math.sin(i * 1.9 - t * 3.1 + td.wob * 2);
+        if (!i || i === n) return {x: p.x, y: p.y};
+        const f = i / n, q = P[i + 1], o = P[i - 1], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
+        const amp = 5.5 * Math.sin(Math.PI * f) * taut * sc;
+        const w = Math.sin(i * 0.8 - t * 5 * arm.spd + arm.wob) + 0.4 * Math.sin(i * 1.7 - t * 3 + arm.wob * 2);
         return {x: p.x - ty / tl * amp * w, y: p.y + tx / tl * amp * w};
       });
-      g.strokeStyle = '#040404';
-      for (let i = 1; i < Q.length - 1; i++) {
-        const f = i / (Q.length - 1), a = i === 1 ? Q[0] : {x: (Q[i - 1].x + Q[i].x) / 2, y: (Q[i - 1].y + Q[i].y) / 2}, c = {x: (Q[i].x + Q[i + 1].x) / 2, y: (Q[i].y + Q[i + 1].y) / 2};
-        g.lineWidth = Math.max(0.5, td.w * Math.pow(1 - f, 0.8) * s + 0.4);
-        g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(Q[i].x, Q[i].y, i === Q.length - 2 ? Q[i + 1].x : c.x, i === Q.length - 2 ? Q[i + 1].y : c.y); g.stroke();
+      const thick = arm.w * sc / Math.sqrt(stretch);
+      for (let i = 1; i < n; i++) {
+        const f = i / n, a = i === 1 ? Q[0] : {x: (Q[i - 1].x + Q[i].x) / 2, y: (Q[i - 1].y + Q[i].y) / 2};
+        const e = i === n - 1 ? Q[n] : {x: (Q[i].x + Q[i + 1].x) / 2, y: (Q[i].y + Q[i + 1].y) / 2};
+        g.lineWidth = Math.max(0.8, thick * (1 - 0.5 * f));
+        g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(Q[i].x, Q[i].y, e.x, e.y); g.stroke();
       }
+      const hs = 10 * sc;
+      if (hs > 1) drawHand(g, Q[n].x, Q[n].y, Math.atan2(Q[n].y - Q[n - 2].y, Q[n].x - Q[n - 2].x), hs, arm.open, t, arm.wob);
     }
-    // the spot: a slightly unsteady drop with a wet highlight
+    // the spot: a writhing disc, swelling where the arms leave it
     if (R > 0.5) {
       g.beginPath();
-      for (let i = 0; i <= 28; i++) {
-        const a = i / 28 * Math.PI * 2, rr = R * (1 + 0.07 * Math.sin(a * 3 + t * 3.1) + 0.05 * Math.sin(a * 5 - t * 4.3));
-        const px = ink.x + Math.cos(a) * rr, py = ink.y + Math.sin(a) * rr;
+      for (let i = 0; i <= 48; i++) {
+        const a = i / 48 * Math.PI * 2;
+        let rr = 1 + 0.06 * Math.sin(a * 3 + t * 2.3) + 0.045 * Math.sin(a * 5 - t * 3.7) + 0.03 * Math.sin(a * 8 + t * 5.1) + 0.02 * Math.sin(a * 13 - t * 7);
+        for (const arm of ink.arms) { if (now < arm.born) continue; let da = Math.atan2(Math.sin(a - arm.a), Math.cos(a - arm.a)); rr += 0.13 * arm.grow * Math.exp(-da * da / 0.05); }
+        const px = ink.x + Math.cos(a) * R * rr, py = ink.y + Math.sin(a) * R * rr;
         i ? g.lineTo(px, py) : g.moveTo(px, py);
       }
-      g.closePath(); g.fillStyle = '#030303'; g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1; g.stroke();
-      const hl = g.createRadialGradient(ink.x - R * 0.38, ink.y - R * 0.42, 0, ink.x - R * 0.38, ink.y - R * 0.42, R * 0.55);
-      hl.addColorStop(0, 'rgba(255,255,255,.32)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = hl; g.beginPath(); g.arc(ink.x - R * 0.38, ink.y - R * 0.42, R * 0.55, 0, Math.PI * 2); g.fill();
+      g.closePath();
+      const body = g.createRadialGradient(ink.x - R * 0.3, ink.y - R * 0.35, R * 0.1, ink.x, ink.y, R * 1.1);
+      body.addColorStop(0, '#16161a'); body.addColorStop(0.6, '#050506'); body.addColorStop(1, '#000');
+      g.fillStyle = body; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; g.stroke();
+      const hl = g.createRadialGradient(ink.x - R * 0.4, ink.y - R * 0.45, 0, ink.x - R * 0.4, ink.y - R * 0.45, R * 0.5);
+      hl.addColorStop(0, 'rgba(255,255,255,.26)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = hl; g.beginPath(); g.arc(ink.x - R * 0.4, ink.y - R * 0.45, R * 0.5, 0, Math.PI * 2); g.fill();
     }
-    if (ink.ending && shrink <= 0) { ink.tendrils.forEach(td => setTouched(td, null)); ink = null; }
+    if (ink.ending && shrink <= 0 && !ink.arms.length) { ink.targets.forEach(tg => tg.el && tg.el.classList.remove('inked')); ink = null; }
   }
-  if (ink || inkTrail.length) inkRaf = requestAnimationFrame(inkFrame);
+  // smoke from snapped arms
+  inkSmoke = inkSmoke.filter(p => now - p.born < p.life);
+  for (const p of inkSmoke) {
+    const k = (now - p.born) / p.life, r = p.r * (1 + k * 2.5);
+    p.x += p.vx * 16; p.y += p.vy * 16;
+    const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    gr.addColorStop(0, `rgba(0,0,0,${0.55 * (1 - k)})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
+  }
+  if (ink || inkSmoke.length || live) inkRaf = requestAnimationFrame(inkFrame);
   else g.clearRect(0, 0, innerWidth, innerHeight);
 }
+
+// The wet streak. Painted like a marker into a coverage mask (painting over a wet spot adds nothing),
+// then drawn in WebGL as thick liquid glass: the card under it is bent by the streak's own surface, darkened a little and lit.
+const slime = (() => {
+  const cv = $('slime'), MS = 0.25;   // mask scale
+  let gl = null, prog, texCard, texMask, texCmask, mask, mctx, blur, bctx, on = false, dryAt = 0, dirty = false, card = null, U = {};
+  const mk = document.createElement('canvas');
+  function init() {
+    gl = cv.getContext('webgl', {premultipliedAlpha: true, alpha: true, antialias: false});
+    if (!gl) return false;
+    const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0,1);}';
+    const fs = `precision mediump float;varying vec2 v;
+      uniform sampler2D M,C,K;uniform vec2 px;uniform vec4 cr;uniform vec2 scr;uniform float dry,hasC,hasK;uniform vec2 L;
+      float h(vec2 q){return texture2D(M,q).r;}
+      void main(){
+        float c=h(v);
+        float lo=.22+dry*.7, a=smoothstep(lo,lo+.12,c);
+        if(a<.003){gl_FragColor=vec4(0);return;}
+        vec2 g=vec2(h(v+vec2(px.x,0.))-h(v-vec2(px.x,0.)),h(v+vec2(0.,px.y))-h(v-vec2(0.,px.y)));
+        vec3 n=normalize(vec3(-g*16.,1.));
+        vec2 sp=v*scr+n.xy*26.*(1.-dry);           /* bent sample point, css px */
+        vec2 uv=(sp-cr.xy)/cr.zw;
+        float inC=hasC*step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
+        if(hasK>.5&&inC>.5)inC*=texture2D(K,uv).a;
+        vec3 col=mix(vec3(0.),texture2D(C,uv).rgb,inC);
+        float wet=.9;
+        col*=wet; col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12);
+        vec3 l=normalize(vec3(L,1.));
+        float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),14.)*.75;
+        float ed=length(n.xy), fres=smoothstep(.25,.85,ed);
+        float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
+        col=col*(1.-fres*.28)+vec3(sp1+fres*lit*.22);
+        float al=a*mix(.3,1.,inC);
+        gl_FragColor=vec4(col*al,al)*(1.-dry*dry);
+      }`;
+    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+    gl.useProgram(prog);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ['M', 'C', 'K', 'px', 'cr', 'scr', 'dry', 'hasC', 'hasK', 'L'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    const tex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    texMask = tex(0); texCard = tex(1); texCmask = tex(2);
+    gl.uniform1i(U.M, 0); gl.uniform1i(U.C, 1); gl.uniform1i(U.K, 2);
+    mask = document.createElement('canvas'); mctx = mask.getContext('2d');
+    blur = document.createElement('canvas'); bctx = blur.getContext('2d');
+    return true;
+  }
+  const loadImg = u => new Promise(r => { if (!u) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+  async function begin(x, y) {
+    if (!gl && !init()) return;
+    const d = Math.min(2, devicePixelRatio || 2);
+    cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
+    mask.width = blur.width = Math.ceil(innerWidth * MS); mask.height = blur.height = Math.ceil(innerHeight * MS);
+    mctx.fillStyle = '#000'; mctx.fillRect(0, 0, mask.width, mask.height);
+    on = true; dryAt = 0; dirty = true; paint(x, y, x, y);
+    const p = pages[cur], o = urls[p && p.id], r = rectFor(p);
+    card = null;
+    if (o && r.card) {
+      const [im, km] = await Promise.all([loadImg(p.rev && o.rev ? o.rev : o.img), loadImg(o.mask)]);
+      if (im) {
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texCard); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        if (km) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texCmask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, km); }
+        card = {r, k: !!km};
+      }
+    }
+  }
+  function paint(x0, y0, x1, y1) {
+    if (!gl || !on || dryAt) return;
+    mctx.strokeStyle = '#fff'; mctx.lineCap = 'round'; mctx.lineWidth = 2 * 24 * MS;
+    mctx.beginPath(); mctx.moveTo(x0 * MS, y0 * MS); mctx.lineTo(x1 * MS, y1 * MS); mctx.stroke();
+    dirty = true;
+  }
+  function dry() { if (on && !dryAt) dryAt = performance.now(); }
+  function frame(now) {
+    if (!gl || !on) return false;
+    const k = dryAt ? Math.min(1, (now - dryAt) / 750) : 0;
+    if (dirty) {
+      bctx.clearRect(0, 0, blur.width, blur.height); bctx.filter = 'blur(4px)'; bctx.drawImage(mask, 0, 0); bctx.filter = 'none';
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texMask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, blur);
+      dirty = false;
+    }
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U.px, 1 / blur.width, 1 / blur.height);
+    gl.uniform2f(U.scr, innerWidth, innerHeight);
+    const r = card ? card.r : {x: 0, y: 0, w: 1, h: 1};
+    gl.uniform4f(U.cr, r.x, r.y, r.w, r.h);
+    gl.uniform1f(U.hasC, card ? 1 : 0); gl.uniform1f(U.hasK, card && card.k ? 1 : 0);
+    gl.uniform1f(U.dry, k);
+    gl.uniform2f(U.L, -0.45 + tilt.x * 0.6, -0.6 + tilt.y * 0.6);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (k >= 1) { on = false; gl.clear(gl.COLOR_BUFFER_BIT); return false; }
+    return true;
+  }
+  return {begin, paint, dry, frame};
+})();
 
 // ---------- Menu ----------
 function openMenu() {
@@ -959,7 +1152,7 @@ window.onSizes = s => { sizes = typeof s === 'string' ? JSON.parse(s) : s; if (s
 window.onAppsChanged = () => { iconVer++; if (!drawerOpen) refreshData(); };
 
 // ---------- Look settings: glass and background ----------
-const LOOK_DEF = {tint: 42, tintColor: '#000000', frost: 26, panelBlur: 1.5, refract: 0, bezel: 16, rim: 28, sat: 160, bright: 72, radius: 30,
+const LOOK_DEF = {tilt: 60, tint: 42, tintColor: '#000000', frost: 26, panelBlur: 1.5, refract: 0, bezel: 16, rim: 28, sat: 160, bright: 72, radius: 30,
   table: '#000000', tableImg: false, tableDim: 30};
 let look = {...LOOK_DEF};
 try { const t = JSON.parse(localStorage.getItem('stray.look')); if (t) look = {...LOOK_DEF, ...t}; } catch (e) {}
@@ -992,6 +1185,7 @@ applyLook();
 
 const SETTINGS = [
   ['Glass'],
+  ['tilt', 'Tilt response', 0, 100, 1, '%'],
   ['tint', 'Tint strength', 0, 100, 1, '%'],
   ['tintColor', 'Tint color', 'color'],
   ['frost', 'Drawer frost', 0, 60, 1, 'px'],
@@ -1054,10 +1248,43 @@ $('tableFile').addEventListener('change', async () => {
     look.tableImg = true; saveLook(); applyLook(); renderSettings();
   } catch (e) { S.toast("Couldn't use that image"); }
 });
+// glass catches the light as the phone tilts, and ripples and gives under a touch
+const tilt = {x: 0, y: 0, tx: 0, ty: 0, raf: 0, seen: false};
+addEventListener('deviceorientation', e => {
+  if (e.gamma == null) return;
+  const k = (look.tilt ?? 60) / 100;
+  tilt.tx = Math.max(-1, Math.min(1, e.gamma / 30)) * k;
+  tilt.ty = Math.max(-1, Math.min(1, (e.beta - 50) / 30)) * k;
+  if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltStep);
+});
+function tiltStep() {
+  tilt.raf = 0;
+  tilt.x += (tilt.tx - tilt.x) * 0.18; tilt.y += (tilt.ty - tilt.y) * 0.18;
+  const st = document.documentElement.style, rx = Math.round(tilt.x * 50) / 50, ry = Math.round(tilt.y * 50) / 50;
+  if (rx !== tilt.lx || ry !== tilt.ly) { tilt.lx = rx; tilt.ly = ry; st.setProperty('--tx', rx); st.setProperty('--ty', ry); }
+  if (Math.abs(tilt.tx - tilt.x) > 0.01 || Math.abs(tilt.ty - tilt.y) > 0.01) tilt.raf = requestAnimationFrame(tiltStep);
+}
+function ripple(el, x, y) {
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  const w = document.createElement('div'); w.className = 'ripw';
+  const d = Math.max(140, Math.hypot(r.width, r.height) * 0.9), sp = document.createElement('div'); sp.className = 'rip';
+  sp.style.cssText = `width:${d}px;height:${d}px;left:${x - r.x - d / 2}px;top:${y - r.y - d / 2}px`;
+  w.appendChild(sp); el.appendChild(w); setTimeout(() => w.remove(), 650);
+}
+addEventListener('pointerdown', e => {
+  const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  let el = t.closest('#dockFg') ? $('dock') : t.closest('#topFg') ? $('topdock') : t.closest('.lg');
+  if (!el || el.id === 'drawer') return;
+  ripple(el, e.clientX, e.clientY);
+  if (/^(gear|tabBtn|search)$/.test(el.id)) { el.classList.add('press'); const up = () => { el.classList.remove('press'); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }
+}, true);
 function openSettings() { renderSettings(); settingsEl.classList.add('on'); }
 function closeSettings() { settingsEl.classList.remove('on'); }
 $('setDone').addEventListener('click', closeSettings);
 $('gear').addEventListener('click', openSettings);
+const TCOL = 'stray.tcol';
+try { if (localStorage.getItem(TCOL) === '1') drawer.classList.add('tcol'); } catch (e) {}
+$('tabBtn').addEventListener('click', () => { const c = drawer.classList.toggle('tcol'); S.vibrate(8); try { localStorage.setItem(TCOL, c ? '1' : '0'); } catch (e) {} });
 settingsEl.addEventListener('touchstart', e => e.stopPropagation(), {passive: true});
 
 // ---------- liquid glass refraction ----------
@@ -1210,16 +1437,21 @@ function dockDragEnd(vy) {
   if (open) S.vibrate(8);
 }
 // day / night: turns every card the same way, the one in view spins
+function sunHit(x, y) {
+  const p = pages[cur]; if (!p || !p.card || boxIndex(p) !== 0) return false;
+  const r = rectFor(p), af = ARTF[0]; let [u, v, rad] = SUN_AT;
+  if (p.rev) { u = af[0] + af[2] - u; v = af[1] + af[3] - v; }
+  return Math.hypot(x - (r.x + u * r.w), y - (r.y + v * r.h)) < rad * r.w;
+}
 var SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
 var MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>';
-function nightIcon() { const p = pages[cur], el = $('night'); if (el && SUN) el.innerHTML = p && p.rev ? MOON : SUN; }
+function nightIcon() {}
 function toggleNight() {
   if (spinning) return;
   const p = pages[cur], night = !(p && p.rev);
   pages.forEach(q => { if (q.card && q !== p) q.rev = night; });
   save(); S.vibrate(12);
   if (p && p.card && !!p.rev !== night) toggleReverse(); else idle();
-  $('night').innerHTML = night ? MOON : SUN;
 }
 function slotTap(n) {
   const a = appByKey(dockKey(cur, n));
@@ -1227,7 +1459,8 @@ function slotTap(n) {
   if (!dockOpen) return expandDock();
   pickSlot = {page: cur, n}; q.placeholder = 'Choose an app for this spot'; openDrawer();
 }
-window.onInsets = () => { if (!phase) idle(); };
+window.onInsets = j => { if (j && j.cut) CUT = j.cut; if (!phase) idle(); };
+try { if (SV() >= 7) { const j = JSON.parse(S.getInsets()); if (j.cut) CUT = j.cut; } } catch (e) {}
 sizeDock();
 
 // ---------- App menu ----------
