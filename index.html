@@ -5,7 +5,7 @@
 :root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif;color:#eee}
 #deck{position:fixed;inset:0;perspective:2600px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
-#topFg .ficon{opacity:var(--bf,1)}
+#topFg.open .ficon{opacity:var(--bf,1)}
 #bdeck{position:absolute;z-index:3;display:none;transform-origin:0 0;perspective:1800px}
 #bbox,#blid{position:absolute;display:none;pointer-events:none}
 #table{position:absolute;inset:0;z-index:1;display:none;pointer-events:none}
@@ -53,6 +53,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
   border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 0 18px rgba(255,255,255,.08),0 10px 16px rgba(0,0,0,.45)}
 #mT,#mB{position:absolute;display:none;z-index:5;pointer-events:none}
 #table>*{position:absolute}
+#table{will-change:opacity;contain:layout paint}
+#desk{inset:0;background:url(wp/desk.jpg) center/cover}
+#light{inset:0;pointer-events:none;z-index:9;background:radial-gradient(circle at var(--lx,15%) var(--ly,86%),rgba(255,170,80,.20),rgba(255,140,60,.08) 28%,transparent 55%),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%);mix-blend-mode:normal}
+#scroll{width:130px;height:34px;transform:rotate(-8deg);filter:drop-shadow(2px 5px 4px rgba(0,0,0,.55))}
+#d20{width:34px;height:34px;transform:rotate(14deg);filter:drop-shadow(2px 4px 3px rgba(0,0,0,.6))}
+#magnifier{width:120px;height:60px;transform:rotate(28deg);filter:drop-shadow(3px 7px 5px rgba(0,0,0,.5));z-index:3}
+#key{width:80px;height:26px;transform:rotate(-22deg);filter:drop-shadow(2px 4px 3px rgba(0,0,0,.55))}
+#crystals{width:50px;height:50px;filter:drop-shadow(2px 5px 4px rgba(0,0,0,.55))}
+#herb{width:70px;height:30px;transform:rotate(12deg);filter:drop-shadow(1px 3px 2px rgba(0,0,0,.5))}
+#stars{inset:0;pointer-events:none}#stars i{position:absolute;width:7px;height:7px;background:#e8c766;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.85}
+#runeW{width:54px;height:46px;pointer-events:auto}#runeW svg{width:100%;height:100%;filter:drop-shadow(2px 4px 4px rgba(0,0,0,.6))}
+#runeW .on{opacity:0;transition:opacity .5s}#runeW.lit .on{opacity:1}
+#pbb .flask{left:-26px;top:-46px;width:140px;height:150px}
 #underpage{width:176px;height:150px;transform:rotate(11deg);background:repeating-linear-gradient(transparent 0 15px,rgba(60,40,20,.18) 15px 16px) 0 26px/100% 100% no-repeat,linear-gradient(#ddd0ae,#c9b88f);
   clip-path:polygon(2% 3%,20% 0,46% 2%,70% 0,98% 3%,100% 30%,97% 58%,100% 88%,96% 100%,64% 97%,36% 100%,4% 98%,0 70%,3% 40%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));opacity:.92}
 #letter{width:182px;min-height:150px;padding:14px 16px 18px;transform:rotate(-4deg);background:
@@ -107,7 +120,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
   border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 0 40px rgba(255,255,255,.08)}
 #pbzoom.on .zb{transform:none}
 #pbzoom .zout{height:44px;padding:0 20px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:600}
-#topdock.drag,#topFg.drag,#topFg.open,#deck:has(#topFg.open) #topdock{z-index:6}
+#deck #topdock.drag,#deck.zoneUp #topdock{z-index:6}
+#deck #topFg.drag,#deck #topFg.open{z-index:7}
 #bbox{z-index:2;background:url(wp/box_base.png) center/100% 100% no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 #blid{z-index:4;perspective:700px}
 #blid .lc{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
@@ -1524,8 +1538,21 @@ function curvePts(p0, p1, p2, p3, n) { const out = []; for (let i = 0; i <= n; i
 const CORK = `<svg viewBox="0 0 28 20"><defs><linearGradient id="ck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b07a"/><stop offset=".5" stop-color="#b8874f"/><stop offset="1" stop-color="#7b5330"/></linearGradient></defs>
   <path d="M5 3h18l2 14H3z" fill="url(#ck)"/><ellipse cx="14" cy="3" rx="9" ry="2.4" fill="#caa06a" stroke="#8b6238" stroke-width=".6"/>
   <g fill="#6e4a26" opacity=".7"><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="12" r="1"/><circle cx="19" cy="7" r=".7"/><circle cx="12" cy="15" r=".7"/><circle cx="20" cy="14" r=".9"/><circle cx="7" cy="14" r=".6"/></g></svg>`;
-const TABLE_HTML = `<div id="cloth"></div>
-<div id="underpage"></div>
+const TABLE_HTML = `<div id="desk"></div><div id="cloth"></div>
+<div id="underpage"></div><div id="scroll"><svg viewBox="0 0 130 34"><defs><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0e2bd"/><stop offset=".55" stop-color="#d7c08e"/><stop offset="1" stop-color="#9b8255"/></linearGradient></defs>
+  <rect x="8" y="5" width="114" height="24" rx="11" fill="url(#scr)"/><ellipse cx="9" cy="17" rx="5" ry="12" fill="#e9d6a8" stroke="#a48a5a" stroke-width=".8"/><path d="M9 9 q4 8 0 16 M9 12 q2 5 0 10" fill="none" stroke="#a48a5a" stroke-width=".7"/>
+  <ellipse cx="121" cy="17" rx="5" ry="12" fill="#cdb684" stroke="#a48a5a" stroke-width=".8"/><rect x="58" y="3" width="10" height="28" fill="#7a1820"/><path d="M63 31 l-6 9 M63 31 l5 9" stroke="#7a1820" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+<div id="d20"><svg viewBox="0 0 40 40"><defs><linearGradient id="dd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5cc8"/><stop offset="1" stop-color="#3a1d63"/></linearGradient></defs>
+  <path d="M20 2 L36 11 L36 29 L20 38 L4 29 L4 11z" fill="url(#dd)" stroke="#24103d"/><path d="M20 2 L28 15 L12 15z M12 15 L28 15 L20 29z M4 11 L12 15 L4 29 M36 11 L28 15 L36 29 M20 29 L20 38 M12 15 L20 29 L4 29 M28 15 L20 29 L36 29" fill="none" stroke="#c6a6f2" stroke-width=".7" opacity=".75"/>
+  <path d="M12 15 L28 15 L20 29z" fill="rgba(255,255,255,.12)"/><text x="20" y="24.6" font-size="7.4" font-weight="700" text-anchor="middle" fill="#f4e8ff" font-family="Georgia,serif">20</text></svg></div>
+<div id="magnifier"><svg viewBox="0 0 120 60"><defs><radialGradient id="lens" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="rgba(255,255,255,.35)"/><stop offset=".6" stop-color="rgba(220,235,255,.08)"/><stop offset="1" stop-color="rgba(255,255,255,.25)"/></radialGradient><linearGradient id="hdl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a24"/><stop offset=".5" stop-color="#4a2a12"/><stop offset="1" stop-color="#2a170a"/></linearGradient></defs>
+  <rect x="52" y="24" width="64" height="12" rx="6" fill="url(#hdl)"/><rect x="50" y="23" width="8" height="14" rx="2" fill="#c9962e"/>
+  <circle cx="28" cy="30" r="26" fill="url(#lens)" stroke="#c9962e" stroke-width="5"/><circle cx="28" cy="30" r="23.5" fill="none" stroke="#7a5512" stroke-width="1"/><path d="M14 18 q8-8 18-7" stroke="rgba(255,255,255,.7)" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+<div id="key"><svg viewBox="0 0 80 26"><defs><linearGradient id="ky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d58e"/><stop offset="1" stop-color="#7a5512"/></linearGradient></defs>
+  <circle cx="12" cy="13" r="9" fill="none" stroke="url(#ky)" stroke-width="4"/><circle cx="12" cy="13" r="3" fill="none" stroke="url(#ky)" stroke-width="2"/><rect x="20" y="11" width="52" height="5" rx="2" fill="url(#ky)"/><path d="M62 16v7h4v-4h3v5h4v-8" fill="url(#ky)"/></svg></div>
+<div id="crystals"><svg viewBox="0 0 50 50"><path d="M14 44 L8 22 L16 6 L22 24z" fill="#5b3c99"/><path d="M16 6 L22 24 L14 44z" fill="#8f6ad6"/><path d="M22 44 L22 18 L32 4 L36 22 L30 44z" fill="#3b7d94"/><path d="M32 4 L36 22 L30 44 L28 22z" fill="#7cc6dc"/><path d="M30 44 L38 26 L46 30 L40 46z" fill="#5b3c99"/><path d="M38 26 L46 30 L42 36z" fill="#b59ae6"/><path d="M12 40 L22 46 L40 46" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="2"/></svg></div>
+<div id="herb"><svg viewBox="0 0 70 30"><path d="M2 24 Q30 16 68 6" stroke="#5e6b3a" stroke-width="1.6" fill="none"/>${[10, 20, 30, 40, 50, 60].map((x, i) => `<ellipse cx="${x}" cy="${21 - x * 0.24 + (i % 2 ? -5 : 5)}" rx="5" ry="2.4" transform="rotate(${i % 2 ? -35 : 25} ${x} ${21 - x * 0.24 + (i % 2 ? -5 : 5)})" fill="${i % 2 ? '#7f8f55' : '#6a7a46'}"/>`).join('')}</svg></div>
+<div id="stars"></div>
 <div id="letter"><b></b><p></p><svg class="seal" viewBox="0 0 60 60"><defs><radialGradient id="wx" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#9b1a24"/><stop offset=".6" stop-color="#6b0c15"/><stop offset="1" stop-color="#3c050b"/></radialGradient></defs>
   <path d="M30 4c6 0 9 3 14 5s9 6 10 12-1 9 1 14-3 11-8 14-9 6-16 6-12-3-16-6-8-8-8-14 3-9 2-15 5-11 10-13 6-3 11-3z" fill="url(#wx)"/>
   <circle cx="30" cy="30" r="17" fill="none" stroke="#4a0710" stroke-width="2"/><circle cx="30.6" cy="30.6" r="17" fill="none" stroke="#c4404c" stroke-width=".6" opacity=".6"/>
@@ -1554,7 +1581,13 @@ const TABLE_HTML = `<div id="cloth"></div>
   <path class="lip" d="M25.6 18.8l12 10-7 6V12.8l7 6-12 10" fill="none" stroke="#a4a7ac" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
   <path class="on" d="M25 18l12 10-7 6V12l7 6-12 10" fill="none" stroke="#7fd0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#rg)"/>
   <path class="on" d="M25 18l12 10-7 6V12l7 6-12 10" fill="none" stroke="#d8f2ff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div id="vial2"><svg viewBox="0 0 34 130"><rect x="2" y="5" width="30" height="7" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/><path d="M5 12v104a12 12 0 0 0 24 0V12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.38)" stroke-width="1.3"/><path d="M9 18v92" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/></svg></div>
+<div id="runeW"><svg viewBox="0 0 60 52"><path d="M6 16 L20 4 L42 3 L57 15 L55 37 L38 50 L16 49 L4 35z" fill="url(#stn)" stroke="#222428"/>
+  <g opacity=".25" fill="#1d1f22"><circle cx="15" cy="34" r="1.4"/><circle cx="46" cy="20" r="1.6"/><circle cx="30" cy="44" r="1"/></g>
+  <g fill="none" stroke-linecap="round"><g class="cut2" stroke="#1b1c1f" stroke-width="2.6"><path d="M17 22q13-11 26 0"/><path d="M21.5 28q8.5-7 17 0"/><path d="M26 34q4-3.4 8 0"/></g>
+  <g stroke="#a4a7ac" stroke-width=".7" opacity=".7" transform="translate(.6 .8)"><path d="M17 22q13-11 26 0"/><path d="M21.5 28q8.5-7 17 0"/><path d="M26 34q4-3.4 8 0"/></g>
+  <g class="on" stroke="#7fd0ff" stroke-width="2.4" filter="url(#rg)"><path d="M17 22q13-11 26 0"/><path d="M21.5 28q8.5-7 17 0"/><path d="M26 34q4-3.4 8 0"/></g>
+  <g class="on" stroke="#d8f2ff" stroke-width="1.2"><path d="M17 22q13-11 26 0"/><path d="M21.5 28q8.5-7 17 0"/><path d="M26 34q4-3.4 8 0"/></g></g>
+  <circle cx="30" cy="40" r="2.2" fill="#1b1c1f"/><circle class="on" cx="30" cy="40" r="2" fill="#d8f2ff"/></svg></div><div id="vial2"><svg viewBox="0 0 34 130"><rect x="2" y="5" width="30" height="7" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/><path d="M5 12v104a12 12 0 0 0 24 0V12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.38)" stroke-width="1.3"/><path d="M9 18v92" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/></svg></div>
 <div class="loosecork" id="cork2">${CORK}</div>
 <div id="watches"><div id="pw-gold" class="pw shut"></div><div id="pw-silver" class="pw front"></div><div id="wghost"></div></div>
 <div id="vial"><svg class="vg" viewBox="0 0 34 130"><rect x="2" y="5" width="30" height="7" rx="2" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.4)"/>
@@ -1571,12 +1604,17 @@ const TABLE_HTML = `<div id="cloth"></div>
   <circle cx="100" cy="100" r="22" fill="url(#stl)" stroke="#0b0c0e"/>
   ${[0, 120, 240].map(a => `<g transform="rotate(${a} 100 100)"><path d="M92 82 Q88 40 100 18 Q112 40 108 82z" fill="url(#stl)" stroke="#0b0c0e"/><path d="M100 18 q-14 -6 -16 6" fill="none" stroke="url(#stl)" stroke-width="5" stroke-linecap="round"/><path d="M95 78 Q92 44 100 24" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/></g>`).join('')}</svg></div>
 <div id="ball"><div class="haze"></div><img class="who" alt=""><div class="shine"></div></div>
-<div id="pbb"><svg class="flask" viewBox="0 0 160 100"><defs><radialGradient id="fg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="rgba(255,255,255,.34)"/><stop offset=".3" stop-color="rgba(255,255,255,.06)"/><stop offset=".8" stop-color="rgba(200,230,255,.05)"/><stop offset="1" stop-color="rgba(255,255,255,.22)"/></radialGradient></defs>
-  <path d="M86 40 L140 34 L140 66 L86 60" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.42)" stroke-width="1.4"/>
-  <rect x="136" y="31" width="9" height="38" rx="2" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.5)"/>
-  <circle cx="50" cy="50" r="44" fill="url(#fg)" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/>
-  <path d="M22 34 Q30 18 48 12" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><path d="M96 44 L132 40" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/>
-  <g transform="translate(143 39) rotate(90 0 0) translate(-11 -16) scale(.8)">${CORK.replace('<svg viewBox="0 0 28 20">', '<svg viewBox="0 0 28 20" width="28" height="20">')}</g></svg></div>`;
+<div id="pbb"><svg class="flask" viewBox="0 0 140 150"><defs>
+  <radialGradient id="fb" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="rgba(255,255,255,.38)"/><stop offset=".25" stop-color="rgba(220,240,255,.08)"/><stop offset=".75" stop-color="rgba(160,200,230,.06)"/><stop offset=".95" stop-color="rgba(255,255,255,.28)"/><stop offset="1" stop-color="rgba(255,255,255,.4)"/></radialGradient>
+  <linearGradient id="fn" x1="0" x2="1"><stop offset="0" stop-color="rgba(255,255,255,.35)"/><stop offset=".35" stop-color="rgba(255,255,255,.06)"/><stop offset=".8" stop-color="rgba(255,255,255,.04)"/><stop offset="1" stop-color="rgba(255,255,255,.3)"/></linearGradient></defs>
+  <ellipse cx="80" cy="128" rx="46" ry="12" fill="rgba(0,0,0,.35)"/>
+  <g><path d="M47 60 L28 18 L42 12 L60 54z" fill="url(#fn)" stroke="rgba(255,255,255,.5)" stroke-width="1.1"/><ellipse cx="35" cy="15" rx="9" ry="5" transform="rotate(-24 35 15)" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.6)"/>
+     <ellipse cx="35" cy="13" rx="7" ry="4" transform="rotate(-24 35 13)" fill="#b8874f"/><ellipse cx="35" cy="11.5" rx="7" ry="4" transform="rotate(-24 35 11.5)" fill="#d6ad76" stroke="#8b6238" stroke-width=".6"/></g>
+  <g><path d="M80 54 L98 12 L112 18 L93 60z" fill="url(#fn)" stroke="rgba(255,255,255,.5)" stroke-width="1.1"/><ellipse cx="105" cy="15" rx="9" ry="5" transform="rotate(24 105 15)" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.6)"/>
+     <ellipse cx="105" cy="13" rx="7" ry="4" transform="rotate(24 105 13)" fill="#b8874f"/><ellipse cx="105" cy="11.5" rx="7" ry="4" transform="rotate(24 105 11.5)" fill="#d6ad76" stroke="#8b6238" stroke-width=".6"/></g>
+  <circle cx="70" cy="90" r="44" fill="url(#fb)" stroke="rgba(255,255,255,.5)" stroke-width="1.3"/>
+  <path d="M40 74 Q48 56 66 50" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3.2" stroke-linecap="round"/><path d="M98 112 Q104 104 106 94" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="70" cy="58" rx="18" ry="5" fill="none" stroke="rgba(255,255,255,.3)"/></svg></div><div id="light"></div>`;
 
 $('table').innerHTML = TABLE_HTML;
 // ---------- The table: the leftmost page is a ragged cloth with things set on it ----------
@@ -1603,7 +1641,11 @@ function scenePrep() {
   P('ball', SC.ball.cx - 75, SC.ball.cy - 75); P('stand', SC.ball.cx - 85, SC.ball.cy - 85);
   P('candle', r.x + r.w * 0.13 - 37, r.y + r.h * 0.86 - 37);
   P('gyro', r.x + r.w * 0.86 - 33, r.y + r.h * 0.69 - 33);
-  P('rune', r.x + r.w * 0.85 - 27, r.y + r.h * 0.9 - 23);
+  P('rune', r.x + r.w * 0.79 - 27, r.y + r.h * 0.92 - 23); P('runeW', r.x + r.w * 0.93 - 27, r.y + r.h * 0.88 - 23);
+  P('scroll', r.x + r.w * 0.05, r.y + r.h * 0.29); P('d20', r.x + r.w * 0.5, r.y + r.h * 0.6); P('magnifier', r.x + r.w * 0.2, r.y + r.h * 0.5);
+  P('key', r.x + r.w * 0.66, r.y + r.h * 0.93); P('crystals', r.x + r.w * 0.86, r.y + r.h * 0.55); P('herb', r.x + r.w * 0.22, r.y + r.h * 0.76);
+  $('stars').innerHTML = [[.3, .2], [.62, .3], [.9, .42], [.08, .62], [.58, .7], [.33, .9]].map(([u, v]) => `<i style="left:${r.x + r.w * u}px;top:${r.y + r.h * v}px;transform:rotate(${(u * 97) % 45}deg)"></i>`).join('');
+  tableEl.style.setProperty('--lx', (r.x + r.w * 0.13) + 'px'); tableEl.style.setProperty('--ly', (r.y + r.h * 0.86) + 'px');
   // coins: a little stack and a few strays
   const C = [[.36, .56, 'g', 0], [.375, .555, 'g', 1], [.39, .55, 'g', 2], [.62, .64, 's', 0], [.29, .95, 'c', 0], [.56, .25, 'g', 0], [.73, .95, 's', 0]];
   $('coins').innerHTML = C.map(([u, v, m, k]) => coinSvg(r.x + r.w * u, r.y + r.h * v, m, k)).join('');
@@ -1814,6 +1856,7 @@ $('pbzoom').addEventListener('click', e => {
 $('inkwell').addEventListener('pointerdown', e => { if (!(down && down.ink)) e.stopPropagation(); });
 $('inkwell').addEventListener('click', () => { inkIdx = (inkIdx + 1) % INKS.length; try { localStorage.setItem('stray.inkwell', inkIdx); } catch (e) {} inkwellPaint(); S.vibrate(8); S.toast(INKS[inkIdx][1] + ' ink'); });
 // --- the candle: tap for the flashlight; hold, then pull up or down for a bigger or smaller flame and a brighter or dimmer screen ---
+const flameLevel = () => Math.round(1 + 254 * Math.pow(Math.max(0, (flame - 0.25) / 1.55), 2.2));
 let flame = 1; try { flame = +localStorage.getItem('stray.flame') || 1; } catch (e) {}
 const candle = $('candle'); candle.style.setProperty('--fs', flame);
 let cd = null;
@@ -1825,11 +1868,11 @@ candle.addEventListener('pointermove', e => {
   if (!cd || e.pointerId !== cd.id) return; cd.ly = e.clientY;
   if (!cd.held) { if (Math.abs(e.clientY - cd.y) > 10) { cd.moved = true; clearTimeout(cd.t); } return; }
   flame = Math.max(0.25, Math.min(1.8, cd.f - (e.clientY - cd.y) / 160)); candle.style.setProperty('--fs', flame.toFixed(3));
-  const now = Date.now(); if (SV() >= 9 && now - (cd.bt || 0) > 140) { cd.bt = now; S.setBrightness(Math.round(5 + (flame - 0.25) / 1.55 * 250), false); }
+  const now = Date.now(); if (SV() >= 9 && now - (cd.bt || 0) > 140) { cd.bt = now; S.setBrightness(flameLevel(), false); }
 });
 const candleUp = e => {
   if (!cd || e.pointerId !== cd.id) return; const d = cd; cd = null; clearTimeout(d.t);
-  if (d.held) { try { localStorage.setItem('stray.flame', flame); } catch (e) {} if (SV() >= 9) S.setBrightness(Math.round(5 + (flame - 0.25) / 1.55 * 250), false); return; }
+  if (d.held) { try { localStorage.setItem('stray.flame', flame); } catch (e) {} if (SV() >= 9) S.setBrightness(flameLevel(), false); return; }
   if (!d.moved && e.type === 'pointerup') { if (SV() < 9) return S.toast('Needs the app update'); const on = !S.getTorch(); S.setTorch(on); candle.classList.toggle('hot', on); S.vibrate(10); }
 };
 candle.addEventListener('pointerup', candleUp); candle.addEventListener('pointercancel', candleUp);
@@ -1838,9 +1881,12 @@ $('gyro').addEventListener('pointerdown', e => e.stopPropagation());
 $('gyro').addEventListener('click', () => { if (SV() < 11) return S.toast('Needs the app update'); const on = !S.getRotation(); S.setRotation(on); setTimeout(propState, 300); S.vibrate(10); });
 // --- the rune stone: Bluetooth. The carving glows while it's on ---
 $('rune').addEventListener('pointerdown', e => e.stopPropagation());
-$('rune').addEventListener('click', () => { if (SV() < 11) return S.toast('Needs the app update'); S.toggleBluetooth(); S.vibrate(10); setTimeout(propState, 1500); });
+$('rune').addEventListener('click', () => { if (SV() < 11) return S.toast('Needs the app update'); S.toggleBluetooth(); S.vibrate(10); setTimeout(propState, 2500); });
+$('runeW').addEventListener('pointerdown', e => e.stopPropagation());
+$('runeW').addEventListener('click', () => { if (SV() < 12) return S.toast('Needs the app update'); S.toggleWifi(); S.vibrate(10); setTimeout(propState, 3500); });
 function propState() {
   if (SV() >= 11) { $('gyro').classList.toggle('on', S.getRotation()); $('rune').classList.toggle('lit', S.getBluetooth()); }
+  if (SV() >= 12) $('runeW').classList.toggle('lit', S.getWifi());
   if (SV() >= 9) candle.classList.toggle('hot', S.getTorch());
 }
 // ---------- Card study: tap a card's number and it is set in a glass case with its notes ----------
@@ -3343,7 +3389,7 @@ function renderFree() {
     topFg.appendChild(img);
   });
 }
-function zoneSet(open) { zoneOpen = open; topFg.classList.toggle('open', open); [topEl2, topFg].forEach(e => e.classList.remove('drag')); settleGlass(topEl2); layoutTop(); }
+function zoneSet(open) { zoneOpen = open; deck.classList.toggle('zoneUp', open); topFg.classList.toggle('open', open); [topEl2, topFg].forEach(e => e.classList.remove('drag')); settleGlass(topEl2); layoutTop(); }
 function expandZone() { if (zoneOpen) return; S.vibrate(8); zoneSet(true); }
 function collapseZone() { if (!zoneOpen) return; S.vibrate(6); zoneSet(false); }
 // pulling the zone: its edge follows the finger
