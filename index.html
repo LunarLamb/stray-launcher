@@ -5,6 +5,7 @@
 :root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif;color:#eee}
 #deck{position:fixed;inset:0;perspective:2600px;perspective-origin:50% 50%;touch-action:none;overflow:hidden}
+#blank{position:fixed;inset:0;background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center;transform:translate3d(-100%,0,0);touch-action:none;will-change:transform}
 #deck.table{background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center}
 #under{z-index:1}
 #flip{z-index:3}
@@ -87,8 +88,8 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
     radial-gradient(90% 60% at calc(70% - var(--lx,0) * 55%) calc(110% - var(--ly,0) * 40%),rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
 .ripw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
 .rip{position:absolute;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,255,255,0) 52%,rgba(255,255,255,.2) 64%,rgba(255,255,255,.05) 70%,rgba(255,255,255,0) 74%);
-  animation:rip .6s cubic-bezier(.2,.7,.3,1) forwards}
+  background:radial-gradient(circle,rgba(255,255,255,0) 50%,rgba(255,255,255,.1) 62%,rgba(255,255,255,.03) 69%,rgba(255,255,255,0) 74%);
+  animation:rip 1.5s cubic-bezier(.25,.6,.3,1) forwards}
 @keyframes rip{from{transform:scale(.15);opacity:1}to{transform:scale(1);opacity:0}}
 #gear,#tabBtn,#search,#tabs{transition:transform .45s cubic-bezier(.3,1.7,.45,1)}
 #gear.press,#tabBtn.press,#search.press{transform:scale(.93);transition:transform .12s ease-out}
@@ -125,11 +126,11 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #q{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 #q::placeholder{color:rgba(255,255,255,.45)}
 #q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
-#trow{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px}
-#tabs{display:flex;flex:1 1 0;min-width:0;height:40px;border-radius:20px;padding:4px;overflow:hidden;transition:flex-grow .35s cubic-bezier(.3,1.2,.4,1),opacity .25s,padding .35s}
+#trow{max-height:52px;margin-top:12px;transition:max-height .35s cubic-bezier(.3,1,.4,1),margin-top .35s,opacity .25s}
+#tabs{display:flex;height:40px;border-radius:20px;padding:4px}
 #tabBtn{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
 #tabBtn svg{transition:transform .35s cubic-bezier(.3,1.4,.4,1)}
-#drawer.tcol #tabs{flex-grow:0;opacity:0;padding:0;pointer-events:none}
+#drawer.tcol #trow{max-height:0;margin-top:0;opacity:0;pointer-events:none}
 #drawer.tcol #tabBtn svg{transform:rotate(180deg)}
 #drawer.tcol #top{display:none}
 #tabs button{flex:1;position:relative;z-index:2;background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:14px;font-weight:600;transition:color .25s}
@@ -169,14 +170,14 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dbar"></div><div id="dockIn"><div id="drows"></div>
+<div id="blank"></div><div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dbar"></div><div id="dockIn"><div id="drows"></div>
 <div id="drawer">
   <div id="dhead">
     <div id="srow"><label id="search" class="lg glass">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       <input id="q" type="search" placeholder="Search apps" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-    </label><button id="gear" class="lg glass" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-    <div id="trow"><div id="tabs" class="lg glass"><div id="thumb" class="glass"></div><button data-t="freq">Frequent</button><button data-t="recent">Recent</button><button data-t="new">New</button></div><button id="tabBtn" class="lg glass" aria-label="Collapse quick sorts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
+    </label><button id="tabBtn" class="lg glass" aria-label="Collapse quick sorts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="gear" class="lg glass" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div id="trow"><div id="tabs" class="lg glass"><div id="thumb" class="glass"></div><button data-t="freq">Frequent</button><button data-t="recent">Recent</button><button data-t="new">New</button></div></div>
     <div id="top" class="grid"></div>
     <div id="note" class="lg"><span></span><button></button></div>
     <div id="allhead"><span>All apps</span><button id="sortBtn" class="lg glass">Recent</button></div>
@@ -443,6 +444,11 @@ deck.addEventListener('pointermove', e => {
   if (!down || e.pointerId !== down.id) return;
   down.cx = e.clientX; down.cy = e.clientY;
   if (down.ink) { inkMove(e.clientX, e.clientY); return; }
+  if (down.dir === 6) {
+    const dt = Math.max(1, e.timeStamp - down.lt);
+    down.v = 0.7 * down.v + 0.3 * ((e.clientX - down.lx) / dt); down.lx = e.clientX; down.lt = e.timeStamp; down.lwall = performance.now();
+    setBlank(Math.max(0, Math.min(1, (e.clientX - down.x) / innerWidth))); return;
+  }
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
   if (down.held) {
     if (!appDrag && Math.hypot(e.clientX - down.held.hx, e.clientY - down.held.hy) > 10) startDrag(down.held.key, down.held.src, e.clientX, e.clientY);
@@ -481,6 +487,9 @@ deck.addEventListener('pointermove', e => {
       chaseTo(pFromY(e.clientY)); return;
     }
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx > 0 && cur === 0 && !dockOpen && !zoneOpen) { clearTimeout(lp); down.dir = 6; down.x = e.clientX - 1; down.lx = e.clientX; down.v = 0; return; }
+    }
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
       down.dir = dx < 0 ? 1 : -1;
       if (!begin(down.dir)) down.dir = 2;
       else down.x = e.clientX - (dx < 0 ? -1 : 1);   // start the turn from here so the card doesn't jump
@@ -507,6 +516,7 @@ function release(e) {
   }
   const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
   if (d.dir === 5) { dockDragEnd(d.vy || 0); return; }
+  if (d.dir === 6) { blankTo(v > 0.3 || (v > -0.3 && blankP > 0.4) ? 1 : 0); return; }
   if (d.onBar && tap && !d.inTop) return dockOpen ? collapseDock() : expandDock();
   if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
   if (!tap) { letGo(v); return; }
@@ -527,20 +537,64 @@ deck.addEventListener('pointercancel', release);
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('resize', () => { if (!phase) idle(); });
 
+// ---------- Blank page: left of home, off the deck entirely ----------
+const blank = $('blank');
+let blankP = 0, blankAnim = 0;
+function setBlank(p) {
+  blankP = p;
+  deck.style.transform = p ? `translate3d(${p * innerWidth}px,0,0)` : '';
+  blank.style.transform = `translate3d(${(p - 1) * 100}%,0,0)`;
+}
+function blankTo(target) {
+  cancelAnimationFrame(blankAnim);
+  const from = blankP, t0 = performance.now(), dur = 260 + 220 * Math.abs(target - from);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    setBlank(from + (target - from) * e);
+    if (k < 1) blankAnim = requestAnimationFrame(step); else if (target && from < 1) S.vibrate(8);
+  };
+  blankAnim = requestAnimationFrame(step);
+}
+let bdown = null, blp = 0;
+blank.addEventListener('pointerdown', e => {
+  if (bdown) return;
+  cancelAnimationFrame(blankAnim);
+  bdown = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0};
+  blank.setPointerCapture(e.pointerId);
+  blp = setTimeout(() => { if (bdown && !bdown.dir) { bdown.ink = true; inkStart(bdown.x, bdown.y); } }, 450);
+});
+blank.addEventListener('pointermove', e => {
+  const b = bdown; if (!b || e.pointerId !== b.id) return;
+  if (b.ink) return inkMove(e.clientX, e.clientY);
+  const dx = e.clientX - b.x, dy = e.clientY - b.y;
+  if (!b.dir && Math.hypot(dx, dy) > 10) { clearTimeout(blp); b.dir = Math.abs(dx) > Math.abs(dy) && dx < 0 ? 1 : 2; b.x = e.clientX + 1; }
+  if (b.dir === 1) {
+    const dt = Math.max(1, e.timeStamp - b.lt); b.v = 0.7 * b.v + 0.3 * ((e.clientX - b.lx) / dt); b.lx = e.clientX; b.lt = e.timeStamp; b.lwall = performance.now();
+    setBlank(Math.max(0, Math.min(1, 1 + (e.clientX - b.x) / innerWidth)));
+  }
+});
+const blankUp = e => {
+  const b = bdown; if (!b || e.pointerId !== b.id) return; bdown = null; clearTimeout(blp);
+  if (b.ink) return inkEnd();
+  if (b.dir === 1) { const v = performance.now() - (b.lwall || 0) > 90 ? 0 : b.v; blankTo(v < -0.3 || (v < 0.3 && blankP < 0.6) ? 0 : 1); }
+};
+blank.addEventListener('pointerup', blankUp); blank.addEventListener('pointercancel', blankUp);
+
 // ---------- Ink: hold anywhere off an app; a writhing spot of ink follows the finger and puts out small grasping hands ----------
 // Hands reach for things close by (icons, details in the card art, the camera, the clock and status icons), close into fists
 // on them, stretch when the spot is dragged away and snap into smoke. Hands that find nothing sink back and others come up.
 // Where the spot goes it leaves a wet liquid glass streak that bends what's under it, until the finger lifts and it dries.
 const inkC = $('ink'), inkG = inkC.getContext('2d');
 let ink = null, inkRaf = 0, inkSmoke = [], CUT = null;
-const INK_R = 32, ARMS = 5;
+const INK_R = 32, ARMS = 6, INCH = 150;   // about an inch on this screen
 function inkTargets() {
   const out = [], add = (x, y, el) => out.push({x, y, el, claimed: null});
-  document.querySelectorAll('#dockFg .slot:not(.vacant), #topFg .ficon').forEach(el => {
+  const onDeck = blankP < 0.5;
+  if (onDeck) document.querySelectorAll('#dockFg .slot:not(.vacant), #topFg .ficon').forEach(el => {
     const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0 && r.top < innerHeight) add(r.x + r.width / 2, r.y + r.height / 2, el);
   });
   const p = pages[cur], r = rectFor(p);
-  if (r.card) {
+  if (onDeck && r.card) {
     [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v]) => add(r.x + u * r.w, r.y + v * r.h, null));
     const bi = boxIndex(p), pts = DETAILS[bi] || [], af = ARTF[bi];
     pts.forEach(([u, v]) => {
@@ -558,7 +612,7 @@ function inkTargets() {
   return out;
 }
 function newArm(now, a) {
-  return {a: a != null ? a : Math.random() * Math.PI * 2, len: 62 + Math.random() * 48, grow: 0, state: 'grow', born: now, idle: 1800 + Math.random() * 1800,
+  return {a: a != null ? a : Math.random() * Math.PI * 2, len: 34 + Math.random() * 24, grow: 0, state: 'grow', born: now, idle: 1800 + Math.random() * 1800,
     wob: Math.random() * 100, spd: 0.7 + Math.random() * 0.7, w: 4.6 + Math.random() * 1.4, open: 1, target: null,
     tip: {x: ink.x, y: ink.y}, pts: Array.from({length: 13}, () => ({x: ink.x, y: ink.y}))};
 }
@@ -584,7 +638,7 @@ function claim(arm, tg) {
   if (tg.el) tg.el.classList.add('inked');
   const now = performance.now(); if (now - ink.lastTick > 90) { ink.lastTick = now; S.vibrate(7); }
 }
-function letGo(arm) {
+function armLetGo(arm) {
   const tg = arm.target; arm.target = null; if (!tg) return;
   tg.claimed = null; if (tg.el && !ink.targets.some(o => o.el === tg.el && o.claimed)) tg.el.classList.remove('inked');
 }
@@ -593,27 +647,36 @@ function smokeFrom(arm) {
     vx: (Math.random() - .5) * 0.03, vy: -0.015 - Math.random() * 0.03, r: 2 + Math.random() * 3, born: performance.now(), life: 650 + Math.random() * 500}); });
   for (let k = 0; k < 6; k++) inkSmoke.push({x: arm.tip.x, y: arm.tip.y, vx: (Math.random() - .5) * 0.06, vy: -0.02 - Math.random() * 0.03, r: 3 + Math.random() * 3, born: performance.now(), life: 800 + Math.random() * 500});
 }
-// a small hand at the end of an arm: open and grasping, or a fist
-function drawHand(g, x, y, ang, hs, open, t, wob) {
+// a hand at the end of an arm, drawn as one flat shadow silhouette: a palm flaring out of the wrist into
+// hooked, pointed fingers with webbing between them. Closing, the fingers fold in to a spiky knot.
+function drawHand(g, x, y, ang, hs, open, t, wob, ww) {
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const P = (f, s) => [x + ca * f - sa * s, y + sa * f + ca * s];   // f along the arm, s across it
-  g.beginPath(); g.ellipse(x, y, hs * 0.5, hs * 0.42, ang, 0, Math.PI * 2); g.fill();
-  const fingers = [-0.42, -0.14, 0.14, 0.42];
-  g.lineCap = 'round';
-  fingers.forEach((o, k) => {
-    const spread = o * (0.6 + 0.7 * open), wig = 0.25 * Math.sin(t * 5 + k * 1.3 + wob);
-    const base = P(hs * 0.38, o * hs * 0.72), len = hs * (k === 1 || k === 2 ? 0.78 : 0.66) * (0.45 + 0.55 * open);
-    const a1 = ang + spread * 0.8, curl = (1 - open) * 2.0 + 0.35 + wig * open;
-    const m = [base[0] + Math.cos(a1) * len * 0.55, base[1] + Math.sin(a1) * len * 0.55];
-    const bend = a1 + curl * (k < 2 ? 0.55 : -0.55) + (1 - open) * (k < 2 ? 0.9 : -0.9);
-    const e = [m[0] + Math.cos(bend) * len * 0.5, m[1] + Math.sin(bend) * len * 0.5];
-    g.lineWidth = hs * 0.24; g.beginPath(); g.moveTo(base[0], base[1]); g.lineTo(m[0], m[1]); g.stroke();
-    g.lineWidth = hs * 0.18; g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(e[0], e[1]); g.stroke();
-  });
-  // thumb
-  const tb = P(hs * 0.05, -hs * 0.45), ta = ang - 1.0 - 0.5 * open + 0.15 * Math.sin(t * 4 + wob), tl = hs * 0.55 * (0.5 + 0.5 * open);
-  g.lineWidth = hs * 0.22; g.beginPath(); g.moveTo(tb[0], tb[1]); g.lineTo(tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl); g.stroke();
-  if (open < 0.5) { g.beginPath(); g.ellipse(P(hs * 0.42, 0)[0], P(hs * 0.42, 0)[1], hs * 0.36, hs * 0.5, ang, 0, Math.PI * 2); g.fill(); }
+  const pw = hs * (0.72 + 0.48 * open), pl = hs * 0.38;
+  const wl = P(0, -ww / 2), wr = P(0, ww / 2), cl = P(pl, -pw / 2), cr = P(pl, pw / 2);
+  g.beginPath(); g.moveTo(wl[0], wl[1]);
+  g.quadraticCurveTo(...P(pl * 0.4, -pw * 0.28), cl[0], cl[1]);
+  // thumb hooks off the left side
+  const ta = ang - 1.15 * open - 0.35 + 0.15 * Math.sin(t * 3.4 + wob), tl = hs * (0.28 + 0.34 * open);
+  const tb = P(pl * 0.55, -pw * 0.45), tt = [tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl];
+  g.lineTo(tb[0], tb[1]); g.quadraticCurveTo(tb[0] + Math.cos(ta + 0.5) * tl * 0.6, tb[1] + Math.sin(ta + 0.5) * tl * 0.6, tt[0], tt[1]);
+  g.lineTo(...P(pl * 0.85, -pw * 0.42));
+  const N = 4;
+  for (let k = 0; k < N; k++) {
+    const u = (k + 0.5) / N - 0.5, wig = 0.22 * Math.sin(t * 4.2 + k * 1.7 + wob) * open;
+    const dir = ang + u * (0.4 + 1.5 * open) + wig + (1 - open) * -u * 0.6;
+    const len = hs * (0.3 + 0.55 * open) * (1 - Math.abs(u) * 0.3);
+    const hook = (0.35 + 1.1 * (1 - open)) * (u < 0 ? -1 : 1) * 0.5 + 0.25 * Math.sin(t * 2.6 + k + wob);
+    const b0 = P(pl, (u - 0.5 / N) * pw), b1 = P(pl, (u + 0.5 / N) * pw);
+    const bm = [(b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2], tip = [bm[0] + Math.cos(dir) * len, bm[1] + Math.sin(dir) * len];
+    const ctl = [bm[0] + Math.cos(dir + hook) * len * 0.62, bm[1] + Math.sin(dir + hook) * len * 0.62];
+    if (k) g.lineTo(b0[0] + (bm[0] - b0[0]) * 0.2 + Math.cos(ang) * -hs * 0.04, b0[1] + (bm[1] - b0[1]) * 0.2 + Math.sin(ang) * -hs * 0.04);   // web notch
+    g.quadraticCurveTo(ctl[0] - Math.sin(dir) * len * 0.12, ctl[1] + Math.cos(dir) * len * 0.12, tip[0], tip[1]);
+    g.quadraticCurveTo(ctl[0] + Math.sin(dir) * len * 0.12, ctl[1] - Math.cos(dir) * len * 0.12, b1[0], b1[1]);
+  }
+  g.lineTo(cr[0], cr[1]);
+  g.quadraticCurveTo(...P(pl * 0.4, pw * 0.28), wr[0], wr[1]);
+  g.closePath(); g.fill();
 }
 function inkFrame(now) {
   inkRaf = 0;
@@ -633,7 +696,7 @@ function inkFrame(now) {
       if (now < arm.born) continue;
       const base = {x: ink.x + Math.cos(arm.a) * R * 0.78, y: ink.y + Math.sin(arm.a) * R * 0.78};
       arm.a += 0.0006 * dt * Math.sin(t * 0.6 + arm.wob);
-      if (ink.ending && arm.state !== 'sink') { letGo(arm); arm.state = 'sink'; }
+      if (ink.ending && arm.state !== 'sink') { armLetGo(arm); arm.state = 'sink'; }
       if (arm.state === 'grow') { arm.grow = Math.min(1, arm.grow + dt / 320); if (arm.grow >= 1) { arm.state = 'roam'; arm.roamAt = now; } }
       if (arm.state === 'sink') { arm.grow -= dt / (ink.ending ? 220 : 420); if (arm.grow <= 0) { arm.state = 'gone'; continue; } }
       let goal, stretch = 1, reach = arm.len;
@@ -641,8 +704,8 @@ function inkFrame(now) {
         const tg = arm.target; goal = {x: tg.x, y: tg.y};
         const dist = Math.hypot(tg.x - base.x, tg.y - base.y); stretch = Math.max(1, dist / arm.len);
         arm.open = Math.max(0, arm.open - dt / 140);
-        if (stretch > 3.1) {   // pulled too far: it snaps and goes up in smoke
-          smokeFrom(arm); letGo(arm); arm.state = 'gone'; S.vibrate(14); continue;
+        if (Math.hypot(tg.x - ink.x, tg.y - ink.y) > INCH) {   // pulled too far: it snaps and goes up in smoke
+          smokeFrom(arm); armLetGo(arm); arm.state = 'gone'; S.vibrate(14); continue;
         }
       } else {
         // reaching in and out, wandering, until something close is worth grabbing
@@ -685,15 +748,19 @@ function inkFrame(now) {
         const w = Math.sin(i * 0.8 - t * 5 * arm.spd + arm.wob) + 0.4 * Math.sin(i * 1.7 - t * 3 + arm.wob * 2);
         return {x: p.x - ty / tl * amp * w, y: p.y + tx / tl * amp * w};
       });
-      const thick = arm.w * sc / Math.sqrt(stretch);
-      for (let i = 1; i < n; i++) {
-        const f = i / n, a = i === 1 ? Q[0] : {x: (Q[i - 1].x + Q[i].x) / 2, y: (Q[i - 1].y + Q[i].y) / 2};
-        const e = i === n - 1 ? Q[n] : {x: (Q[i].x + Q[i + 1].x) / 2, y: (Q[i].y + Q[i + 1].y) / 2};
-        g.lineWidth = Math.max(0.8, thick * (1 - 0.5 * f));
-        g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(Q[i].x, Q[i].y, e.x, e.y); g.stroke();
+      // the arm is a flat ribbon of shadow: broad where it leaves the spot, narrowing toward the wrist
+      const thick = arm.w * 1.9 * sc / Math.sqrt(stretch), Lft = [], Rgt = [];
+      for (let i = 0; i <= n; i++) {
+        const q = Q[Math.min(n, i + 1)], o = Q[Math.max(0, i - 1)], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
+        const f = i / n, w = thick * (1 - 0.4 * f + 0.1 * Math.sin(f * 9 + t * 4 + arm.wob)) / 2;
+        Lft.push([Q[i].x - ty / tl * w, Q[i].y + tx / tl * w]); Rgt.push([Q[i].x + ty / tl * w, Q[i].y - tx / tl * w]);
       }
-      const hs = 10 * sc;
-      if (hs > 1) drawHand(g, Q[n].x, Q[n].y, Math.atan2(Q[n].y - Q[n - 2].y, Q[n].x - Q[n - 2].x), hs, arm.open, t, arm.wob);
+      const side = (pts, back) => { const s2 = back ? pts.slice().reverse() : pts;
+        for (let i = 1; i < s2.length - 1; i++) g.quadraticCurveTo(s2[i][0], s2[i][1], (s2[i][0] + s2[i + 1][0]) / 2, (s2[i][1] + s2[i + 1][1]) / 2);
+        g.lineTo(s2[s2.length - 1][0], s2[s2.length - 1][1]); };
+      g.beginPath(); g.moveTo(Lft[0][0], Lft[0][1]); side(Lft); g.lineTo(Rgt[n][0], Rgt[n][1]); side(Rgt, true); g.closePath(); g.fill();
+      const hs = 16 * sc;
+      if (hs > 1) drawHand(g, Q[n].x, Q[n].y, Math.atan2(Q[n].y - Q[n - 2].y, Q[n].x - Q[n - 2].x), hs, arm.open, t, arm.wob, thick * 0.6);
     }
     // the spot: a writhing disc, swelling where the arms leave it
     if (R > 0.5) {
@@ -753,14 +820,14 @@ const slime = (() => {
         float inC=hasC*step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
         if(hasK>.5&&inC>.5)inC*=texture2D(K,uv).a;
         vec3 col=mix(vec3(0.),texture2D(C,uv).rgb,inC);
-        float wet=.9;
+        float wet=.68;
         col*=wet; col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12);
         vec3 l=normalize(vec3(L,1.));
         float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),14.)*.75;
         float ed=length(n.xy), fres=smoothstep(.25,.85,ed);
         float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
         col=col*(1.-fres*.28)+vec3(sp1+fres*lit*.22);
-        float al=a*mix(.3,1.,inC);
+        float al=a*mix(.5,1.,inC);
         gl_FragColor=vec4(col*al,al)*(1.-dry*dry);
       }`;
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -789,7 +856,7 @@ const slime = (() => {
     on = true; dryAt = 0; dirty = true; paint(x, y, x, y);
     const p = pages[cur], o = urls[p && p.id], r = rectFor(p);
     card = null;
-    if (o && r.card) {
+    if (o && r.card && blankP < 0.5) {
       const [im, km] = await Promise.all([loadImg(p.rev && o.rev ? o.rev : o.img), loadImg(o.mask)]);
       if (im) {
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texCard); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
@@ -800,7 +867,7 @@ const slime = (() => {
   }
   function paint(x0, y0, x1, y1) {
     if (!gl || !on || dryAt) return;
-    mctx.strokeStyle = '#fff'; mctx.lineCap = 'round'; mctx.lineWidth = 2 * 24 * MS;
+    mctx.strokeStyle = '#fff'; mctx.lineCap = 'round'; mctx.lineWidth = 2 * 15 * MS;
     mctx.beginPath(); mctx.moveTo(x0 * MS, y0 * MS); mctx.lineTo(x1 * MS, y1 * MS); mctx.stroke();
     dirty = true;
   }
@@ -809,7 +876,7 @@ const slime = (() => {
     if (!gl || !on) return false;
     const k = dryAt ? Math.min(1, (now - dryAt) / 750) : 0;
     if (dirty) {
-      bctx.clearRect(0, 0, blur.width, blur.height); bctx.filter = 'blur(4px)'; bctx.drawImage(mask, 0, 0); bctx.filter = 'none';
+      bctx.clearRect(0, 0, blur.width, blur.height); bctx.filter = 'blur(3px)'; bctx.drawImage(mask, 0, 0); bctx.filter = 'none';
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texMask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, blur);
       dirty = false;
     }
@@ -1269,7 +1336,7 @@ function ripple(el, x, y) {
   const w = document.createElement('div'); w.className = 'ripw';
   const d = Math.max(140, Math.hypot(r.width, r.height) * 0.9), sp = document.createElement('div'); sp.className = 'rip';
   sp.style.cssText = `width:${d}px;height:${d}px;left:${x - r.x - d / 2}px;top:${y - r.y - d / 2}px`;
-  w.appendChild(sp); el.appendChild(w); setTimeout(() => w.remove(), 650);
+  w.appendChild(sp); el.appendChild(w); setTimeout(() => w.remove(), 1550);
 }
 addEventListener('pointerdown', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
@@ -1725,7 +1792,7 @@ window.onBack = () => {
   if (drawerOpen && q.value) { q.value = ''; drawer.classList.remove('searching'); return renderAll(); }
   if (drawerOpen) return closeDrawer();
 };
-window.onHomePressed = () => { closeMenu(); down = null; if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
+window.onHomePressed = () => { closeMenu(); down = null; if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
 window.onShellResume = () => { if (drawerOpen) { loadUsage(); renderNote(); renderTop(); if (!q.value && (sortBy === 'recent' || sortBy === 'freq')) renderAll(); } };
 
 (async () => {
