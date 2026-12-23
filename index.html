@@ -239,6 +239,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.table{background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center}
 #under{z-index:1}
 #shell{position:absolute;z-index:0;display:none;pointer-events:none;will-change:transform}
+#shell{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+#deck:not(.drawerUp) #dockIn .glass,#deck:not(.drawerUp) #dockIn .lg{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 #flip{z-index:3}
 /* dock: one glass panel filling the black space under the card; grows upward over the card */
 #dock{position:absolute;left:10px;right:10px;bottom:calc(var(--sab) + 8px);z-index:2;border-radius:var(--dr,30px);height:var(--dh,90px);overflow:hidden;
@@ -601,7 +603,12 @@ function shellPlace() {
   const r = rectFor(p);
   const k = SHELL_PAD; place(sh, {x: r.x - k, y: r.y - k, w: r.w + 2 * k, h: r.h + 2 * k}); sh.style.borderRadius = (r.w * 0.035 + SHELL_PAD) + 'px'; sh.style.display = 'block';
 }
-function place(el, r) { Object.assign(el.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'}); }
+// skip writes when nothing moved: every style write marks the element dirty for the next frame
+let drowsEl = null;   // icon crossfade vars live on the rows, not on the whole dock + drawer
+function place(el, r) {
+  const k = r.x + ',' + r.y + ',' + r.w + ',' + r.h; if (el.__pl === k) return; el.__pl = k;
+  Object.assign(el.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
+}
 let dockFull = 800;
 // paint a card face: the page image (or its reversed art), cut to that card's worn outline
 function paintFace(el, i, back) {
@@ -638,15 +645,16 @@ function draw() {
   nx.style.transform = `translate3d(${slide.toFixed(1)}px,${(-14 * Math.sin(Math.PI * tip)).toFixed(1)}px,0) rotateY(${(180 - 180 * tip).toFixed(2)}deg) scale(${(1 + 0.06 * Math.sin(Math.PI * tip)).toFixed(4)})`;
   // the dock icons dissolve into the glass and condense back out as the page changes
   const prog = mode === 'fwd' ? p : 1 - p;
-  dockFg.style.setProperty('--sa', (1 - ss(0, 0.55, prog)).toFixed(3));
-  dockFg.style.setProperty('--sb', ss(0.45, 1, prog).toFixed(3));
+  drowsEl = drowsEl || $('drows');
+  drowsEl.style.setProperty('--sa', (1 - ss(0, 0.55, prog)).toFixed(3));
+  drowsEl.style.setProperty('--sb', ss(0.45, 1, prog).toFixed(3));
 }
 function idle() {
   cancelAnimationFrame(animRaf); animRaf = 0;
   mode = null; phase = null;
   deck.classList.add('dockTop'); layoutDock(); dockLayer('a', DP()); dockLayer('b', -1); dockRows(); layoutTop(); renderFree();
   deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
-  dockFg.classList.remove('flipping'); dockFg.style.setProperty('--sa', 1); dockFg.style.setProperty('--sb', 0);
+  drowsEl = drowsEl || $('drows'); dockFg.classList.remove('flipping'); drowsEl.style.setProperty('--sa', 1); drowsEl.style.setProperty('--sb', 0);
   setUnder(cur); shellPlace(); pnameShow();
   const u = cur; requestAnimationFrame(() => { if (!mode && cur === u) { flip.style.display = 'none'; nx.style.display = 'none'; stack.style.display = 'none'; } });
   decodeNear(cur); nightIcon();
@@ -865,7 +873,7 @@ function blankRender() {
     const W = bdeck.offsetWidth || innerWidth, e = 1 - Math.pow(1 - p, 2);
     bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; $('shell').style.transform = p ? `translateX(${e * (W + 60)}px)` : ''; bdeck.style.visibility = p >= 1 ? 'hidden' : '';
     $('bbox').style.display = $('blid').style.display = 'none';
-    deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
+    topFg.style.setProperty('--bf', 1 - Math.min(1, p * 2));
     deck.classList.toggle('onBlank', p > 0.5);
     tableEl.style.display = 'none'; pbEl.style.pointerEvents = 'none';
     return;
@@ -886,7 +894,7 @@ function blankRender() {
   const bb = $('bbox'), bl = $('blid');
   bb.style.display = bl.style.display = on && o > 0 ? 'block' : 'none';
   bb.style.opacity = bl.style.opacity = o;
-  deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
+  topFg.style.setProperty('--bf', 1 - Math.min(1, p * 2));
   deck.classList.toggle('onBlank', p > 0.5);
   tableEl.style.display = on ? 'block' : 'none'; tableEl.style.opacity = Math.min(1, p * 1.4); pbEl.style.pointerEvents = p >= 1 ? 'auto' : 'none';
 }
@@ -1378,7 +1386,7 @@ function restAt(c, x, y) {
   restSave(); setTimeout(restMount, 240); S.vibrate(10);
   if (rest.in === 'bb') S.toast('Put away. Tap his bauble to visit');
 }
-function restClear() { if (rest && rest.cv) rest.cv.remove(); rest = null; restSave(); cancelAnimationFrame(restRaf); restRaf = 0; }
+function restClear() { if (rest && rest.cv) rest.cv.remove(); rest = null; restSave(); clearTimeout(restRaf); restRaf = 0; }
 function restMount() {
   if (!rest) return;
   if (rest.cv) rest.cv.remove();
@@ -1390,15 +1398,18 @@ function restMount() {
   else { const r = h.el.getBoundingClientRect(); cv.style.left = Math.max(0, Math.min(r.width - S2, rest.rx - S2 / 2)) + 'px'; cv.style.top = Math.max(0, Math.min(r.height - S2, rest.ry - S2 / 2)) + 'px'; }
   h.el.appendChild(cv);
   rest.cv = cv; rest.R = R; rest.S = S2; rest.born = performance.now(); rest.eye = {};
-  if (!restRaf) restRaf = requestAnimationFrame(restFrame);
+  if (!restRaf) restRaf = setTimeout(restFrame, 0);
 }
-// one frame every ~110 ms: enough for a slow writhe and a wandering eye, cheap to leave running
-function restFrame(now) {
-  restRaf = 0;
+// one frame every ~110 ms: enough for a slow writhe and a wandering eye. Timer driven, not requestAnimationFrame:
+// a rAF loop keeps the whole screen redrawing 60 times a second (and every glass blur with it) even when nothing changes.
+function restFrame() {
+  restRaf = 0; const now = performance.now();
   if (!rest || !rest.cv) return;
-  if (now - restLast > 110) {
+  let shown = false;
+  {
     restLast = now;
     const cv = rest.cv, visible = cv.isConnected && !document.hidden && !(fullW && fullW.home) && cv.offsetParent !== null;
+    shown = visible;
     if (visible) {
       const g = cv.getContext('2d'), d = cv.width / rest.S, R = rest.R, c = rest.S / 2, t = (now - rest.born) / 1000;
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, rest.S, rest.S);
@@ -1415,7 +1426,7 @@ function restFrame(now) {
       drawEye(g, c, c, R * 1.25, now, rest.eye, rest.born);
     }
   }
-  restRaf = requestAnimationFrame(restFrame);
+  restRaf = setTimeout(restFrame, shown ? 110 : 1000);
 }
 // a small grey eye: opens, glances about, blinks now and then
 function drawEye(g, x, y, R, now, st, born) {
@@ -2138,8 +2149,20 @@ function applyWeatherTint() {
   for (let i = 0; i < drips; i++) h += `<div class="dr" style="left:${r(4, 96).toFixed(1)}%;${v({d: r(2.6, 5.5).toFixed(1) + 's', dl: -r(0, 6).toFixed(1) + 's'})};opacity:${r(.4, .9).toFixed(2)}"></div>`;
   const flakes = {snow: 14, sleet: 5}[k] || 0;
   for (let i = 0; i < flakes; i++) h += `<div class="sn" style="left:${r(2, 98).toFixed(1)}%;${v({d: r(7, 13).toFixed(1) + 's', dl: -r(0, 13).toFixed(1) + 's'})};opacity:${r(.5, 1).toFixed(2)}"></div>`;
-  L.innerHTML = h;
+  L.innerHTML = h; wxAnims = L.getAnimations({subtree: true}); wxAnims.forEach(a => a.pause()); wxStep();
 }
+// Left running, these would make the compositor draw 60 frames a second forever, and every frame re-runs every glass blur on screen.
+// Paused and nudged forward ~12 times a second they look the same at this size and cost a fraction.
+let wxAnims = [], wxT = 0, wxTimer = 0, wxPrev = 0;
+function wxStep() {
+  clearTimeout(wxTimer);
+  if (!wxAnims.length) return;
+  const run = !document.hidden && !deck.classList.contains('zoneUp');
+  const now = performance.now(), dt = wxPrev ? Math.min(250, now - wxPrev) : 0; wxPrev = now;
+  if (run) { wxT += dt; for (const a of wxAnims) a.currentTime = wxT; }   // the negative delays already stagger them
+  wxTimer = setTimeout(wxStep, run ? 80 : 1000);
+}
+document.addEventListener('visibilitychange', () => { wxPrev = 0; wxStep(); });
 
 // ---------- Notification glow on icons: brighter for one, then blue, dark blue, purple as they stack up ----------
 let notifCount = {};
@@ -2260,6 +2283,7 @@ function inkGesture(path) {
 
 // ---------- Widgets: glass baubles that drift, knock into each other and hold live info ----------
 const WKEY = 'stray.widgets', BR = 44, WIDGETS_ON = false;   // shelved for now: saved widgets are kept, not shown
+if (!WIDGETS_ON) ['wpicker', 'wfull'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
 const W_TYPES = [
   ['clock', 'Clock'], ['date', 'Calendar'], ['weather', 'Weather'], ['battery', 'Battery'], ['media', 'Now playing'],
   ['notif', 'Notifications'], ['alarm', 'Alarm'], ['steps', 'Steps'], ['sleep', 'Sleep'], ['screen', 'Screen time'], ['toggles', 'Quick toggles'], ['blank', 'Empty'], ['app', 'App widgets']
@@ -3276,8 +3300,8 @@ function layoutDock() {
 }
 const rowsH = () => dockOpen ? dockFull : dockBase + (dockWant - 1) * (dockIc + ROW_EXTRA);
 function dockHeight() {
-  if (dockDragH != null) { deck.style.setProperty('--dh', Math.round(dockDragH) + 'px'); return; }
-  const r = rowsH(); deck.style.setProperty('--dh', Math.round(r + dragP * (dockFull - r)) + 'px');
+  if (dockDragH != null) { setDH(Math.round(dockDragH)); return; }
+  const r = rowsH(); setDH(Math.round(r + dragP * (dockFull - r)));
 }
 // drawer progress for a given screen y of the panel's top edge
 function pFromY(y) { const r = rowsH(), bottom = innerHeight - insetOf('--sab') - 8; return (bottom - y - r) / Math.max(1, dockFull - r); }
@@ -3526,7 +3550,7 @@ function layoutTop() {
   topBarH = r.card ? Math.max(26, Math.round(r.y - SHELL_PAD - 8 - topY0())) : TOPBAR;
   zoneH = Math.round((H - sab - 8 - dockBase) - 10 - topY0());
   deck.style.setProperty('--thc', topBarH + 'px');
-  deck.style.setProperty('--th', (zoneOpen ? zoneH : topBarH) + 'px');
+  setTH(zoneOpen ? zoneH : topBarH);
 }
 function renderFree() {
   topFg.querySelectorAll('.ficon').forEach(n => n.remove());
@@ -3539,13 +3563,16 @@ function renderFree() {
     topFg.appendChild(img);
   });
 }
+let lastDH = -1, lastTH = -1;
+function setDH(h) { if (h === lastDH) return; lastDH = h; dockEl.style.height = dockFg.style.height = h + 'px'; }
+function setTH(h) { if (h === lastTH) return; lastTH = h; const v = h + 'px'; topEl2.style.height = topFg.style.height = $('pname').style.height = v; }
 function zoneSet(open) { zoneOpen = open; deck.classList.toggle('zoneUp', open); topFg.classList.toggle('open', open); [topEl2, topFg].forEach(e => e.classList.remove('drag')); settleGlass(topEl2); layoutTop(); }
 function expandZone() { if (zoneOpen) return; S.vibrate(8); zoneSet(true); }
 function collapseZone() { if (!zoneOpen) return; S.vibrate(6); zoneSet(false); }
 // pulling the zone: its edge follows the finger
 function zoneDragStart() { [topEl2, topFg].forEach(e => e.classList.add('drag')); topEl2.classList.add('moving'); topFg.classList.add('open'); zoneCurH = zoneOpen ? zoneH : topBarH; S.vibrate(8); }
 let zoneCurH = 0, zT = 0, zRaf = 0;
-function zoneDragTo(h) { zoneCurH = Math.max(topBarH, Math.min(zoneH, h)); deck.style.setProperty('--th', Math.round(zoneCurH) + 'px'); }
+function zoneDragTo(h) { zoneCurH = Math.max(topBarH, Math.min(zoneH, h)); setTH(Math.round(zoneCurH)); }
 function zoneChaseTo(h) {
   zT = h; if (zRaf) return;
   const step = () => { const d = Math.max(topBarH, Math.min(zoneH, zT)) - zoneCurH; zoneDragTo(Math.abs(d) < 1 ? zT : zoneCurH + d * 0.6); zRaf = Math.abs(d) < 1 ? 0 : requestAnimationFrame(step); };
