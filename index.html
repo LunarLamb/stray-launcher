@@ -237,6 +237,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #wfullDel{margin:6px 16px 16px;height:46px;border-radius:23px;border:0;background:rgba(255,90,80,.16);color:#ff9a90;font:inherit;font-weight:600;flex:none}
 #deck.table{background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center}
 #under{z-index:1}
+#shell{position:absolute;z-index:0;display:none;pointer-events:none;will-change:transform}
 #flip{z-index:3}
 /* dock: one glass panel filling the black space under the card; grows upward over the card */
 #dock{position:absolute;left:10px;right:10px;bottom:calc(var(--sab) + 8px);z-index:2;border-radius:var(--dr,30px);height:var(--dh,90px);overflow:hidden;
@@ -402,7 +403,7 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
 #sortShade.on{display:block}
 </style>
 </head><body>
-<div id="deck"><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dbar"></div><div id="dockIn"><div id="drows"></div>
+<div id="deck"><div id="shell" class="lg glass"></div><div id="under"></div><div id="stack"></div><div id="nx" class="nx"><div class="f"></div><div class="b"></div></div><div id="dock" class="lg glass"></div><div id="dockFg"><div id="dbar"></div><div id="dockIn"><div id="drows"></div>
 <div id="drawer">
   <div id="dhead">
     <div id="srow"><label id="search" class="lg glass">
@@ -545,14 +546,23 @@ const topY0 = () => insetOf('--sat') + 6;   // top bubble sits just under the st
 function rectFor(p) {
   const W = innerWidth, H = innerHeight;
   if (p && p.card) {
-    const top = topY0() + TOPBAR + 8;
-    const bot = insetOf('--sab') + 8 + dockIc + 2 * DOCK_PAD + 10;
+    // the card sits inside a glass shell whose outer edge lines up with the docks
+    const top = topY0() + TOPBAR + 8 + 2 * SHELL_PAD;
+    const bot = insetOf('--sab') + 8 + dockIc + 2 * DOCK_PAD + 10 + 2 * SHELL_PAD;
     const avail = H - top - bot;
-    let w = W - 2 * DOCK_MARGIN, h = w / CARD_AR;
+    let w = W - 2 * DOCK_MARGIN - 2 * SHELL_PAD, h = w / CARD_AR;
     if (h > avail) { h = avail; w = h * CARD_AR; }
     return {x: (W - w) / 2, y: top + (avail - h) / 2, w, h, card: true};
   }
   return {x: 0, y: 0, w: W, h: H, card: false};
+}
+const SHELL_PAD = 9;
+// the card sits in a glass shell; the shell's outer edge lines up with the docks, which wrap around it
+function shellPlace() {
+  const sh = $('shell'), p = pages.find(q => q.card);
+  if (!p) { sh.style.display = 'none'; return; }
+  const r = rectFor(p);
+  const k = SHELL_PAD; place(sh, {x: r.x - k, y: r.y - k, w: r.w + 2 * k, h: r.h + 2 * k}); sh.style.borderRadius = (r.w * 0.035 + SHELL_PAD) + 'px'; sh.style.display = 'block';
 }
 function place(el, r) { Object.assign(el.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'}); }
 let dockFull = 800;
@@ -600,7 +610,7 @@ function idle() {
   deck.classList.add('dockTop'); layoutDock(); dockLayer('a', DP()); dockLayer('b', -1); dockRows(); layoutTop(); renderFree();
   deck.classList.toggle('table', !!(pages[cur] && pages[cur].card));
   dockFg.classList.remove('flipping'); dockFg.style.setProperty('--sa', 1); dockFg.style.setProperty('--sb', 0);
-  setUnder(cur);
+  setUnder(cur); shellPlace();
   const u = cur; requestAnimationFrame(() => { if (!mode && cur === u) { flip.style.display = 'none'; nx.style.display = 'none'; stack.style.display = 'none'; } });
   decodeNear(cur); nightIcon();
 }
@@ -816,7 +826,7 @@ function blankRender() {
     under.style.visibility = on ? 'hidden' : '';
     if (on) stack.style.display = 'none';
     const W = bdeck.offsetWidth || innerWidth, e = 1 - Math.pow(1 - p, 2);
-    bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; bdeck.style.visibility = p >= 1 ? 'hidden' : '';
+    bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; $('shell').style.transform = p ? `translateX(${e * (W + 60)}px)` : ''; bdeck.style.visibility = p >= 1 ? 'hidden' : '';
     $('bbox').style.display = $('blid').style.display = 'none';
     deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
     deck.classList.toggle('onBlank', p > 0.5);
@@ -3180,7 +3190,7 @@ function layoutDock() {
   deck.style.setProperty('--dfull', dockFull + 'px'); document.documentElement.style.setProperty('--dfull', dockFull + 'px');
   const r = rectFor(pages[cur]);
   const minH = dockIc + 2 * DOCK_PAD;
-  const top = r.card ? r.y + r.h + 10 : H - sab - 8 - minH;
+  const top = r.card ? r.y + r.h + SHELL_PAD + 10 : H - sab - 8 - minH;
   dockBase = Math.max(minH, Math.round(H - sab - 8 - top));
   const st = deck.style;
   st.setProperty('--ic', dockIc + 'px'); st.setProperty('--rh0', dockBase + 'px');
@@ -3440,7 +3450,7 @@ let zoneOpen = false, topBarH = TOPBAR, zoneH = 400;
 const freeOf = i => { const p = pages[i]; if (!p) return []; if (!Array.isArray(p.free)) p.free = []; return p.free; };
 function layoutTop() {
   const H = innerHeight, sat = insetOf('--sat'), sab = insetOf('--sab'), r = rectFor(pages[cur]);
-  topBarH = r.card ? Math.max(26, Math.round(r.y - 8 - topY0())) : TOPBAR;
+  topBarH = r.card ? Math.max(26, Math.round(r.y - SHELL_PAD - 8 - topY0())) : TOPBAR;
   zoneH = Math.round((H - sab - 8 - dockBase) - 10 - topY0());
   deck.style.setProperty('--thc', topBarH + 'px');
   deck.style.setProperty('--th', (zoneOpen ? zoneH : topBarH) + 'px');
