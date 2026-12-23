@@ -167,6 +167,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .g2{filter:brightness(1.2) drop-shadow(0 0 7px rgba(120,190,255,.95))}
 .g3{filter:brightness(1.15) drop-shadow(0 0 8px rgba(40,80,255,1))}
 .g4{filter:brightness(1.15) drop-shadow(0 0 9px rgba(175,70,255,1))}
+.snote{margin:4px 14px 12px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.6)}
 #wxl{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:.7;transition:opacity .35s}
 #deck.zoneUp #wxl,#topdock.drag #wxl{opacity:0}#deck.zoneUp #wxl *{animation-play-state:paused !important}
 #wxl>*{position:absolute;will-change:transform}
@@ -2085,8 +2086,25 @@ const WX_SKY = {   // [day, night]
   sleet: ['#7c8794,#a9b2bc', '#151a22,#2a303b'], snow: ['#bcc6d1,#e3e8ee', '#1a2030,#3a4256'],
   storm: ['#1b2440,#2f3b5c', '#080b18,#161d36']};
 let wxLast = '';
+// the weather code is a model's best guess for the hour; if it's measuring rain or snow right now, trust that
+function wxStatus() {
+  const w = wd.weather, c = w && w.current;
+  if (SV() < 8) return 'Needs the app update.';
+  if (!w || w.need) return 'No location yet. Allow Location above.' + (wd.weatherErr ? ' Last error: ' + esc(wd.weatherErr) : '');
+  if (!c) return 'Loading…';
+  const t = wd.weatherAt ? new Date(wd.weatherAt).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '';
+  return `Showing ${wxNow(c)}${c.is_day === 0 ? ' at night' : ''}, ${Math.round(c.temperature_2m)}°. Code ${c.weather_code}, rain ${c.precipitation || 0} mm. Checked ${t}.`;
+}
+function wxNow(c) {
+  let k = weatherKind(c.weather_code);
+  const snow = c.snowfall || 0, wet = (c.rain || 0) + (c.showers || 0), pr = c.precipitation || 0;
+  if (['clear', 'partly', 'cloudy', 'fog'].includes(k)) {
+    if (snow > 0) k = 'snow'; else if (wet >= 0.5 || pr >= 0.5) k = 'rain'; else if (wet > 0 || pr > 0) k = 'drizzle';
+  }
+  return k;
+}
 function applyWeatherTint() {
-  const c = wd.weather && wd.weather.current, k = c ? weatherKind(c.weather_code) : '';
+  const c = wd.weather && wd.weather.current, k = c ? wxNow(c) : '';
   const night = c ? c.is_day === 0 : false, key = k + night;
   const td = $('topdock'); let L = $('wxl');
   if (!k) { if (L) L.remove(); wxLast = ''; return; }
@@ -2265,11 +2283,11 @@ window.onNotifChange = () => { if (want('notif')) { wd.notif = J(() => S.getNoti
 window.onPerms = () => { wPoll(true); if (fullW && fullW.type === 'media') vizStart(); wRedraw(); if (drawerOpen) renderAll(); };
 async function fetchWeather() {
   const loc = getLoc();
-  if (!loc) { wd.weather = {need: 'location'}; return; }
+  if (!loc) { wd.weather = {need: 'location'}; wPoll.w = Date.now() - 1800e3 + 60e3; return; }   // try again in a minute
   try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
-    const r = await fetch(u); wd.weather = await r.json(); wRedraw(); applyWeatherTint();
-  } catch (e) { wPoll.w = 0; }
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,precipitation,rain,showers,snowfall,wind_speed_10m,relative_humidity_2m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
+    const r = await fetch(u); wd.weather = await r.json(); wd.weatherAt = Date.now(); wRedraw(); applyWeatherTint();
+  } catch (e) { wd.weatherErr = String(e && e.message || e); wPoll.w = Date.now() - 1800e3 + 60e3; }
 }
 
 // --- line drawings in the same white line style as the icons (100 x 100 box) ---
@@ -3053,6 +3071,7 @@ function pageSettings() {
     <div class="sgrp">Access</div><div class="sbtns col">
       <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
       <button data-acc="lock">Screen off by double tap</button></div>
+    <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
     <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button></div>`;
 }
 function renderSettings() {
