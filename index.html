@@ -173,7 +173,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #wxl>*{position:absolute;will-change:transform}
 #wxl .sky{inset:0}
 #wxl .sun{width:74px;height:74px;right:9%;top:50%;margin-top:-37px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,210,1),rgba(255,226,120,.85) 35%,rgba(255,205,90,.3) 70%,rgba(255,200,90,0))}
-#wxl .moon{width:46px;height:46px;right:11%;top:50%;margin-top:-23px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,245,255,.95),rgba(215,222,255,.6) 45%,rgba(190,200,255,.18) 75%,rgba(190,200,255,0))}
+#wxl .moon{width:64px;height:64px;right:9%;top:50%;margin-top:-32px;background:radial-gradient(closest-side,rgba(215,225,255,var(--mg,.35)),rgba(190,200,255,0))}#wxl .moon svg{position:absolute;left:19px;top:19px;width:26px;height:26px;filter:blur(.4px)}
 #wxl .stars{inset:0;background-image:radial-gradient(1px 1px at 8% 30%,#fff,transparent),radial-gradient(1px 1px at 19% 70%,#fff,transparent),radial-gradient(1.4px 1.4px at 31% 40%,#fff,transparent),radial-gradient(1px 1px at 44% 78%,#fff,transparent),radial-gradient(1px 1px at 52% 22%,#fff,transparent),radial-gradient(1.3px 1.3px at 63% 62%,#fff,transparent),radial-gradient(1px 1px at 72% 30%,#fff,transparent),radial-gradient(1px 1px at 93% 72%,#fff,transparent),radial-gradient(1px 1px at 26% 15%,#fff,transparent),radial-gradient(1px 1px at 58% 88%,#fff,transparent);animation:wxTw 5s ease-in-out infinite alternate}
 #wxl .cl{width:46%;height:120%;top:-10%;left:0;background:radial-gradient(closest-side at 30% 60%,var(--c),transparent),radial-gradient(closest-side at 58% 42%,var(--c),transparent),radial-gradient(closest-side at 80% 64%,var(--c),transparent);animation:wxDrift var(--d) linear infinite;animation-delay:var(--dl)}
 #wxl .bolt{inset:-20%;background:radial-gradient(closest-side at var(--bx) 50%,rgba(210,225,255,.95),rgba(150,170,255,.35) 40%,transparent);opacity:0;animation:wxBolt var(--d) linear infinite;animation-delay:var(--dl)}
@@ -2080,12 +2080,20 @@ function weatherKind(c) {
   return 'clear';
 }
 const WX_SKY = {   // [day, night]
-  clear: ['#7fbbee,#c4e2f8', '#070f2a,#18234d'], partly: ['#93b6d6,#c6d3df', '#0c1430,#232c4a'],
-  cloudy: ['#8f98a3,#b3bac2', '#15181f,#262a33'], fog: ['#aeb3b8,#cdd1d4', '#20232a,#343841'],
-  drizzle: ['#7d8a98,#9ba5b1', '#13171f,#232934'], rain: ['#66778a,#86929f', '#0e131b,#1e2530'],
-  sleet: ['#7c8794,#a9b2bc', '#151a22,#2a303b'], snow: ['#bcc6d1,#e3e8ee', '#1a2030,#3a4256'],
+  clear: ['#7fbbee,#c4e2f8', '#070f2a,#18234d'], partly: ['#93b6d6,#c6d3df', '#0a1230,#1f2a4c'],
+  cloudy: ['#8f98a3,#b3bac2', '#0b1128,#1d2540'], fog: ['#aeb3b8,#cdd1d4', '#141a2e,#2c3348'],
+  drizzle: ['#7d8a98,#9ba5b1', '#0a1026,#1b223a'], rain: ['#66778a,#86929f', '#080d20,#171e34'],
+  sleet: ['#7c8794,#a9b2bc', '#0c1226,#20283e'], snow: ['#bcc6d1,#e3e8ee', '#121a32,#2e3756'],
   storm: ['#1b2440,#2f3b5c', '#080b18,#161d36']};
 let wxLast = '';
+// tonight's moon: 0 new, .25 first quarter, .5 full, .75 last quarter (from a known new moon, 6 Jan 2000 18:14 UTC)
+function moonPhase(ms = Date.now()) { const d = (ms - Date.UTC(2000, 0, 6, 18, 14)) / 864e5; return ((d / 29.530588853) % 1 + 1) % 1; }
+function moonSvg(p) {
+  const r = 12, cx = 13, cy = 13, rx = (r * Math.abs(Math.cos(2 * Math.PI * p))).toFixed(2), wax = p < 0.5, gib = p > 0.25 && p < 0.75;
+  const outer = wax ? 1 : 0, term = wax ? (gib ? 1 : 0) : (gib ? 0 : 1);
+  const lit = `M${cx} ${cy - r}A${r} ${r} 0 0 ${outer} ${cx} ${cy + r}A${rx} ${r} 0 0 ${term} ${cx} ${cy - r}Z`;
+  return `<svg viewBox="0 0 26 26"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(160,170,200,.16)"/><path d="${lit}" fill="#eef0fa"/><circle cx="9" cy="10" r="2" fill="rgba(150,155,175,.25)"/><circle cx="16" cy="15" r="2.6" fill="rgba(150,155,175,.22)"/><circle cx="11" cy="18" r="1.3" fill="rgba(150,155,175,.25)"/></svg>`;
+}
 // the weather code is a model's best guess for the hour; if it's measuring rain or snow right now, trust that
 function wxStatus() {
   const w = wd.weather, c = w && w.current;
@@ -2105,7 +2113,7 @@ function wxNow(c) {
 }
 function applyWeatherTint() {
   const c = wd.weather && wd.weather.current, k = c ? wxNow(c) : '';
-  const night = c ? c.is_day === 0 : false, key = k + night;
+  const night = c ? c.is_day === 0 : false, mp = moonPhase(), key = k + night + Math.round(mp * 30);
   const td = $('topdock'); let L = $('wxl');
   if (!k) { if (L) L.remove(); wxLast = ''; return; }
   if (key === wxLast && L) return;
@@ -2115,10 +2123,13 @@ function applyWeatherTint() {
   const r = (a, b) => a + Math.random() * (b - a);
   const v = o => Object.entries(o).map(([a, b]) => `--${a}:${b}`).join(';');
   let h = `<div class="sky" style="background:linear-gradient(180deg,${sky[0]},${sky[1]})"></div>`;
-  if (night && ['clear', 'partly'].includes(k)) h += `<div class="stars" style="opacity:${k === 'clear' ? 1 : .6}"></div>`;
+  // at night the stars are always there, just harder to see the more cloud there is
+  if (night) h += `<div class="stars" style="opacity:${{clear: 1, partly: .75, cloudy: .45, fog: .3, drizzle: .35, rain: .3, sleet: .3, snow: .35, storm: .25}[k]}"></div>`;
   if (k === 'storm') for (let i = 0; i < 2; i++) h += `<div class="bolt" style="${v({bx: r(20, 80).toFixed(0) + '%', d: r(9, 15).toFixed(1) + 's', dl: -r(0, 9).toFixed(1) + 's'})}"></div>`;
   const glow = {clear: 1, partly: .9, cloudy: .28, fog: .3, drizzle: .2, rain: .12, sleet: .15, snow: .3, storm: 0}[k];
-  if (glow) h += `<div class="${night ? 'moon' : 'sun'}" style="opacity:${glow}"></div>`;
+  if (night) { const mo = {clear: 1, partly: .9, cloudy: .55, fog: .4, drizzle: .45, rain: .35, sleet: .35, snow: .45, storm: .25}[k];
+    h += `<div class="moon" style="opacity:${mo};--mg:${(.12 + .3 * Math.sin(Math.PI * mp)).toFixed(2)}">${moonSvg(mp)}</div>`; }
+  else if (glow) h += `<div class="sun" style="opacity:${glow}"></div>`;
   const clouds = {clear: 0, partly: 2, cloudy: 5, fog: 2, drizzle: 4, rain: 5, sleet: 5, snow: 4, storm: 6}[k];
   const cc = k === 'storm' ? (night ? 'rgba(30,40,80,.95)' : 'rgba(40,54,100,.92)') : ['rain', 'drizzle', 'sleet'].includes(k) ? (night ? 'rgba(45,50,60,.9)' : 'rgba(95,104,116,.9)') : night ? 'rgba(60,66,80,.85)' : k === 'partly' ? 'rgba(236,240,245,.85)' : 'rgba(200,205,212,.92)';
   for (let i = 0; i < clouds; i++) { const d = r(70, 130); h += `<div class="cl" style="${v({c: cc, d: d.toFixed(0) + 's', dl: (-d * i / clouds - r(0, 10)).toFixed(0) + 's'})};top:${r(-25, 5).toFixed(0)}%;transform:translateX(-60%)"></div>`; }
