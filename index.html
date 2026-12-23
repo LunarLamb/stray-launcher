@@ -167,10 +167,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .g2{filter:brightness(1.2) drop-shadow(0 0 7px rgba(120,190,255,.95))}
 .g3{filter:brightness(1.15) drop-shadow(0 0 8px rgba(40,80,255,1))}
 .g4{filter:brightness(1.15) drop-shadow(0 0 9px rgba(175,70,255,1))}
-#topdock[data-wx=sun]{background:rgba(255,234,150,.2) !important;-webkit-backdrop-filter:blur(14px) saturate(140%) !important;backdrop-filter:blur(14px) saturate(140%) !important}
-#topdock[data-wx=rain]{background:rgba(90,150,230,.22) !important;-webkit-backdrop-filter:blur(20px) saturate(130%) !important;backdrop-filter:blur(20px) saturate(130%) !important}
-#topdock[data-wx=cloud]{background:rgba(200,205,214,.18) !important;-webkit-backdrop-filter:blur(28px) saturate(80%) !important;backdrop-filter:blur(28px) saturate(80%) !important}
-#topdock[data-wx=ice]{background:rgba(214,234,255,.3) !important;-webkit-backdrop-filter:blur(34px) saturate(110%) brightness(1.1) !important;backdrop-filter:blur(34px) saturate(110%) brightness(1.1) !important}
+#wxl{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:.7;transition:opacity .35s}
+#deck.zoneUp #wxl,#topdock.drag #wxl{opacity:0}#deck.zoneUp #wxl *{animation-play-state:paused !important}
+#wxl>*{position:absolute;will-change:transform}
+#wxl .sky{inset:0}
+#wxl .sun{width:74px;height:74px;right:9%;top:50%;margin-top:-37px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,210,1),rgba(255,226,120,.85) 35%,rgba(255,205,90,.3) 70%,rgba(255,200,90,0))}
+#wxl .moon{width:46px;height:46px;right:11%;top:50%;margin-top:-23px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,245,255,.95),rgba(215,222,255,.6) 45%,rgba(190,200,255,.18) 75%,rgba(190,200,255,0))}
+#wxl .stars{inset:0;background-image:radial-gradient(1px 1px at 8% 30%,#fff,transparent),radial-gradient(1px 1px at 19% 70%,#fff,transparent),radial-gradient(1.4px 1.4px at 31% 40%,#fff,transparent),radial-gradient(1px 1px at 44% 78%,#fff,transparent),radial-gradient(1px 1px at 52% 22%,#fff,transparent),radial-gradient(1.3px 1.3px at 63% 62%,#fff,transparent),radial-gradient(1px 1px at 72% 30%,#fff,transparent),radial-gradient(1px 1px at 93% 72%,#fff,transparent),radial-gradient(1px 1px at 26% 15%,#fff,transparent),radial-gradient(1px 1px at 58% 88%,#fff,transparent);animation:wxTw 5s ease-in-out infinite alternate}
+#wxl .cl{width:46%;height:120%;top:-10%;left:0;background:radial-gradient(closest-side at 30% 60%,var(--c),transparent),radial-gradient(closest-side at 58% 42%,var(--c),transparent),radial-gradient(closest-side at 80% 64%,var(--c),transparent);animation:wxDrift var(--d) linear infinite;animation-delay:var(--dl)}
+#wxl .bolt{inset:-20%;background:radial-gradient(closest-side at var(--bx) 50%,rgba(210,225,255,.95),rgba(150,170,255,.35) 40%,transparent);opacity:0;animation:wxBolt var(--d) linear infinite;animation-delay:var(--dl)}
+#wxl .dr{width:2px;height:16px;top:-20px;border-radius:2px;background:linear-gradient(rgba(230,240,255,0),rgba(230,240,255,.75));animation:wxRun var(--d) cubic-bezier(.5,0,.8,1) infinite;animation-delay:var(--dl)}
+#wxl .dr::after{content:"";position:absolute;bottom:-2px;left:-1px;width:4px;height:4px;border-radius:50%;background:rgba(235,245,255,.8)}
+#wxl .sn{width:4px;height:4px;top:-6px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:wxSnow var(--d) linear infinite;animation-delay:var(--dl)}
+#wxl .fg{left:-50%;width:200%;height:55%;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);background:linear-gradient(90deg,transparent,rgba(235,238,242,.7) 25%,rgba(235,238,242,.25) 50%,rgba(235,238,242,.7) 75%,transparent);animation:wxFog var(--d) ease-in-out infinite alternate}
+@keyframes wxDrift{from{transform:translateX(-60%)}to{transform:translateX(240%)}}
+@keyframes wxTw{from{opacity:.55}to{opacity:1}}
+@keyframes wxRun{0%{transform:translate(0,0)}55%{transform:translate(1px,60px)}100%{transform:translate(-1px,170px)}}
+@keyframes wxSnow{0%{transform:translate(0,0)}50%{transform:translate(6px,50px)}100%{transform:translate(-4px,110px)}}
+@keyframes wxFog{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+@keyframes wxBolt{0%,58%{opacity:0}59%{opacity:.9}60%{opacity:.1}61.5%{opacity:.7}63%,100%{opacity:0}}
 .contacts{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .contact{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.06)}
 .contact b{flex:1;font-size:14px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.contact small{display:block;font-weight:400;color:rgba(255,255,255,.55)}
@@ -417,6 +432,7 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
 <svg id="glassDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 <input id="file" type="file" accept="image/*" hidden>
 <script>
+var TABLE_ON = false;   // the desk page is shelved: the blank page is just the docks
 const S = window.Shell || {version:()=>0, vibrate(){}, config(){}, wallpaperPicker(){}, toast:m=>console.log(m)};
 const KEY = 'stray.pages';
 const $ = id => document.getElementById(id);
@@ -794,6 +810,19 @@ let stowP = 0, stowRaf = 0;
 function setBlank(p) { const was = blankP; blankP = p; if (p > 0 && (!bReady || was === 0)) bPrep(); blankRender(); }
 function blankRender() {
   const p = blankP;
+  if (!TABLE_ON) {   // the deck stays behind: it slides off to the right like a page and leaves the page empty
+    const on = p > 0;
+    bdeck.style.display = on ? 'block' : 'none'; binfo.style.display = 'none';
+    under.style.visibility = on ? 'hidden' : '';
+    if (on) stack.style.display = 'none';
+    const W = bdeck.offsetWidth || innerWidth, e = 1 - Math.pow(1 - p, 2);
+    bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; bdeck.style.visibility = p >= 1 ? 'hidden' : '';
+    $('bbox').style.display = $('blid').style.display = 'none';
+    deck.style.setProperty('--bf', 1 - Math.min(1, p * 2));
+    deck.classList.toggle('onBlank', p > 0.5);
+    tableEl.style.display = 'none'; pbEl.style.pointerEvents = 'none';
+    return;
+  }
   const ez = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const cl = (v, a0, a1) => Math.max(0, Math.min(1, (v - a0) / (a1 - a0)));
   if (p < 1 && lidP) lidSet(0);
@@ -844,6 +873,7 @@ function lidTo(to, dur, then) {
 }
 const lidShut = () => lidP > 0.5;
 function boxHit(x, y) {
+  if (!TABLE_ON) return false;
   if (blankP < 1) return false;
   const r = $('bbox').getBoundingClientRect();
   return x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 12;
@@ -870,7 +900,7 @@ function blankTo(target) {
   const step = now => {
     const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     setBlank(from + (target - from) * e);
-    if (k < 1) blankAnim = requestAnimationFrame(step); else { if (target !== from) S.vibrate(8); dockLayer('a', DP()); dockRows(); wPageChanged(); if (target === 1) { sceneOn(); if (stowP < 1) stowTo(1, 700, () => setTimeout(() => { if (blankP >= 1 && stowP >= 1 && !(down && down.dir === 6)) sceneStow(); }, 150)); }
+    if (k < 1) blankAnim = requestAnimationFrame(step); else { if (target !== from) S.vibrate(8); dockLayer('a', DP()); dockRows(); wPageChanged(); if (target === 1 && TABLE_ON) { sceneOn(); if (stowP < 1) stowTo(1, 700, () => setTimeout(() => { if (blankP >= 1 && stowP >= 1 && !(down && down.dir === 6)) sceneStow(); }, 150)); }
       if (target === 0) { sceneOff(); pbZoomClose(); if (trinkM) { trinkM = 0; trinkRender(); } pbHome(); pbPlace(); } }
   };
   blankAnim = requestAnimationFrame(step);
@@ -1729,6 +1759,7 @@ function watchTap() {
   }, 480);
 }
 function watchHit(x, y) {
+  if (!TABLE_ON) return false;
   if (blankP < 1 || !SC.watch) return false;
   return Math.hypot(x - (SC.watch.x + 70), y - (SC.watch.y + 93)) < 78;
 }
@@ -1987,16 +2018,52 @@ function autoNight() {
 }
 
 // ---------- Top dock takes on the weather: sun yellow, rain blue, cloud grey, snow and ice white-blue ----------
+// A small bubble of the sky outside behind the top dock: clear, partly cloudy, overcast, fog, drizzle, rain,
+// sleet, snow, thunder, by day or by night. Fades out when the dock is pulled down so the card shows through clear.
 function weatherKind(c) {
   if (c == null) return '';
-  if ([56, 57, 66, 67, 71, 73, 75, 77, 85, 86].includes(c)) return 'ice';
-  if ((c >= 51 && c <= 65) || (c >= 80 && c <= 82) || c >= 95) return 'rain';
-  if (c <= 1) return 'sun';
-  return 'cloud';
+  if (c >= 95) return 'storm';
+  if ([56, 57, 66, 67].includes(c)) return 'sleet';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+  if (c >= 51 && c <= 55) return 'drizzle';
+  if ((c >= 61 && c <= 65) || (c >= 80 && c <= 82)) return 'rain';
+  if (c === 45 || c === 48) return 'fog';
+  if (c === 3) return 'cloudy';
+  if (c === 2) return 'partly';
+  return 'clear';
 }
+const WX_SKY = {   // [day, night]
+  clear: ['#7fbbee,#c4e2f8', '#070f2a,#18234d'], partly: ['#93b6d6,#c6d3df', '#0c1430,#232c4a'],
+  cloudy: ['#8f98a3,#b3bac2', '#15181f,#262a33'], fog: ['#aeb3b8,#cdd1d4', '#20232a,#343841'],
+  drizzle: ['#7d8a98,#9ba5b1', '#13171f,#232934'], rain: ['#66778a,#86929f', '#0e131b,#1e2530'],
+  sleet: ['#7c8794,#a9b2bc', '#151a22,#2a303b'], snow: ['#bcc6d1,#e3e8ee', '#1a2030,#3a4256'],
+  storm: ['#1b2440,#2f3b5c', '#080b18,#161d36']};
+let wxLast = '';
 function applyWeatherTint() {
-  const c = wd.weather && wd.weather.current;
-  $('topdock').dataset.wx = c ? weatherKind(c.weather_code) : '';
+  const c = wd.weather && wd.weather.current, k = c ? weatherKind(c.weather_code) : '';
+  const night = c ? c.is_day === 0 : false, key = k + night;
+  const td = $('topdock'); let L = $('wxl');
+  if (!k) { if (L) L.remove(); wxLast = ''; return; }
+  if (key === wxLast && L) return;
+  wxLast = key;
+  if (!L) { L = document.createElement('div'); L.id = 'wxl'; td.prepend(L); }
+  const n = night ? 1 : 0, sky = WX_SKY[k][n].split(',');
+  const r = (a, b) => a + Math.random() * (b - a);
+  const v = o => Object.entries(o).map(([a, b]) => `--${a}:${b}`).join(';');
+  let h = `<div class="sky" style="background:linear-gradient(180deg,${sky[0]},${sky[1]})"></div>`;
+  if (night && ['clear', 'partly'].includes(k)) h += `<div class="stars" style="opacity:${k === 'clear' ? 1 : .6}"></div>`;
+  if (k === 'storm') for (let i = 0; i < 2; i++) h += `<div class="bolt" style="${v({bx: r(20, 80).toFixed(0) + '%', d: r(9, 15).toFixed(1) + 's', dl: -r(0, 9).toFixed(1) + 's'})}"></div>`;
+  const glow = {clear: 1, partly: .9, cloudy: .28, fog: .3, drizzle: .2, rain: .12, sleet: .15, snow: .3, storm: 0}[k];
+  if (glow) h += `<div class="${night ? 'moon' : 'sun'}" style="opacity:${glow}"></div>`;
+  const clouds = {clear: 0, partly: 2, cloudy: 5, fog: 2, drizzle: 4, rain: 5, sleet: 5, snow: 4, storm: 6}[k];
+  const cc = k === 'storm' ? (night ? 'rgba(30,40,80,.95)' : 'rgba(40,54,100,.92)') : ['rain', 'drizzle', 'sleet'].includes(k) ? (night ? 'rgba(45,50,60,.9)' : 'rgba(95,104,116,.9)') : night ? 'rgba(60,66,80,.85)' : k === 'partly' ? 'rgba(236,240,245,.85)' : 'rgba(200,205,212,.92)';
+  for (let i = 0; i < clouds; i++) { const d = r(70, 130); h += `<div class="cl" style="${v({c: cc, d: d.toFixed(0) + 's', dl: (-d * i / clouds - r(0, 10)).toFixed(0) + 's'})};top:${r(-25, 5).toFixed(0)}%;transform:translateX(-60%)"></div>`; }
+  if (k === 'fog') for (let i = 0; i < 2; i++) h += `<div class="fg" style="${v({d: r(14, 22).toFixed(0) + 's'})};top:${i ? 50 : 10}%"></div>`;
+  const drips = {drizzle: 4, rain: 8, sleet: 5, storm: 9}[k] || 0;
+  for (let i = 0; i < drips; i++) h += `<div class="dr" style="left:${r(4, 96).toFixed(1)}%;${v({d: r(2.6, 5.5).toFixed(1) + 's', dl: -r(0, 6).toFixed(1) + 's'})};opacity:${r(.4, .9).toFixed(2)}"></div>`;
+  const flakes = {snow: 14, sleet: 5}[k] || 0;
+  for (let i = 0; i < flakes; i++) h += `<div class="sn" style="left:${r(2, 98).toFixed(1)}%;${v({d: r(7, 13).toFixed(1) + 's', dl: -r(0, 13).toFixed(1) + 's'})};opacity:${r(.5, 1).toFixed(2)}"></div>`;
+  L.innerHTML = h;
 }
 
 // ---------- Notification glow on icons: brighter for one, then blue, dark blue, purple as they stack up ----------
@@ -2529,7 +2596,7 @@ setTimeout(() => {
     if (WIDGETS_ON) widgets.forEach(w => { w.r = w.r || BR; wMake(w, wLayer); });
   } catch (e) { console.error(e); }
   // with widgets shelved, an ink guy put away in a bauble comes back out
-  if (!WIDGETS_ON && rest && rest.in === 'bb' && rest.id !== 'pb') restClear();
+  if (!WIDGETS_ON && rest && rest.in === 'bb' && (rest.id !== 'pb' || !TABLE_ON)) restClear();
   try { restMount(); } catch (e) { console.error(e); }
   try { wPoll(true); wRedraw(); glowApply(); autoNight(); } catch (e) { console.error(e); }
   wKick(); wTimerOn(); setTimeout(buildGlass, 300);
