@@ -3246,6 +3246,7 @@ function applyLook(rebuild) {
   const dim = (look.tableDim / 100).toFixed(2);
   st.setProperty('--tableImg', look.tableImg && tableUrl ? `linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url(${tableUrl})` : 'none');
   if (rebuild) rebuildGlass();
+  if (SV() >= 17) try { S.setGlassStyle(JSON.stringify({tint: look.tint, color: look.tintColor, rim: look.rim, radius: look.radius, bright: look.bright, frost: TABLET ? 0 : look.frost, sat: look.sat})); } catch (e) {}
 }
 function rebuildGlass() {
   document.querySelectorAll('#glassDefs filter').forEach(f => f.remove());
@@ -4156,7 +4157,7 @@ function utTickTap() { const n = tickMsgs[tickI]; if (!n || SV() < 8) return fal
 
 // --- top dock: search the whole phone
 const srch = document.createElement('div'); srch.id = 'usrch';
-srch.innerHTML = `${UI.search}<input id="usq" placeholder="Search your phone" autocomplete="off" spellcheck="false" enterkeyhint="go">`;
+srch.innerHTML = `${UI.search}<input id="usq" placeholder="Search your ${TABLET ? 'tablet' : 'phone'}" autocomplete="off" spellcheck="false" enterkeyhint="go">`;
 deck.appendChild(srch);
 const ures = document.createElement('div'); ures.id = 'ures'; ures.className = 'lg'; deck.appendChild(ures);
 const usq = srch.querySelector('input');
@@ -4173,7 +4174,7 @@ const UT_SET = [
   ['Accessibility', 'android.settings.ACCESSIBILITY_SETTINGS', 'accessibility talkback'], ['Date & time', 'android.settings.DATE_SETTINGS', 'date time timezone clock'],
   ['Languages & input', 'android.settings.LOCALE_SETTINGS', 'language keyboard input'], ['Data usage', 'android.settings.DATA_USAGE_SETTINGS', 'data usage mobile'],
   ['NFC & payments', 'android.settings.NFC_SETTINGS', 'nfc tap pay payments'], ['Accounts', 'android.settings.SYNC_SETTINGS', 'accounts sync google'],
-  ['Developer options', 'android.settings.APPLICATION_DEVELOPMENT_SETTINGS', 'developer usb debugging'], ['About phone', 'android.settings.DEVICE_INFO_SETTINGS', 'about phone model version build'],
+  ['Developer options', 'android.settings.APPLICATION_DEVELOPMENT_SETTINGS', 'developer usb debugging'], [TABLET ? 'About tablet' : 'About phone', 'android.settings.DEVICE_INFO_SETTINGS', 'about phone tablet model version build'],
   ['System update', 'android.settings.SYSTEM_UPDATE_SETTINGS', 'update system software'], ['Wallpaper', '', 'wallpaper background'], ['All settings', 'android.settings.SETTINGS', 'settings']];
 const RECK = 'stray.searches';
 const recents = () => { try { return JSON.parse(localStorage.getItem(RECK)) || []; } catch (e) { return []; } };
