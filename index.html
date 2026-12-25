@@ -3194,7 +3194,7 @@ function pageSettings() {
     <div class="sbtns"><button data-tradd="1">Add rule</button></div>
     <div class="sgrp">Access</div><div class="sbtns col">
       <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
-      <button data-acc="lock">Screen off by double tap</button></div>
+      <button data-acc="lock">Screen off by double tap</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button></div>
     <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
     <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button></div>`;
 }
@@ -3228,6 +3228,12 @@ setBody.addEventListener('click', async e => {
   const acc = e.target.dataset.acc;
   if (acc === 'notif' && SV() >= 8) S.openNotifAccess();
   if (acc === 'loc' && SV() >= 8) S.requestPerms('android.permission.ACCESS_COARSE_LOCATION');
+  if (acc === 'vol') {
+    if (SV() < 13) return S.toast('Needs the app update');
+    const on = !S.getVolPanel(); S.setVolPanel(on); S.toast(on ? 'Stray volume slider on' : 'Android volume slider back');
+    if (on && !S.hasLockAccess()) S.openSettings('android.settings.ACCESSIBILITY_SETTINGS');
+    e.target.textContent = 'Volume slider: ' + (on ? 'Stray' : 'Android'); return;
+  }
   if (acc === 'applist') {
     const t = apps.map(a => `${a.label} (${a.pkg})`).sort((x, y) => x.localeCompare(y)).join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => S.toast(apps.length + ' apps copied'), () => { prompt('Your apps', t); });
