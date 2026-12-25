@@ -349,8 +349,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.onBlank.zoneUp #topdock.lg{--gt:.95}
 /* tablet: no live blur anywhere (its graphics chip is far weaker than the phone's); the glass gets a little more tint instead */
 html.tablet *,html.tablet *::before,html.tablet *::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
-html.tablet .lg{background:rgba(var(--tc,0,0,0),.72) !important}
+html.tablet .lg{background:rgba(var(--tc,0,0,0),.6) !important}
 html.tablet .slot img{filter:none !important}
+html.tablet #deck.table{background:#111 url(wp/wood_tablet.jpg) center/cover no-repeat}
 html.tablet #under,html.tablet #stack,html.tablet #flip,html.tablet #nx,html.tablet #bdeck{display:none !important}
 #pname{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 6px);height:var(--th,34px);z-index:11;display:flex;align-items:center;justify-content:center;
   opacity:0;pointer-events:none;transition:opacity .25s;color:rgba(255,255,255,.92);font:300 19px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;
