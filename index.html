@@ -260,7 +260,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.onBlank #util{pointer-events:auto}
 .ut.lg{position:absolute;border-radius:22px;overflow:hidden;will-change:transform,opacity;transform-origin:center}
 .ut.round{border-radius:50%}
-.ut .uc{position:absolute;inset:0;pointer-events:none}
+.ut .uc{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .18s}
+#util.live .ut .uc{opacity:1;transition:opacity .6s}
 .ut button,.ut .uev{pointer-events:auto}
 .uln{fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .uln circle[r="1.6"],.uln circle[r="2.6"]{fill:#fff}
@@ -3848,26 +3849,58 @@ const UI = {
   search: '<svg viewBox="0 0 24 24" class="uln"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>'};
 
 // --- the split: tiles start pushed together (covering the shell) and pull apart into their own bubbles
+// The split runs on its own spring (not glued to the finger) so you can see it: a squeeze of tension, then the bubbles
+// spring apart a little past their places and settle. Swiping back runs it the other way. Contents fade in a second
+// after it settles and fade out as soon as a swipe back starts.
+let utX = 0, utV = 0, utTarget = 0, utRaf = 0, utLastP = 0, utLiveT = 0, utPrevTs = 0;
 function utilRender(p) {
   const sh = $('shell');
-  if (p <= 0) { utEl.style.display = 'none'; sh.style.opacity = ''; utShown = false; utSearchClose(); const wl = $('wxl'); if (wl) { wl.style.opacity = ''; wl.style.transition = ''; } return; }
-  if (!utBuilt) utBuild();
-  if (utEl.style.display !== 'block') { utEl.style.display = 'block'; wPoll(); utDraw(true); }
-  const k = clamp01((p - 0.45) / 0.55), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, S0 = utShellRect();
-  sh.style.opacity = 1 - clamp01(k * 8);
-  const wl = $('wxl'); if (wl) { wl.style.transition = 'none'; wl.style.opacity = (0.7 * (1 - clamp01(p / 0.6))).toFixed(3); }
-  for (const n in utT) {
-    const {el, r, c} = utT[n];
-    // where this tile sits when the gaps are closed: grown by half a gap, but never past the shell edge
-    const gx0 = Math.max(S0.x, r.x - 4), gy0 = Math.max(S0.y, r.y - 4), gx1 = Math.min(S0.x + S0.w, r.x + r.w + 4), gy1 = Math.min(S0.y + S0.h, r.y + r.h + 4);
-    const sx = (gx1 - gx0) / r.w, sy = (gy1 - gy0) / r.h, dx = (gx0 + gx1) / 2 - (r.x + r.w / 2), dy = (gy0 + gy1) / 2 - (r.y + r.h / 2);
-    el.style.transform = e >= 1 ? '' : `translate(${dx * (1 - e)}px,${dy * (1 - e)}px) scale(${1 + (sx - 1) * (1 - e)},${1 + (sy - 1) * (1 - e)})`;
-    el.style.opacity = clamp01(k * 8);
-    c.style.opacity = clamp01((k - 0.5) / 0.5);
+  if (p >= 0.97) utTarget = 1; else if (p < 0.7 || p < utLastP) utTarget = 0;
+  utLastP = p;
+  if (utTarget === 0) { clearTimeout(utLiveT); utLiveT = 0; utEl.classList.remove('live'); }
+  const wl = $('wxl'); if (wl) { if (p > 0) { wl.style.transition = 'none'; wl.style.opacity = (0.7 * (1 - clamp01(p / 0.6))).toFixed(3); } else { wl.style.opacity = ''; wl.style.transition = ''; } }
+  if (p > 0 || utX > 0.001) {
+    if (!utBuilt) utBuild();
+    if (utEl.style.display !== 'block') { utEl.style.display = 'block'; wPoll(); utDraw(true); }
   }
+  if (!utRaf && Math.abs(utTarget - utX) + Math.abs(utV) > 0.001) { utPrevTs = 0; utRaf = requestAnimationFrame(utSpring); }
+  if (p < 0.42 && utTarget === 0 && utX > 0) { utX = Math.min(utX, 1); }   // deck is coming back in: don't linger
+  utPaint();
   const was = utShown; utShown = p >= 1;
   if (utShown && !was) { wPoll(true); utDraw(true); utTickerStart(); }
   if (!utShown && was) { utTickerStop(); utSearchClose(); }
+  if (p <= 0 && utX <= 0.001) { utEl.style.display = 'none'; sh.style.opacity = ''; }
+}
+function utSpring(ts) {
+  utRaf = 0;
+  const dt = utPrevTs ? Math.min(0.034, (ts - utPrevTs) / 1000) : 0.016; utPrevTs = ts;
+  const back = utTarget === 0, K = back ? (blankP < 0.42 ? 260 : 70) : 42, Z = back ? 0.7 : 0.42, C = 2 * Z * Math.sqrt(K);
+  utV += ((utTarget - utX) * K - utV * C) * dt; utX += utV * dt;
+  if (utX < 0) { utX = 0; utV = 0; }
+  if (utTarget === 1 && utX > 0.98 && !utLiveT) utLiveT = setTimeout(() => { if (utTarget === 1) utEl.classList.add('live'); }, 1000);   // a second after it lands
+  if (Math.abs(utTarget - utX) < 0.0015 && Math.abs(utV) < 0.01) {
+    utX = utTarget; utV = 0;
+  } else utRaf = requestAnimationFrame(utSpring);
+  utPaint();
+  if (blankP <= 0 && utX <= 0.001) { utEl.style.display = 'none'; $('shell').style.opacity = ''; }
+}
+function utPaint() {
+  if (!utBuilt) return;
+  const x = utX, S0 = utShellRect(), sh = $('shell');
+  sh.style.opacity = 1 - clamp01(x * 12);
+  // tension while it starts to change shape, release as it overshoots
+  const m = x < 1 ? 1 - 0.055 * Math.sin(Math.PI * clamp01(x / 0.45)) : 1 + (x - 1) * 0.22;
+  const e = Math.min(x, 1);
+  for (const n in utT) {
+    const {el, r} = utT[n];
+    // gaps closed: each piece grown by half a gap so together they are the one big bubble
+    const gx0 = Math.max(S0.x, r.x - 4), gy0 = Math.max(S0.y, r.y - 4), gx1 = Math.min(S0.x + S0.w, r.x + r.w + 4), gy1 = Math.min(S0.y + S0.h, r.y + r.h + 4);
+    const sx = (gx1 - gx0) / r.w, sy = (gy1 - gy0) / r.h, dx = (gx0 + gx1) / 2 - (r.x + r.w / 2), dy = (gy0 + gy1) / 2 - (r.y + r.h / 2);
+    el.style.transform = x >= 1 && m === 1 ? '' : `translate(${dx * (1 - e)}px,${dy * (1 - e)}px) scale(${(1 + (sx - 1) * (1 - e)) * m},${(1 + (sy - 1) * (1 - e)) * m})`;
+    el.style.opacity = clamp01(x * 12);
+    const R = r.round ? r.w / 2 : 22, rad = 4 + (R - 4) * clamp01(x * 1.1);
+    const key = Math.round(rad); if (el.__rad !== key) { el.__rad = key; el.style.borderRadius = key + 'px'; }
+  }
 }
 
 // --- drawing
