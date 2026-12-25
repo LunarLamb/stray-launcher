@@ -240,7 +240,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #wfullDel{margin:6px 16px 16px;height:46px;border-radius:23px;border:0;background:rgba(255,90,80,.16);color:#ff9a90;font:inherit;font-weight:600;flex:none}
 #deck.table{background-color:var(--table,#000);background-image:var(--tableImg,none);background-size:cover;background-position:center}
 #under{z-index:1}
-#shell{position:absolute;z-index:0;display:none;pointer-events:none;will-change:transform}
+#shell{position:absolute;z-index:0;display:none;pointer-events:none}
 #shell{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 #deck:not(.drawerUp) #dockIn .glass,#deck:not(.drawerUp) #dockIn .lg{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 #flip{z-index:3}
@@ -258,7 +258,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 /* utility page */
 #util{position:absolute;inset:0;z-index:2;display:none;pointer-events:none}
 #deck.onBlank #util{pointer-events:auto}
-.ut.lg{position:absolute;border-radius:22px;overflow:hidden;will-change:transform,opacity;transform-origin:center}
+.ut.lg{position:absolute;border-radius:22px;overflow:hidden;transform-origin:center}
 .ut.round{border-radius:50%}
 .ut .uc{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .18s}
 #util.live .ut .uc{opacity:1;transition:opacity .6s}
@@ -381,7 +381,8 @@ html.tablet #under,html.tablet #stack,html.tablet #flip,html.tablet #nx,html.tab
 #deck.dockFull:not(.zoneUp) #pname,#deck.drawerUp:not(.zoneUp) #pname{opacity:1;pointer-events:auto}
 #deck.dockFull #topFg::before,#deck.drawerUp #topFg::before,#deck.onBlank #topFg::before{opacity:0}
 #pname input{width:80%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.45);outline:0;color:#fff;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:center;text-shadow:inherit;padding:4px 0}
-#dockIn{position:absolute;left:0;right:0;top:0;height:var(--dfull,800px);display:flex;flex-direction:column;will-change:transform}
+#dockIn{position:absolute;left:0;right:0;top:0;height:var(--dfull,800px);display:flex;flex-direction:column}
+#deck.drawerUp #dockIn,#dockEl.drag #dockIn,#dockFg.drag #dockIn{will-change:transform}
 #drows{position:relative;flex:none;display:flex;flex-direction:column}
 .drow{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;height:var(--rh,86px);padding:0 var(--dpad,12px)}
 .drow:first-child{height:var(--rh0,90px)}
@@ -420,7 +421,7 @@ html.tablet #under,html.tablet #stack,html.tablet #flip,html.tablet #nx,html.tab
 #under,#flipFace,.nx>div{background:center/100% 100% no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 #under{position:absolute}
 /* the lifted top card: shadow on the wrapper so the worn-outline mask doesn't clip it */
-#flip{position:absolute;display:none;will-change:transform;filter:drop-shadow(0 18px 22px rgba(0,0,0,.6))}
+#flip{position:absolute;display:none;will-change:transform;box-shadow:0 18px 38px rgba(0,0,0,.55);border-radius:3.5%/2.2%}
 #flipFace{position:absolute;inset:0}
 .nx{position:absolute;display:none;z-index:1;transform-style:preserve-3d;will-change:transform}
 .nx>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -2305,16 +2306,17 @@ async function fetchCityWeather(force) {
 }
 // Left running, these would make the compositor draw 60 frames a second forever, and every frame re-runs every glass blur on screen.
 // Paused and nudged forward ~12 times a second they look the same at this size and cost a fraction.
-let wxAnims = [], wxT = 0, wxTimer = 0, wxPrev = 0;
+let wxAnims = [], wxT = 0, wxTimer = 0, wxPrev = 0, wxWake = Date.now();
+document.addEventListener('pointerdown', () => { if (wxTimer && Date.now() - wxPrev > 900) { wxPrev = 0; wxStep(); } }, true);
 function wxStep() {
   clearTimeout(wxTimer);
   if (!wxAnims.length) return;
-  const run = !document.hidden && !deck.classList.contains('zoneUp');
+  const run = !document.hidden && !deck.classList.contains('zoneUp') && Date.now() - Math.max(lastTouch, wxWake) < 20000;
   const now = performance.now(), dt = wxPrev ? Math.min(250, now - wxPrev) : 0; wxPrev = now;
   if (run) { wxT += dt; for (const a of wxAnims) a.currentTime = wxT; }   // the negative delays already stagger them
   wxTimer = setTimeout(wxStep, run ? (TABLET ? 160 : 80) : 1000);
 }
-document.addEventListener('visibilitychange', () => { wxPrev = 0; wxStep(); });
+document.addEventListener('visibilitychange', () => { wxPrev = 0; wxWake = Date.now(); wxStep(); });
 
 // ---------- Notification glow on icons: brighter for one, then blue, dark blue, purple as they stack up ----------
 let notifCount = {};
@@ -3070,7 +3072,7 @@ function renderNote() {
 // After the drawer closes: usage stats and the full grid rebuild are the heaviest work the launcher does, and they used to
 // run 0.4 s after closing, right when you were swiping again (the haptic fired, then the page sat frozen). Now they wait
 // for your finger to be off the screen, run in separate idle slots, and the grid is only rebuilt if its order changed.
-let touching = false, lastTouch = 0, usageAt = 0, gridSig = '';
+var touching = false, lastTouch = 0, usageAt = 0, gridSig = "";
 document.addEventListener('pointerdown', () => { touching = true; lastTouch = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { touching = false; lastTouch = Date.now(); }, true));
 function whenQuiet(f) {
