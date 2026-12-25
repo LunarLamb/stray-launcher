@@ -274,7 +274,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .uorb{position:absolute}.uorb.sun{width:32px;height:32px;border-radius:50%;background:radial-gradient(closest-side,#fffbe0,rgba(255,226,130,.85) 40%,rgba(255,200,90,0))}
 .uorb.moon{width:22px;height:22px}.uorb.moon svg{width:22px;height:22px}
 .uclk{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-.udig{position:absolute;left:0;right:0;text-align:center;font:200 24px/1 system-ui,sans-serif;letter-spacing:.04em}
+.udig{position:absolute;left:0;right:0;text-align:center;font:200 22px/1 system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 0 6px rgba(160,215,255,.85),0 0 14px rgba(120,190,255,.45),0 1px 3px rgba(0,0,0,.8)}
 .udig span{font-size:11px;margin-left:3px;letter-spacing:.1em}
 .uwt{position:absolute;inset:0}
 .utemp{position:absolute;left:0;right:0;top:24%;text-align:center;font:200 40px/1 system-ui,sans-serif}
@@ -352,7 +352,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
   text-shadow:0 0 6px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.6)}
 #pname.none{color:rgba(255,255,255,.38);font-size:14px;letter-spacing:.2em}
 #deck.dockFull:not(.zoneUp) #pname,#deck.drawerUp:not(.zoneUp) #pname{opacity:1;pointer-events:auto}
-#deck.dockFull #topFg::before,#deck.drawerUp #topFg::before{opacity:0}
+#deck.dockFull #topFg::before,#deck.drawerUp #topFg::before,#deck.onBlank #topFg::before{opacity:0}
 #pname input{width:80%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.45);outline:0;color:#fff;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:center;text-shadow:inherit;padding:4px 0}
 #dockIn{position:absolute;left:0;right:0;top:0;height:var(--dfull,800px);display:flex;flex-direction:column;will-change:transform}
 #drows{position:relative;flex:none;display:flex;flex-direction:column}
@@ -816,7 +816,7 @@ deck.addEventListener('pointerdown', e => {
   const t = e.target && e.target.closest ? e.target : null;
   const sl = t && t.closest('.slot'), fi = t && t.closest('.ficon');
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
-    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, onBar: onDockBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg'))};
+    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, onBar: onDockBar(e.clientX, e.clientY), onTopBar: onTopBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg'))};
   deck.setPointerCapture(e.pointerId);
   lp = setTimeout(() => {
     if (!down || down.dir) return;
@@ -831,6 +831,7 @@ deck.addEventListener('pointermove', e => {
   if (!down || e.pointerId !== down.id) return;
   down.cx = e.clientX; down.cy = e.clientY;
   if (down.ink) { inkMove(e.clientX, e.clientY); return; }
+  if (down.dir === 7) return;   // handed to the notification shade
   if (down.dir === 6) {
     const dt = Math.max(1, e.timeStamp - down.lt);
     down.v = 0.7 * down.v + 0.3 * ((e.clientX - down.lx) / dt); down.lx = e.clientX; down.lt = e.timeStamp; down.lwall = performance.now();
@@ -863,9 +864,12 @@ deck.addEventListener('pointermove', e => {
     if (down.onBar && Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
       clearTimeout(lp); down.dir = 5; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0; down.h0 = dockStartDrag() + dy; dockDragTo(down.h0 - dy); return;
     }
-    // top zone: swipe down anywhere pulls it down (its edge meets the finger); swipe up on it puts it away
+    // top zone: only grabbing its pull bar pulls it down; a swipe down anywhere else opens Android's notification shade
     const vert = Math.abs(dy) > Math.abs(dx) * 0.8;
-    if (!trinkM && vert && ((!zoneOpen && !dockOpen && dy > 6) || (zoneOpen && down.inTop && dy < -6))) {
+    if (!trinkM && vert && !zoneOpen && !dockOpen && dy > 10 && !down.onTopBar && !drawerOpen) {
+      clearTimeout(lp); down.dir = 7; S.vibrate(8); S.expandNotifications(); return;
+    }
+    if (!trinkM && vert && ((!zoneOpen && !dockOpen && dy > 6 && down.onTopBar) || (zoneOpen && down.inTop && dy < -6))) {
       clearTimeout(lp); down.dir = 4; down.zopen = zoneOpen; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
       zoneDragStart(); zoneChaseTo(zoneOpen ? zoneH + dy : e.clientY - topY0()); return;
     }
@@ -905,6 +909,7 @@ function release(e) {
   }
   const d = down, tap = !d.dir, v = performance.now() - (d.lwall || 0) > 90 ? 0 : d.v; down = null;
   if (tap && e && e.type === 'pointercancel') return;   // the system took the touch (a scroll): not a tap
+  if (d.dir === 7) return;
   if (d.dir === 5) { dockDragEnd(d.vy || 0); return; }
   if (d.dir === 6) { blankTo(d.b0 ? (v < -0.3 || (v < 0.3 && blankP < 0.6) ? 0 : 1) : (v > 0.3 || (v > -0.3 && blankP > 0.4) ? 1 : 0)); return; }
   if (d.onBar && tap && !d.inTop) return dockOpen ? collapseDock() : expandDock();
@@ -2219,15 +2224,20 @@ function wxNow(c) {
   }
   return k;
 }
+let wxLastU = '';
 function applyWeatherTint() {
-  const c = wd.weather && wd.weather.current, k = c ? wxNow(c) : '';
-  const night = c ? c.is_day === 0 : false, mp = moonPhase(), key = k + night + Math.round(mp * 30);
-  const td = $('topdock'); let L = $('wxl');
-  if (!k) { if (L) L.remove(); wxLast = ''; return; }
-  if (key === wxLast && L) return;
-  wxLast = key;
-  if (!L) { L = document.createElement('div'); L.id = 'wxl'; L.className = 'wxl'; td.prepend(L); }
-  const n = night ? 1 : 0, sky = WX_SKY[k][n].split(',');
+  const c = wd.weather && wd.weather.current, mp = moonPhase(), keyOf = x => x ? wxNow(x) + (x.is_day === 0) + Math.round(mp * 30) : '';
+  const td = $('topdock'); let L = $('wxl'), U = $('uwxl'), ch = false;
+  const key = keyOf(c);
+  if (!key) { if (L) L.remove(); wxLast = ''; }
+  else if (key !== wxLast || !L) { wxLast = key; if (!L) { L = document.createElement('div'); L.id = 'wxl'; L.className = 'wxl'; td.prepend(L); } L.innerHTML = wxHtml(c, mp); ch = true; }
+  const uw = utWx(), cu = uw && uw.current, ku = keyOf(cu) + utCity;
+  if (U && ku !== wxLastU) { wxLastU = ku; U.innerHTML = cu ? wxHtml(cu, mp) : ''; ch = true; }
+  if (!ch) return;
+  wxAnims = [$('wxl'), U].filter(Boolean).flatMap(x => x.getAnimations({subtree: true})); wxAnims.forEach(a => a.pause()); wxStep();
+}
+function wxHtml(c, mp) {
+  const k = wxNow(c), night = c.is_day === 0, n = night ? 1 : 0, sky = WX_SKY[k][n].split(',');
   const r = (a, b) => a + Math.random() * (b - a);
   const v = o => Object.entries(o).map(([a, b]) => `--${a}:${b}`).join(';');
   let h = `<div class="sky" style="background:linear-gradient(180deg,${sky[0]},${sky[1]})"></div>`;
@@ -2246,8 +2256,17 @@ function applyWeatherTint() {
   for (let i = 0; i < drips; i++) h += `<div class="dr" style="left:${r(4, 96).toFixed(1)}%;${v({d: r(2.6, 5.5).toFixed(1) + 's', dl: -r(0, 6).toFixed(1) + 's'})};opacity:${r(.4, .9).toFixed(2)}"></div>`;
   const flakes = {snow: 14, sleet: 5}[k] || 0;
   for (let i = 0; i < flakes; i++) h += `<div class="sn" style="left:${r(2, 98).toFixed(1)}%;${v({d: r(7, 13).toFixed(1) + 's', dl: -r(0, 13).toFixed(1) + 's'})};opacity:${r(.5, 1).toFixed(2)}"></div>`;
-  L.innerHTML = h; const U = $('uwxl'); if (U) U.innerHTML = h;
-  wxAnims = [L, U].filter(Boolean).flatMap(x => x.getAnimations({subtree: true})); wxAnims.forEach(a => a.pause()); wxStep();
+  return h;
+}
+// the utility page shows whichever city the clock is set to; Bellingham's weather is fetched only while it's showing
+function utWx() { return typeof utCity !== 'undefined' && utCity === 1 ? wd.weatherB : wd.weather; }
+async function fetchCityWeather(force) {
+  if (!force && wd.weatherBAt && Date.now() - wd.weatherBAt < 1800e3) return;
+  wd.weatherBAt = Date.now();
+  try {
+    const c = UT_CITIES[1], r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,precipitation,rain,showers,snowfall,is_day&hourly=temperature_2m&forecast_hours=7&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`);
+    wd.weatherB = await r.json(); applyWeatherTint(); utWeatherText();
+  } catch (e) { wd.weatherBAt = Date.now() - 1800e3 + 60e3; }
 }
 // Left running, these would make the compositor draw 60 frames a second forever, and every frame re-runs every glass blur on screen.
 // Paused and nudged forward ~12 times a second they look the same at this size and cost a fraction.
@@ -3711,6 +3730,8 @@ function renderFree() {
 let lastDH = -1, lastTH = -1;
 function setDH(h) { if (h === lastDH) return; lastDH = h; dockEl.style.height = dockFg.style.height = h + 'px'; }
 function setTH(h) { if (h === lastTH) return; lastTH = h; const v = h + 'px'; topEl2.style.height = topFg.style.height = $('pname').style.height = $('usrch').style.height = v; }
+// the pull bar on the top dock, with a generous finger-sized area around it
+function onTopBar(x, y) { const r = topEl2.getBoundingClientRect(); return y > r.bottom - 34 && y < r.bottom + 18 && Math.abs(x - (r.left + r.width / 2)) < 70; }
 function zoneSet(open) { zoneOpen = open; setTimeout(chatPlace, 0); deck.classList.toggle('zoneUp', open); topFg.classList.toggle('open', open); [topEl2, topFg].forEach(e => e.classList.remove('drag')); settleGlass(topEl2); layoutTop(); }
 function expandZone() { if (zoneOpen) return; S.vibrate(8); zoneSet(true); }
 function collapseZone() { if (!zoneOpen) return; S.vibrate(6); zoneSet(false); }
@@ -3799,7 +3820,7 @@ window.onShellResume = () => { wResume(); if (drawerOpen) { loadUsage(); renderN
 const UT_CITIES = [
   {name: 'Saginaw, Michigan', tz: 'America/Detroit', lat: 43.42, lon: -83.95},
   {name: 'Bellingham, Washington', tz: 'America/Los_Angeles', lat: 48.75, lon: -122.48}];
-let utCity = 0; try { utCity = +localStorage.getItem('stray.clockCity') || 0; } catch (e) {}
+var utCity = 0; try { utCity = +localStorage.getItem('stray.clockCity') || 0; } catch (e) {}
 const utEl = document.createElement('div'); utEl.id = 'util'; deck.appendChild(utEl);
 const utT = {};          // tiles by name: {el, r}
 let utBuilt = false, utShown = false, utLastMin = -1;
@@ -3932,7 +3953,7 @@ function skyFor(alt) {   // [top, bottom, stars]
 function utClock() {
   const t = utT.clock; if (!t) return;
   const c = UT_CITIES[utCity], {h, m} = cityTime(c), W = t.r.w, alt = sunAlt(c.lat, c.lon), [s0, s1, st] = skyFor(alt);
-  const cx = W / 2, cy = W * 0.4, F = W * 0.3;   // square face
+  const cx = W / 2, cy = W / 2, F = W * 0.43;   // square face filling the bubble
   let ticks = '';
   for (let i = 0; i < 60; i++) {
     const a = i * Math.PI / 30, sn = Math.sin(a), cs = -Math.cos(a), kk = 1 / Math.max(Math.abs(sn), Math.abs(cs));
@@ -3949,12 +3970,12 @@ function utClock() {
   t.c.innerHTML = `<div class="uface" style="inset:0;background:linear-gradient(180deg,${s0},${s1})">${st ? `<div class="wxl"><div class="stars" style="opacity:${st}"></div></div>` : ''}${orb}<div class="uscrim"></div></div>
     <svg class="uln uclk" viewBox="0 0 ${W} ${W}"><rect x="${cx - F}" y="${cy - F}" width="${2 * F}" height="${2 * F}" rx="${F * 0.18}"/>${ticks}
       <line x1="${cx}" y1="${cy}" x2="${(cx + Math.sin(ha) * F * 0.5).toFixed(1)}" y2="${(cy - Math.cos(ha) * F * 0.5).toFixed(1)}" style="stroke-width:3"/>
-      <line x1="${cx}" y1="${cy}" x2="${(cx + Math.sin(ma) * F * 0.74).toFixed(1)}" y2="${(cy - Math.cos(ma) * F * 0.74).toFixed(1)}" style="stroke-width:1.8"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#fff"/></svg>
-    <div class="udig uglow" style="top:${W * 0.74}px">${h12}:${String(m).padStart(2, '0')}<span>${ap}</span></div><div class="ulbl" style="top:${W * 0.88}px">${c.name}</div>`;
+      <line x1="${cx}" y1="${cy}" x2="${(cx + Math.sin(ma) * F * 0.7).toFixed(1)}" y2="${(cy - Math.cos(ma) * F * 0.74).toFixed(1)}" style="stroke-width:1.8"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#fff"/></svg>
+    <div class="udig uglow" style="top:${cy + F * 0.22}px">${h12}:${String(m).padStart(2, '0')}<span>${ap}</span></div><div class="ulbl" style="top:${cy + F * 0.5}px;font-size:7px;left:${cx - F * 0.7}px;right:${cx - F * 0.7}px">${c.name.replace(', ', '<br>')}</div>`;
 }
 function utWeatherText() {
   const t = utT.wx; if (!t) return;
-  const box = t.c.querySelector('.uwt'), w = wd.weather, c = w && w.current;
+  const box = t.c.querySelector('.uwt'), w = utWx(), c = w && w.current;
   if (!c) { box.innerHTML = `<div class="ulbl" style="top:45%">${w && w.need ? 'Needs location' : 'Weather'}</div>`; return; }
   const k = wxNow(c), d = w.daily || {}, hi = d.temperature_2m_max ? Math.round(d.temperature_2m_max[0]) : '', lo = d.temperature_2m_min ? Math.round(d.temperature_2m_min[0]) : '';
   const name = {clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', sleet: 'Sleet', snow: 'Snow', storm: 'Thunder'}[k];
@@ -4015,7 +4036,7 @@ utEl.addEventListener('click', e => {
   const tile = e.target.closest('.ut'); if (!tile) return;
   const n = tile.dataset.t, mb = e.target.closest('[data-m]'), ev = e.target.closest('.uev');
   S.vibrate(8);
-  if (n === 'clock') { utCity = 1 - utCity; try { localStorage.setItem('stray.clockCity', utCity); } catch (x) {} utClock(); }
+  if (n === 'clock') { utCity = 1 - utCity; try { localStorage.setItem('stray.clockCity', utCity); } catch (x) {} utClock(); applyWeatherTint(); utWeatherText(); if (utCity === 1) fetchCityWeather(); }
   else if (n === 'media' && mb && SV() >= 8) {
     const m = wd.media, a = mb.dataset.m === 'pp' ? (m && m.playing ? 'pause' : 'play') : mb.dataset.m;
     S.mediaAction(a); setTimeout(() => { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); utMedia(); }, 350);
@@ -4189,7 +4210,7 @@ ures.addEventListener('click', e => {
 const uscrim = document.createElement('div'); uscrim.id = 'uscrim'; deck.appendChild(uscrim);
 ['pointerdown', 'pointerup'].forEach(t => uscrim.addEventListener(t, e => { e.stopPropagation(); if (t === 'pointerup') utSearchClose(); }));
 window.addEventListener('resize', () => { if (utBuilt && !srchOpen) { utBuilt = false; if (blankP > 0) utilRender(blankP); } });
-function utTick() { if (utShown && !document.hidden) utDraw(false); }
+function utTick() { if (utShown && !document.hidden) { utDraw(false); if (utCity === 1) fetchCityWeather(); } }
 
 // --- pulled-down top dock on the utility page: a text box that hands what you type to your chat app
 const chatEl = document.createElement('div'); chatEl.id = 'uchat'; chatEl.className = 'lg';
