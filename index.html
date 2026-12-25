@@ -3253,7 +3253,7 @@ function applyLook(rebuild) {
   const dim = (look.tableDim / 100).toFixed(2);
   st.setProperty('--tableImg', look.tableImg && tableUrl ? `linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url(${tableUrl})` : 'none');
   if (rebuild) rebuildGlass();
-  if (SV() >= 17) try { S.setGlassStyle(JSON.stringify({tint: look.tint, color: look.tintColor, rim: look.rim, radius: look.radius, bright: look.bright, frost: TABLET ? 0 : look.frost, sat: look.sat})); } catch (e) {}
+  if (SV() >= 17) try { S.setGlassStyle(JSON.stringify({tint: look.tint, color: look.tintColor, rim: look.rim, radius: look.radius, bright: look.bright, frost: TABLET ? 0 : look.frost, panel: TABLET ? 0 : look.panelBlur, sat: look.sat})); } catch (e) {}
 }
 function rebuildGlass() {
   document.querySelectorAll('#glassDefs filter').forEach(f => f.remove());
