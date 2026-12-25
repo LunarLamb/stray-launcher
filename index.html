@@ -3011,7 +3011,27 @@ function renderNote() {
   }
   note.classList.remove('on');
 }
-function refreshData() { drawer.classList.toggle('mono', SV() < 4); loadApps(); loadUsage(); renderNote(); renderTop(); renderAll(); dockLayer('a', DP()); dockRows(); }
+// After the drawer closes: usage stats and the full grid rebuild are the heaviest work the launcher does, and they used to
+// run 0.4 s after closing, right when you were swiping again (the haptic fired, then the page sat frozen). Now they wait
+// for your finger to be off the screen, run in separate idle slots, and the grid is only rebuilt if its order changed.
+let touching = false, lastTouch = 0, usageAt = 0, gridSig = '';
+document.addEventListener('pointerdown', () => { touching = true; lastTouch = Date.now(); }, true);
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { touching = false; lastTouch = Date.now(); }, true));
+function whenQuiet(f) {
+  const go = () => { if (touching || Date.now() - lastTouch < 900 || drawerOpen || drawerDragging || appDrag) return setTimeout(go, 500); idleRun(f); };
+  setTimeout(go, 0);
+}
+function refreshQuiet() {
+  whenQuiet(() => {
+    if (Date.now() - usageAt > 120e3) { loadUsage(); usageAt = Date.now(); }
+    whenQuiet(() => {
+      renderNote(); renderTop();
+      const sig = sortBy + '|' + apps.length + '|' + iconVer + '|' + Object.entries(usage).sort((a, b) => b[1][1] - a[1][1]).slice(0, 40).map(x => x[0]).join(',') + '|' + Object.values(launchLog).reduce((m, v) => Math.max(m, v[1] || 0), 0);
+      if (sig !== gridSig) { gridSig = sig; whenQuiet(renderAll); }
+    });
+  });
+}
+function refreshData() { usageAt = Date.now(); drawer.classList.toggle('mono', SV() < 4); loadApps(); loadUsage(); renderNote(); renderTop(); renderAll(); dockLayer('a', DP()); dockRows(); }
 
 // sizing: five columns, icon about 56px on a 412px wide screen
 function sizeDock() {
@@ -3050,7 +3070,7 @@ function closeDrawer(instant) {
     deck.classList.remove('drawerUp'); panelDrag(false);
     q.value = ''; drawer.classList.remove('searching'); allEl.scrollTop = 0;
     // rebuild while it's tucked away so the next open is instant
-    refreshT = setTimeout(() => { if (!drawerOpen && !appDrag && !drawerDragging) refreshData(); }, 60);
+    refreshT = setTimeout(refreshQuiet, 60);
   }, instant ? 0 : 330);
 }
 function drawerDragStart() {
