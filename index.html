@@ -340,7 +340,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .urow p{flex:1;min-width:0;margin:0;font:400 14px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .urow small{display:block;font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .urow b{font:400 11px/1 system-ui;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
-#uchat.lg{position:absolute;left:22px;right:22px;z-index:12;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s;background:rgba(0,0,0,.55)}
+#uchat.lg{position:absolute;left:22px;right:22px;z-index:12;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s,top .2s ease;background:rgba(0,0,0,.55)}
 #deck.onBlank.zoneUp #uchat{opacity:1;pointer-events:auto}
 #deck #uchat,#deck #uchat *{touch-action:manipulation}
 #uchat textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:#fff;font:300 15px/1.35 system-ui;padding:6px 0;max-height:96px}
@@ -3877,7 +3877,7 @@ function utSpring(ts) {
   const back = utTarget === 0, K = back ? (blankP < 0.42 ? 260 : 70) : 42, Z = back ? 0.7 : 0.42, C = 2 * Z * Math.sqrt(K);
   utV += ((utTarget - utX) * K - utV * C) * dt; utX += utV * dt;
   if (utX < 0) { utX = 0; utV = 0; }
-  if (utTarget === 1 && utX > 0.98 && !utLiveT) utLiveT = setTimeout(() => { if (utTarget === 1) utEl.classList.add('live'); }, 1000);   // a second after it lands
+  if (utTarget === 1 && utX > 0.98 && !utLiveT) utLiveT = setTimeout(() => { if (utTarget === 1) utEl.classList.add('live'); }, 350);   // just after it lands
   if (Math.abs(utTarget - utX) < 0.0015 && Math.abs(utV) < 0.01) {
     utX = utTarget; utV = 0;
   } else utRaf = requestAnimationFrame(utSpring);
@@ -4197,7 +4197,17 @@ chatEl.innerHTML = '<textarea id="ucq" rows="1" placeholder="Ask anything" enter
 deck.appendChild(chatEl);
 const ucq = chatEl.querySelector('textarea');
 ['pointerdown', 'pointerup'].forEach(t => chatEl.addEventListener(t, e => e.stopPropagation()));
-function chatPlace() { if (!zoneOpen) { ucq.blur(); return; } const r = topEl2.getBoundingClientRect(); chatEl.style.top = (r.top + zoneH - 70) + 'px'; }
+let kbH = 0;
+function chatPlace() {
+  if (!zoneOpen) { ucq.blur(); return; }
+  if (document.activeElement === ucq) {   // typing: sit right on top of the keyboard
+    chatEl.style.top = (kbH > 0 ? innerHeight - kbH - chatEl.offsetHeight - 10 : topEl2.getBoundingClientRect().top + 12) + 'px';   // older app: just under the top
+    return;
+  }
+  const r = topEl2.getBoundingClientRect(); chatEl.style.top = (r.top + zoneH - 70) + 'px';
+}
+window.onKeyboard = h => { kbH = h; chatPlace(); if (srchOpen) ures.style.maxHeight = Math.max(160, innerHeight - kbH - ures.getBoundingClientRect().top - 12) + 'px'; };
+ucq.addEventListener('focus', () => setTimeout(chatPlace, 0)); ucq.addEventListener('blur', () => setTimeout(chatPlace, 0));
 function chatSend() {
   const t = ucq.value.trim(); if (!t) return;
   const app = (() => { try { return localStorage.getItem('stray.chatApp') || ''; } catch (e) { return ''; } })();
@@ -4207,6 +4217,6 @@ function chatSend() {
 }
 chatEl.querySelector('#ucgo').addEventListener('click', chatSend);
 ucq.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatSend(); } });
-ucq.addEventListener('input', () => { ucq.style.height = 'auto'; ucq.style.height = Math.min(96, ucq.scrollHeight) + 'px'; });
+ucq.addEventListener('input', () => { ucq.style.height = 'auto'; ucq.style.height = Math.min(96, ucq.scrollHeight) + 'px'; chatPlace(); });
 </script>
 </body></html>
