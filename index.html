@@ -263,6 +263,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .ut .uc{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .18s}
 #util.live .ut .uc{opacity:1;transition:opacity .6s}
 .ut button,.ut .uev{pointer-events:auto}
+.ut[data-need] .uc{opacity:.35 !important}.ut[data-need]:not(.round) .uc{opacity:0 !important}
+.uneed{position:absolute;left:10%;right:10%;top:50%;transform:translateY(-50%);text-align:center;font:300 10px/1.4 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.ut.round .uneed{left:auto;right:12%;top:14%;transform:none;width:16px;height:16px;border-radius:50%;background:#e0a040;color:#000;font:700 11px/16px system-ui;letter-spacing:0;text-shadow:none}
 .uln{fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .uln circle[r="1.6"],.uln circle[r="2.6"]{fill:#fff}
 .uglow{color:#eef8ff;text-shadow:0 0 6px rgba(160,215,255,.85),0 0 14px rgba(120,190,255,.45)}
@@ -987,7 +990,8 @@ function bPrep() {
   const s2 = s / 2, dw = r.w * s2, dh = r.h * s2, bw = dw / 0.89, bh = dh / 0.9315, bx = r.w - pad - bw, by = pad;
   bdeck._k = {pad, s: s2, dx: bx + (bw - dw) / 2, dy: by + (bh - dh) / 2};
   [$('bbox'), $('blid')].forEach(el => Object.assign(el.style, {left: r.x + bx + 'px', top: r.y + by + 'px', width: bw + 'px', height: bh + 'px'}));
-  bReady = true; scenePrep();
+  bReady = true; if (!TABLE_ON) return;   // the desk page is shelved: don't build it
+  scenePrep();
   $('pw-silver').innerHTML = watchSvg('silver') + `<svg class="chain" viewBox="0 0 220 200">${chainSvg(curvePts([130, 52], [120, 10], [70, 0], [50, 40], 26), 'silver')}${chainSvg(curvePts([50, 40], [36, 70], [60, 120], [24, 170], 20), 'silver')}</svg>`;
   $('pw-gold').innerHTML = watchSvg('gold') + `<svg class="chain" viewBox="0 0 220 200">${chainSvg(curvePts([130, 52], [170, 20], [210, 40], [214, 96], 24), 'gold')}</svg>`;
   watchLay(); watchTick();
@@ -1006,7 +1010,7 @@ function blankRender() {
     const W = bdeck.offsetWidth || innerWidth, q = clamp01(p / 0.42), e = 1 - Math.pow(1 - q, 2);   // the deck is gone before the page is halfway
     bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; utilRender(p); bdeck.style.visibility = q >= 1 ? 'hidden' : '';
     $('bbox').style.display = $('blid').style.display = 'none';
-    topFg.style.setProperty('--bf', 1 - Math.min(1, p * 2));
+    { const bf = (1 - Math.min(1, p * 2)).toFixed(2); if (topFg.__bf !== bf) { topFg.__bf = bf; topFg.style.setProperty('--bf', bf); } }
     deck.classList.toggle('onBlank', p > 0.5);
     tableEl.style.display = 'none'; pbEl.style.pointerEvents = 'none';
     return;
@@ -1027,7 +1031,7 @@ function blankRender() {
   const bb = $('bbox'), bl = $('blid');
   bb.style.display = bl.style.display = on && o > 0 ? 'block' : 'none';
   bb.style.opacity = bl.style.opacity = o;
-  topFg.style.setProperty('--bf', 1 - Math.min(1, p * 2));
+  { const bf = (1 - Math.min(1, p * 2)).toFixed(2); if (topFg.__bf !== bf) { topFg.__bf = bf; topFg.style.setProperty('--bf', bf); } }
   deck.classList.toggle('onBlank', p > 0.5);
   tableEl.style.display = on ? 'block' : 'none'; tableEl.style.opacity = Math.min(1, p * 1.4); pbEl.style.pointerEvents = p >= 1 ? 'auto' : 'none';
 }
@@ -2484,7 +2488,7 @@ window.onNotifChange = () => {
 };
 // run when the page isn't busy drawing a gesture (each shell read blocks the page until it answers)
 function idleRun(f) { if (window.requestIdleCallback) requestIdleCallback(f, {timeout: 1500}); else setTimeout(f, 50); }
-window.onPerms = () => { wPoll(true); if (fullW && fullW.type === 'media') vizStart(); wRedraw(); if (drawerOpen) renderAll(); };
+window.onPerms = () => { if (typeof utAccess === 'function') { utAccess(); utTickerData.sig = ''; } wPoll(true); if (fullW && fullW.type === 'media') vizStart(); wRedraw(); if (drawerOpen) renderAll(); };
 async function fetchWeather() {
   const loc = getLoc();
   if (!loc) { wd.weather = {need: 'location'}; wPoll.w = Date.now() - 1800e3 + 60e3; return; }   // try again in a minute
@@ -2851,7 +2855,7 @@ function wTickFn() {
 }
 function wTimerOn() { clearInterval(wTimer); wTimer = setInterval(wTickFn, fullW ? 1000 : 5000); }
 function wPause() { wPaused = true; clearInterval(wTimer); }
-function wResume() { if (!wPaused) return; wPaused = false; wTimerOn(); setTimeout(() => idleRun(() => { autoNight(); wPoll(true); }), 700); }
+function wResume() { if (utShown) setTimeout(() => { utAccess(); utTickerData.sig = ''; utTickerData(); }, 900); if (!wPaused) return; wPaused = false; wTimerOn(); setTimeout(() => idleRun(() => { autoNight(); wPoll(true); }), 700); }
 window.onShellPause = wPause;
 document.addEventListener('visibilitychange', () => document.hidden ? wPause() : wResume());
 // brought back after the rest of the launcher has loaded, and never allowed to take it down
@@ -3920,60 +3924,111 @@ const UI = {
 // The split runs on its own spring (not glued to the finger) so you can see it: a squeeze of tension, then the bubbles
 // spring apart a little past their places and settle. Swiping back runs it the other way. Contents fade in a second
 // after it settles and fade out as soon as a swipe back starts.
-let utX = 0, utV = 0, utTarget = 0, utRaf = 0, utLastP = 0, utLiveT = 0, utPrevTs = 0;
+let utX = 0, utTarget = 0, utLastP = 0, utLiveT = 0, utAnim = null, utDoneT = 0;
+// The spring is worked out ahead of time and handed to the browser as keyframes, so the bubbles move on the graphics
+// side with no per-frame work on the page (on the tablet that per-frame work was most of the lag).
 function utilRender(p) {
   const sh = $('shell');
+  const was0 = utTarget;
   if (p >= 0.97) utTarget = 1; else if (p < 0.7 || p < utLastP) utTarget = 0;
   utLastP = p;
-  if (utTarget === 0) { clearTimeout(utLiveT); utLiveT = 0; utEl.classList.remove('live'); }
-  const wl = $('wxl'); if (wl) { if (p > 0) { wl.style.transition = 'none'; wl.style.opacity = (0.7 * (1 - clamp01(p / 0.6))).toFixed(3); } else { wl.style.opacity = ''; wl.style.transition = ''; } }
-  if (p > 0 || utX > 0.001) {
-    if (!utBuilt) utBuild();
+  if (utTarget === 0) { clearTimeout(utLiveT); utLiveT = 0; if (utEl.classList.contains('live')) utEl.classList.remove('live'); }   // touching the class restyles every tile
+  const wl = $('wxl'); if (wl) { if (p > 0) { const o = (0.7 * (1 - clamp01(p / 0.6))).toFixed(2); if (wl.__o !== o) { wl.__o = o; wl.style.transition = 'none'; wl.style.opacity = o; } } else if (wl.__o !== '') { wl.__o = ''; wl.style.opacity = ''; wl.style.transition = ''; } }
+  if (p > 0 || utX > 0.001 || utAnim) {
+    if (!utBuilt) { utBuild(); utPaintStatic(utX); }
     if (utEl.style.display !== 'block') { utEl.style.display = 'block'; wPoll(); utDraw(true); }
   }
-  if (!utRaf && Math.abs(utTarget - utX) + Math.abs(utV) > 0.001) { utPrevTs = 0; utRaf = requestAnimationFrame(utSpring); }
-  if (p < 0.42 && utTarget === 0 && utX > 0) { utX = Math.min(utX, 1); }   // deck is coming back in: don't linger
-  utPaint();
+  if (utTarget !== was0 || (!utAnim && Math.abs(utX - utTarget) > 0.001)) utGo(utTarget, p < 0.42);
   const was = utShown; utShown = p >= 1;
   if (utShown && !was) { wPoll(true); utDraw(true); utTickerStart(); }
   if (!utShown && was) { utTickerStop(); utSearchClose(); }
-  if (p <= 0 && utX <= 0.001) { utEl.style.display = 'none'; sh.style.opacity = ''; }
+  if (p <= 0 && !utAnim && utX <= 0.001) { utEl.style.display = 'none'; sh.style.opacity = ''; }
 }
-function utSpring(ts) {
-  utRaf = 0;
-  const dt = utPrevTs ? Math.min(0.034, (ts - utPrevTs) / 1000) : 0.016; utPrevTs = ts;
-  const back = utTarget === 0, K = back ? (blankP < 0.42 ? 260 : 70) : 42, Z = back ? 0.7 : 0.42, C = 2 * Z * Math.sqrt(K);
-  utV += ((utTarget - utX) * K - utV * C) * dt; utX += utV * dt;
-  if (utX < 0) { utX = 0; utV = 0; }
-  if (utTarget === 1 && utX > 0.98 && !utLiveT) utLiveT = setTimeout(() => { if (utTarget === 1) utEl.classList.add('live'); }, 350);   // just after it lands
-  if (Math.abs(utTarget - utX) < 0.0015 && Math.abs(utV) < 0.01) {
-    utX = utTarget; utV = 0;
-  } else utRaf = requestAnimationFrame(utSpring);
-  utPaint();
-  if (blankP <= 0 && utX <= 0.001) { utEl.style.display = 'none'; $('shell').style.opacity = ''; }
-}
-function utPaint() {
-  if (!utBuilt) return;
-  const x = utX, S0 = utShellRect(), sh = $('shell');
-  sh.style.opacity = 1 - clamp01(x * 12);
-  // tension while it starts to change shape, release as it overshoots
-  const m = x < 1 ? 1 - 0.055 * Math.sin(Math.PI * clamp01(x / 0.45)) : 1 + (x - 1) * 0.22;
-  const e = Math.min(x, 1);
-  for (const n in utT) {
-    const {el, r} = utT[n];
-    // gaps closed: each piece grown by half a gap so together they are the one big bubble
-    const gx0 = Math.max(S0.x, r.x - 4), gy0 = Math.max(S0.y, r.y - 4), gx1 = Math.min(S0.x + S0.w, r.x + r.w + 4), gy1 = Math.min(S0.y + S0.h, r.y + r.h + 4);
-    const sx = (gx1 - gx0) / r.w, sy = (gy1 - gy0) / r.h, dx = (gx0 + gx1) / 2 - (r.x + r.w / 2), dy = (gy0 + gy1) / 2 - (r.y + r.h / 2);
-    el.style.transform = x >= 1 && m === 1 ? '' : `translate(${dx * (1 - e)}px,${dy * (1 - e)}px) scale(${(1 + (sx - 1) * (1 - e)) * m},${(1 + (sy - 1) * (1 - e)) * m})`;
-    el.style.opacity = clamp01(x * 12);
-    const R = r.round ? r.w / 2 : 22, rad = 4 + (R - 4) * clamp01(x * 1.1);
-    const key = Math.round(rad); if (el.__rad !== key) { el.__rad = key; el.style.borderRadius = key + 'px'; }
+function utSim(x, v, target, fast) {
+  const back = target === 0, K = back ? (fast ? 260 : 70) : 42, Z = back ? 0.7 : 0.42, C = 2 * Z * Math.sqrt(K), dt = 1 / 60, out = [x];
+  for (let i = 0; i < 240; i++) {
+    v += ((target - x) * K - v * C) * dt; x += v * dt; if (x < 0) { x = 0; v = 0; }
+    out.push(x); if (Math.abs(target - x) < 0.0015 && Math.abs(v) < 0.01) break;
   }
+  out[out.length - 1] = target; return out;
+}
+function utNow() {   // where the running animation is right now, and how fast
+  if (!utAnim) return [utX, 0];
+  const s = utAnim.s, f = Math.min(s.length - 1, (performance.now() - utAnim.t0) / 1000 * 60), i = Math.floor(f);
+  return [s[i] + (s[Math.min(s.length - 1, i + 1)] - s[i]) * (f - i), (s[Math.min(s.length - 1, i + 1)] - s[i]) * 60];
+}
+function utFrame(n, x, S0) {   // one tile's look at spring position x
+  const {r} = utT[n], m = x < 1 ? 1 - 0.055 * Math.sin(Math.PI * clamp01(x / 0.45)) : 1 + (x - 1) * 0.22, e = Math.min(x, 1);
+  const gx0 = Math.max(S0.x, r.x - 4), gy0 = Math.max(S0.y, r.y - 4), gx1 = Math.min(S0.x + S0.w, r.x + r.w + 4), gy1 = Math.min(S0.y + S0.h, r.y + r.h + 4);
+  const sx = (gx1 - gx0) / r.w, sy = (gy1 - gy0) / r.h, dx = (gx0 + gx1) / 2 - (r.x + r.w / 2), dy = (gy0 + gy1) / 2 - (r.y + r.h / 2);
+  const f = {transform: `translate(${(dx * (1 - e)).toFixed(2)}px,${(dy * (1 - e)).toFixed(2)}px) scale(${((1 + (sx - 1) * (1 - e)) * m).toFixed(4)},${((1 + (sy - 1) * (1 - e)) * m).toFixed(4)})`, opacity: clamp01(x * 12)};
+  if (!TABLET) { const R = r.round ? r.w / 2 : 22; f.borderRadius = Math.round(4 + (R - 4) * clamp01(x * 1.1)) + 'px'; }
+  return f;
+}
+function utPaintStatic(x) {
+  if (!utBuilt) return; const S0 = utShellRect();
+  for (const n in utT) { const f = utFrame(n, x, S0), el = utT[n].el; el.style.transform = x >= 1 ? '' : f.transform; el.style.opacity = f.opacity; if (f.borderRadius) el.style.borderRadius = f.borderRadius; }
+  $('shell').style.opacity = 1 - clamp01(x * 12);
+}
+function utGo(target, fast) {
+  if (!utBuilt) return;
+  if (TABLET) {   // tablet: one springy transition per bubble instead of a frame-by-frame spring (much less work for its weaker chip)
+    clearTimeout(utDoneT); const S0 = utShellRect(), dur = target ? 700 : (fast ? 220 : 420);
+    for (const n in utT) { const el = utT[n].el, f = utFrame(n, target, S0); el.style.transition = `transform ${dur}ms ${target ? 'cubic-bezier(.34,1.5,.5,1)' : 'cubic-bezier(.5,0,.3,1)'},opacity ${target ? 120 : 200}ms`; el.style.transform = target ? '' : f.transform; el.style.opacity = f.opacity; }
+    const sh = $('shell'); sh.style.transition = `opacity ${target ? 150 : 250}ms`; sh.style.opacity = target ? 0 : 1;
+    utAnim = {s: [utX, target], t0: performance.now(), anims: []}; utX = target;
+    if (target === 1 && !utLiveT) utLiveT = setTimeout(() => { if (utTarget === 1) utEl.classList.add('live'); }, 650);
+    utDoneT = setTimeout(() => { utAnim = null; if (blankP <= 0 && utX <= 0.001) { utEl.style.display = 'none'; sh.style.opacity = ''; sh.style.transition = ''; } }, dur + 30);
+    return;
+  }
+  const [x, v] = utNow();
+  if (utAnim) utAnim.anims.forEach(a => a.cancel());
+  clearTimeout(utDoneT);
+  const s = utSim(x, v, target, fast), S0 = utShellRect(), dur = (s.length - 1) / 60 * 1000;
+  if (dur <= 0) { utX = target; utAnim = null; utPaintStatic(target); return; }
+  const anims = [];
+  for (const n in utT) anims.push(utT[n].el.animate(s.map(xx => utFrame(n, xx, S0)), {duration: dur, easing: 'linear', fill: 'forwards'}));
+  anims.push($('shell').animate(s.map(xx => ({opacity: 1 - clamp01(xx * 12)})), {duration: dur, easing: 'linear', fill: 'forwards'}));
+  utAnim = {s, t0: performance.now(), anims};
+  if (target === 1 && !utLiveT) { const k = s.findIndex(xx => xx > 0.98); utLiveT = setTimeout(() => { if (utTarget === 1) utEl.classList.add('live'); }, Math.max(0, k) / 60 * 1000 + 350); }
+  utDoneT = setTimeout(() => {   // settle: write the final look and drop the animations
+    utX = target; utPaintStatic(target); anims.forEach(a => a.cancel()); utAnim = null;
+    if (blankP <= 0 && utX <= 0.001) { utEl.style.display = 'none'; $('shell').style.opacity = ''; }
+  }, dur + 20);
 }
 
 // --- drawing
+// Tiles that can't work yet say so, and a tap asks for what they need
+const UT_NEED = {location: 'Tap to allow location', calendar: 'Tap to allow calendar', notif: 'Tap to allow notification access', access: 'Tap to allow', write: 'Tap to allow'};
+function utAccess() {
+  if (!utBuilt || SV() < 8) return;
+  const notif = S.hasNotifAccess(), lock = S.hasLockAccess && S.hasLockAccess(), bri = J(() => S.getBrightness(), null), write = !bri || bri.can !== false;
+  const need = {
+    wx: (!wd.weather || wd.weather.need) && !getLoc() ? 'location' : '',
+    cal: !S.hasPerm('android.permission.READ_CALENDAR') ? 'calendar' : '',
+    media: !notif ? 'notif' : '',
+    wifi: !lock ? 'access' : '', bt: !lock ? 'access' : '', rot: !write ? 'write' : '', bri: !write ? 'write' : ''};
+  for (const n in need) {
+    const t = utT[n]; if (!t) continue; const k = need[n];
+    if ((t.el.dataset.need || '') === k) continue;
+    if (k) t.el.dataset.need = k; else delete t.el.dataset.need;
+    let b = t.el.querySelector('.uneed'); if (!k) { if (b) b.remove(); continue; }
+    if (!b) { b = document.createElement('div'); b.className = 'uneed'; t.el.appendChild(b); }
+    b.textContent = t.r.round ? '!' : UT_NEED[k];
+  }
+  tickEl.dataset.need = notif ? '' : 'notif';
+}
+function utAsk(k) {
+  S.vibrate(10);
+  if (k === 'location') S.requestPerms('android.permission.ACCESS_COARSE_LOCATION,android.permission.ACCESS_FINE_LOCATION');
+  else if (k === 'calendar') S.requestPerms('android.permission.READ_CALENDAR');
+  else if (k === 'notif') S.openNotifAccess();
+  else if (k === 'access') S.openLockAccess();
+  else if (k === 'write') S.setBrightness(utBriLvl || 128, false);   // the app opens the "modify system settings" page when it isn't allowed
+}
 function utDraw(all) {
   if (!utBuilt) return;
+  if (all) utAccess();
   const now = new Date();
   if (all || now.getMinutes() !== utLastMin) { utLastMin = now.getMinutes(); utClock(); }
   utWeatherText(); utMedia(); utToggles(); utCal(); utBattery(); utBright(); utTickerData();
@@ -4023,7 +4078,7 @@ function utClock() {
 function utWeatherText() {
   const t = utT.wx; if (!t) return;
   const box = t.c.querySelector('.uwt'), w = utWx(), c = w && w.current;
-  if (!c) { box.innerHTML = `<div class="ulbl" style="top:45%">${w && w.need ? 'Needs location' : 'Weather'}</div>`; return; }
+  if (!c) { box.innerHTML = `<div class="ulbl" style="top:45%">${w && w.need ? '' : 'Weather'}</div>`; return; }
   const k = wxNow(c), d = w.daily || {}, hi = d.temperature_2m_max ? Math.round(d.temperature_2m_max[0]) : '', lo = d.temperature_2m_min ? Math.round(d.temperature_2m_min[0]) : '';
   const name = {clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', sleet: 'Sleet', snow: 'Snow', storm: 'Thunder'}[k];
   const hr = w.hourly || {}, ht = (hr.time || []).slice(1, 6);
@@ -4058,7 +4113,7 @@ function utCal() {
   t.c.innerHTML = `<div class="ulbl" style="top:12px">Coming up</div>` + (ev.length ? ev.map((e, i) => {
     const d = new Date(e.begin), ds = d.toDateString(), day = ds === today ? 'Today' : ds === tmr ? 'Tmrw' : d.toLocaleDateString([], {weekday: 'short'});
     return `<div class="uev" data-b="${e.begin}" style="top:${32 + i * 40}px"><span>${day}</span><p>${esc(e.title || 'Event')}<small>${e.allDay ? 'All day' : tm(e.begin)}</small></p></div>`;
-  }).join('') : `<div class="ulbl dim" style="top:46%">${wd.events == null ? 'Calendar needs access' : 'Nothing coming up'}</div>`);
+  }).join('') : `<div class="ulbl dim" style="top:46%">${wd.events == null ? '' : 'Nothing coming up'}</div>`);
 }
 function utBattery() {
   const t = utT.bat; if (!t) return;
@@ -4082,6 +4137,7 @@ function utBright() {
 utEl.addEventListener('click', e => {
   if (!utShown) return;
   const tile = e.target.closest('.ut'); if (!tile) return;
+  if (tile.dataset.need) return utAsk(tile.dataset.need);
   const n = tile.dataset.t, mb = e.target.closest('[data-m]'), ev = e.target.closest('.uev');
   S.vibrate(8);
   if (n === 'clock') { utCity = 1 - utCity; try { localStorage.setItem('stray.clockCity', utCity); } catch (x) {} utClock(); applyWeatherTint(); utWeatherText(); if (utCity === 1) fetchCityWeather(); }
@@ -4125,7 +4181,7 @@ function utTickerData() {
 function tickShow(slide) {
   tickEl.style.height = rowsH() + 'px';
   const n = tickMsgs[tickI];
-  if (!n) { tickEl.innerHTML = '<div class="tkm"><p class="tkn">No new messages</p></div>'; tickEl.style.setProperty('--tk', '0,0,0'); return; }
+  if (!n) { tickEl.innerHTML = `<div class="tkm"><p class="tkn">${tickEl.dataset.need === 'notif' ? 'Tap to allow notification access' : 'No new messages'}</p></div>`; tickEl.style.setProperty('--tk', '0,0,0'); return; }
   const a = apps.find(x => x.pkg === n.pkg), pic = n.icon || (a ? iconSrc(a) : '');
   const html = `<div class="tkm">${pic ? `<img src="${pic}" alt="">` : ''}<p><b>${esc(n.title || (a && a.label) || '')}</b><span>${esc(n.text || '')}</span></p><i>${tickMsgs.length > 1 ? (tickI + 1) + '/' + tickMsgs.length : (a ? esc(a.label) : '')}</i></div>`;
   const old = tickEl.querySelector('.tkm');
@@ -4153,7 +4209,7 @@ function tintFrom(src, cb) {   // the bubble picks up the main color of their pi
 }
 function utTickerStart() { utTickerData(); clearInterval(tickTimer); tickTimer = setInterval(() => { if (!utOn() || tickMsgs.length < 2 || dockOpen) return; tickI = (tickI + 1) % tickMsgs.length; tickShow(true); }, 6500); }
 function utTickerStop() { clearInterval(tickTimer); }
-function utTickTap() { const n = tickMsgs[tickI]; if (!n || SV() < 8) return false; S.vibrate(8); S.openNotification(n.key); return true; }
+function utTickTap() { if (SV() >= 8 && tickEl.dataset.need === 'notif') { utAsk('notif'); return true; } const n = tickMsgs[tickI]; if (!n || SV() < 8) return false; S.vibrate(8); S.openNotification(n.key); return true; }
 
 // --- top dock: search the whole phone
 const srch = document.createElement('div'); srch.id = 'usrch';
