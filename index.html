@@ -2633,9 +2633,9 @@ function wFullHtml(w) {
     case 'blank': return '<p class="wsub">Empty glass.</p>';
     case 'toggles': {
       if (SV() < 9) return H('Quick toggles') + '<p class="wsub">Needs the app update.</p>';
-      const dnd = J(() => S.getDnd(), {}), br = J(() => S.getBrightness(), null);
+      const br = J(() => S.getBrightness(), null);
       return H('Quick toggles') + `<div class="wtog">
-        <button data-w="torch" class="${S.getTorch() ? 'on' : ''}">Flashlight</button><button data-w="dnd" class="${dnd.on ? 'on' : ''}">Do not disturb</button>
+        <button data-w="torch" class="${S.getTorch() ? 'on' : ''}">Flashlight</button>
         <button data-w="panel:internet">Internet</button><button data-w="panel:wifi">Wi-Fi</button>
         <button data-w="panel:bluetooth">Bluetooth</button><button data-w="panel:volume">Volume</button>
         <button data-w="panel:nfc">NFC</button><button data-w="lockoff">Screen off</button>
@@ -2679,7 +2679,6 @@ wFull.addEventListener('click', e => {
   else if (a === 'letout') { restClear(); wCloseFull(); S.toast('He\u2019s out. Hold anywhere to call him'); }
   else if (a === 'notif') S.openNotifAccess();
   else if (a === 'torch') { S.setTorch(!S.getTorch()); wFullRender(); }
-  else if (a === 'dnd') { const d = J(() => S.getDnd(), {}); S.setDnd(!d.on); setTimeout(wFullRender, 300); }
   else if (a.startsWith('panel:')) S.openPanel(a.slice(6));
   else if (a === 'lockoff') { if (!S.lockScreen()) { S.toast('Turn on "Stray screen off" in Accessibility'); S.openLockAccess(); } }
   else if (a === 'autobright') { const br = J(() => S.getBrightness(), {}); S.setBrightness(br.level || 128, !br.auto); setTimeout(wFullRender, 200); }
