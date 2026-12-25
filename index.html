@@ -2399,19 +2399,39 @@ const wd = {battery: null, media: null, notif: [], events: null, alarm: null, he
 const want = t => ((t === 'notif' || t === 'weather') && SV() >= 8) || (['battery', 'media', 'date', 'alarm'].includes(t) && blankP > 0) || (WIDGETS_ON && (widgets.some(w => w.type === t) || wPicker.classList.contains('on')));
 const J = (f, d) => { try { const v = f(); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const SV8 = () => SV() >= 8;
+let wJobs = [], wJobT = 0;
 function wPoll(force) {
   const now = Date.now(), due = (k, ms) => { if (force || !wPoll[k] || now - wPoll[k] > ms) { wPoll[k] = now; return true; } return false; };
-  if (want('battery') && due('b', 60e3) && S.getBattery) wd.battery = J(() => S.getBattery(), null);
-  if (want('media') && SV8() && due('m', 1500)) { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); }
-  if (want('notif') && SV8() && due('n', 20e3)) { wd.notif = J(() => S.getNotifications(), []); glowApply(); }
-  if (want('date') && SV8() && due('e', 600e3)) wd.events = J(() => S.getEvents(7), null);
-  if (want('alarm') && SV8() && due('a', 300e3)) wd.alarm = J(() => S.getNextAlarm(), null);
-  if ((want('steps') || want('sleep')) && SV8() && due('h', 900e3)) S.getHealth();
-  if (want('screen') && SV() >= 3 && due('u', 600e3)) wd.usage = J(() => S.getUsage(1), null);
+  const q = (f) => wJobs.push(f);
+  if (want('battery') && due('b', 60e3) && S.getBattery) q(() => { wd.battery = J(() => S.getBattery(), null); });
+  if (want('media') && SV8() && due('m', 1500)) q(() => { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); });
+  if (want('notif') && SV8() && due('n', 60e3)) q(() => { wd.notif = J(() => S.getNotifications(), []); glowApply(); });   // changes also arrive by onNotifChange
+  if (want('date') && SV8() && due('e', 600e3)) q(() => { wd.events = J(() => S.getEvents(7), null); });
+  if (want('alarm') && SV8() && due('a', 300e3)) q(() => { wd.alarm = J(() => S.getNextAlarm(), null); });
+  if ((want('steps') || want('sleep')) && SV8() && due('h', 900e3)) q(() => S.getHealth());
+  if (want('screen') && SV() >= 3 && due('u', 600e3)) q(() => { wd.usage = J(() => S.getUsage(1), null); });
   if (want('weather') && due('w', 1800e3)) fetchWeather();
+  if (wJobs.length && !wJobT) wJobNext();
+}
+function wJobNext() {
+  wJobT = 0; const f = wJobs.shift(); if (!f) { wRedraw(); return; }
+  idleRun(() => { if (!document.hidden) f(); wJobT = setTimeout(wJobNext, 30); });
+  wJobT = -1;
 }
 window.onHealth = h => { wd.health = h; wRedraw(); };
-window.onNotifChange = () => { if (want('notif')) { wd.notif = J(() => S.getNotifications(), []); glowApply(); } if (want('media')) wd.media = J(() => S.getMedia(), null); wRedraw(); };
+let ncT = 0, ncLast = 0;
+window.onNotifChange = () => {
+  if (ncT) return;
+  const wait = Math.max(400, 2500 - (Date.now() - ncLast));   // at most one read every 2.5 s
+  ncT = setTimeout(() => idleRun(() => {
+    ncT = 0; ncLast = Date.now(); if (document.hidden) return;
+    if (want('notif')) { wd.notif = J(() => S.getNotifications(), []); glowApply(); }
+    if (want('media')) wd.media = J(() => S.getMedia(), null);
+    wRedraw();
+  }), wait);
+};
+// run when the page isn't busy drawing a gesture (each shell read blocks the page until it answers)
+function idleRun(f) { if (window.requestIdleCallback) requestIdleCallback(f, {timeout: 1500}); else setTimeout(f, 50); }
 window.onPerms = () => { wPoll(true); if (fullW && fullW.type === 'media') vizStart(); wRedraw(); if (drawerOpen) renderAll(); };
 async function fetchWeather() {
   const loc = getLoc();
@@ -2779,7 +2799,7 @@ function wTickFn() {
 }
 function wTimerOn() { clearInterval(wTimer); wTimer = setInterval(wTickFn, fullW ? 1000 : 5000); }
 function wPause() { wPaused = true; clearInterval(wTimer); }
-function wResume() { autoNight(); if (!wPaused) return; wPaused = false; wPoll(true); wRedraw(); wTimerOn(); }
+function wResume() { if (!wPaused) return; wPaused = false; wTimerOn(); setTimeout(() => idleRun(() => { autoNight(); wPoll(true); }), 700); }
 window.onShellPause = wPause;
 document.addEventListener('visibilitychange', () => document.hidden ? wPause() : wResume());
 // brought back after the rest of the launcher has loaded, and never allowed to take it down
@@ -3812,7 +3832,7 @@ function utilRender(p) {
   const sh = $('shell');
   if (p <= 0) { utEl.style.display = 'none'; sh.style.opacity = ''; utShown = false; utSearchClose(); const wl = $('wxl'); if (wl) { wl.style.opacity = ''; wl.style.transition = ''; } return; }
   if (!utBuilt) utBuild();
-  if (utEl.style.display !== 'block') { utEl.style.display = 'block'; wPoll(true); utDraw(true); }
+  if (utEl.style.display !== 'block') { utEl.style.display = 'block'; wPoll(); utDraw(true); }
   const k = clamp01((p - 0.45) / 0.55), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, S0 = utShellRect();
   sh.style.opacity = 1 - clamp01(k * 8);
   const wl = $('wxl'); if (wl) { wl.style.transition = 'none'; wl.style.opacity = (0.7 * (1 - clamp01(p / 0.6))).toFixed(3); }
