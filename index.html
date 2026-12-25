@@ -199,7 +199,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .srules li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:#fff}
 .srules{list-style:none;margin:0;padding:0}.srow select{width:100%;height:36px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;border:0;font:inherit}
 .bb,.bb.lg{position:absolute;left:0;top:0;border-radius:50%;pointer-events:auto;touch-action:none;will-change:transform;transition:opacity .25s}
-.bb.lg{background:rgba(var(--tc,0,0,0),calc(.3 + var(--gt,.42) * .7))}
+.bb.lg{background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8))}
 .bb .bbc{position:absolute;inset:13%;pointer-events:none}
 .bb svg{width:100%;height:100%;display:block;overflow:visible}
 .bb .wimg{position:absolute;inset:-8%;width:116%;height:116%;border-radius:50%;object-fit:cover}
@@ -210,7 +210,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .bblab,.bbhint{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:11px;white-space:nowrap;color:rgba(255,255,255,.78);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .bbhint{top:auto;bottom:100%;margin:0 0 4px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff}
 #wpicker,#wfull,#wpicker.lg,#wfull.lg{position:fixed;left:10px;right:10px;bottom:calc(var(--sab) + 8px);height:var(--dfull,800px);z-index:60;
-  background:rgba(var(--tc,0,0,0),calc(.4 + var(--gt,.42) * .5));-webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));border-radius:var(--dr,30px);display:flex;flex-direction:column;overflow:hidden;
+  background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));-webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));border-radius:var(--dr,30px);display:flex;flex-direction:column;overflow:hidden;
   opacity:0;transform:translateY(26px) scale(.98);pointer-events:none;transition:opacity .25s,transform .32s cubic-bezier(.3,1.2,.4,1)}
 #wpicker.on,#wfull.on{opacity:1;transform:none;pointer-events:auto}
 .whead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 4px 20px;font-size:15px;color:#fff}
@@ -329,7 +329,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.onBlank:not(.zoneUp):not(.dockFull):not(.drawerUp) #usrch{opacity:1}
 #deck.searching #usrch input{pointer-events:auto}
 #ures.lg{position:absolute;left:10px;right:10px;top:110px;max-height:58vh;z-index:30;border-radius:22px;padding:6px 6px 10px;overflow-y:auto;
-  display:none;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);background:rgba(10,10,14,.82)}
+  display:none;-webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72))}
 #deck #ures,#deck #ures *{touch-action:pan-y}
 #deck.searching #ures{display:block}
 #uscrim{position:absolute;inset:0;z-index:29;display:none}#deck.searching #uscrim{display:block}
@@ -343,7 +343,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .urow p{flex:1;min-width:0;margin:0;font:400 14px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .urow small{display:block;font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .urow b{font:400 11px/1 system-ui;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
-#uchat.lg{position:absolute;left:22px;right:22px;z-index:12;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s,top .2s ease;background:rgba(0,0,0,.55)}
+#uchat.lg{position:absolute;left:22px;right:22px;z-index:12;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s,top .2s ease}
 #deck.onBlank.zoneUp #uchat{opacity:1;pointer-events:auto}
 #deck #uchat,#deck #uchat *{touch-action:manipulation}
 #uchat textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:#fff;font:300 15px/1.35 system-ui;padding:6px 0;max-height:96px}
@@ -444,7 +444,7 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 #dhead{flex:0 0 auto;padding:2px 12px 0}
 .lg{position:relative;isolation:isolate;background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
   box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
-.glass.moving,#drawer.drag .glass,#drawer.anim .glass{-webkit-backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important;backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,170%)) !important}
+.glass.moving,#drawer.drag .glass,#drawer.anim .glass{-webkit-backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72)) !important;backdrop-filter:blur(var(--pb,1.5px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72)) !important}
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(130% 90% at 30% -10%,rgba(255,255,255,.15),rgba(255,255,255,0) 62%),radial-gradient(90% 60% at 70% 110%,rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
 .ripw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
@@ -470,7 +470,13 @@ body.menu #sheet{transform:none;visibility:visible;transition:transform .22s eas
 .srow{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .srow label{display:flex;font-size:15px;color:#fff;margin-bottom:8px}
 .srow label i{margin-left:auto;font-style:normal;color:rgba(255,255,255,.55);font-size:13px}
-.srow input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:rgba(255,255,255,.16);outline:0}
+.srow{touch-action:pan-y}
+#gprev{position:sticky;top:0;z-index:2;height:92px;margin:0 -18px 8px;padding:10px 18px;background:rgba(0,0,0,.35)}
+.gpbg{position:absolute;inset:10px 18px;display:flex;align-items:center;justify-content:space-around;border-radius:14px;overflow:hidden;
+  background:linear-gradient(110deg,#3a6df0,#e94b8a 45%,#f5b83d 75%,#3bd18f)}
+.gpbg img{width:40px;height:40px;border-radius:50%}
+.gpb.lg{position:absolute;left:50%;top:50%;width:62%;height:56px;transform:translate(-50%,-50%);border-radius:min(var(--dr,30px),28px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.srow input[type=range]{pointer-events:none;width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:rgba(255,255,255,.16);outline:0}
 .srow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .srow input[type=color]{width:100%;height:40px;border:0;border-radius:12px;padding:0;background:none}
 .srow input[type=color]::-webkit-color-swatch-wrapper{padding:0}.srow input[type=color]::-webkit-color-swatch{border:0;border-radius:12px}
@@ -3244,7 +3250,7 @@ function applyLook(rebuild) {
   st.setProperty('--gt', (look.tint / 100).toFixed(3));
   st.setProperty('--tc', hexRgb(look.tintColor));
   st.setProperty('--gb', look.frost + 'px');
-  st.setProperty('--pb', look.panelBlur + 'px');
+  st.setProperty('--pb', Math.min(1.5, look.frost) + 'px');   // light blur only while a panel is moving
   st.setProperty('--spec', (look.rim / 100).toFixed(3));
   st.setProperty('--gs', look.sat + '%');
   st.setProperty('--gbr', (look.bright / 100).toFixed(3));
@@ -3253,7 +3259,7 @@ function applyLook(rebuild) {
   const dim = (look.tableDim / 100).toFixed(2);
   st.setProperty('--tableImg', look.tableImg && tableUrl ? `linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url(${tableUrl})` : 'none');
   if (rebuild) rebuildGlass();
-  if (SV() >= 17) try { S.setGlassStyle(JSON.stringify({tint: look.tint, color: look.tintColor, rim: look.rim, radius: look.radius, bright: look.bright, frost: TABLET ? 0 : look.frost, panel: TABLET ? 0 : look.panelBlur, sat: look.sat})); } catch (e) {}
+  if (SV() >= 17) try { S.setGlassStyle(JSON.stringify({tint: look.tint, color: look.tintColor, rim: look.rim, radius: look.radius, bright: look.bright, frost: TABLET ? 0 : look.frost, sat: look.sat})); } catch (e) {}
 }
 function rebuildGlass() {
   document.querySelectorAll('#glassDefs filter').forEach(f => f.remove());
@@ -3267,14 +3273,13 @@ const SETTINGS = [
   ['Glass'],
   ['tint', 'Tint strength', 0, 100, 1, '%'],
   ['tintColor', 'Tint color', 'color'],
-  ['frost', 'Drawer frost', 0, 60, 1, 'px'],
-  ['panelBlur', 'Panel frost', 0, 16, 0.5, 'px'],
+  ['frost', 'Frost', 0, 60, 1, 'px'],
   ['refract', 'Refraction (uses more battery, can lag)', 0, 250, 5, '%', true],
   ['bezel', 'Glass edge width', 4, 40, 1, 'px', true],
   ['rim', 'Rim light', 0, 100, 1, '%'],
   ['sat', 'Color boost', 50, 260, 5, '%'],
   ['bright', 'Brightness behind glass', 30, 130, 1, '%'],
-  ['radius', 'Panel corners', 8, 44, 1, 'px', true],
+  ['radius', 'Corners', 8, 44, 1, 'px', true],
   ['Background'],
   ['table', 'Table color', 'color'],
   ['tableImg', 'Underside wallpaper', 'image'],
@@ -3307,16 +3312,43 @@ function pageSettings() {
     <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
     <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label></div>`;
 }
+function glassPreview() {
+  const ic = apps.slice(0, 7).map(a => `<img src="${iconSrc(a)}">`).join('');
+  return `<div id="gprev"><div class="gpbg">${ic}</div><div class="lg gpb" style="-webkit-backdrop-filter:${TABLET ? 'none' : 'blur(var(--gb)) saturate(var(--gs)) brightness(var(--gbr))'};backdrop-filter:${TABLET ? 'none' : 'blur(var(--gb)) saturate(var(--gs)) brightness(var(--gbr))'}">Preview</div></div>`;
+}
 function renderSettings() {
+  let open = false;
   setBody.innerHTML = SETTINGS.map(r => {
-    if (r.length === 1) return `<div class="sgrp">${r[0]}</div>`;
+    if (r.length === 1) { const h = (open ? '</section>' : '') + `<section><div class="sgrp">${r[0]}</div>` + (r[0] === 'Glass' ? glassPreview() : ''); open = true; return h; }
     const [k, label, a, b, step, unit] = r;
     if (a === 'color') return `<div class="srow"><label>${label}<i>${look[k]}</i></label><input type="color" data-k="${k}" value="${look[k]}"></div>`;
     if (a === 'image') return `<div class="srow"><label>${label}<i>${look.tableImg ? 'On' : 'Off'}</i></label><div class="sbtns"><button data-img="pick">Choose image</button><button data-img="clear">Remove</button></div></div>`;
     return `<div class="srow"><label>${label}<i>${look[k]}${unit}</i></label><input type="range" data-k="${k}" min="${a}" max="${b}" step="${step}" value="${look[k]}"></div>`;
-  }).join('') + pageSettings() + `<div class="sgrp">Reset</div><div class="sbtns"><button data-reset="glass">Reset glass</button><button data-reset="bg">Reset background</button></div>`;
+  }).join('') + (open ? '</section>' : '') + pageSettings() + `<div class="sgrp">Reset</div><div class="sbtns"><button data-reset="glass">Reset glass</button><button data-reset="bg">Reset background</button></div>`;
 }
 let rebuildT = 0;
+(() => {
+  let g = null;
+  setBody.addEventListener('pointerdown', e => {
+    const row = e.target.closest('.srow'), inp = row && row.querySelector('input[type=range]');
+    g = inp ? {inp, x: e.clientX, y: e.clientY, v: +inp.value, on: false, id: e.pointerId} : null;
+  });
+  setBody.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.on) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
+      if (Math.abs(dx) < 10) return;
+      g.on = true; g.x = e.clientX; try { setBody.setPointerCapture(e.pointerId); } catch (_) {}
+      return;
+    }
+    const i = g.inp, lo = +i.min, hi = +i.max, st = +i.step || 1, w = Math.max(40, i.getBoundingClientRect().width - 24);
+    const v = Math.max(lo, Math.min(hi, Math.round((g.v + (e.clientX - g.x) / w * (hi - lo) - lo) / st) * st + lo));
+    if (+i.value !== v) { i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); }
+  });
+  const end = () => { g = null; };
+  setBody.addEventListener('pointerup', end); setBody.addEventListener('pointercancel', end);
+})();
 setBody.addEventListener('input', e => {
   const k = e.target.dataset.k; if (!k) return;
   const def = SETTINGS.find(r => r[0] === k);
@@ -3421,9 +3453,7 @@ function buildGlass() {
     if (!w || !h) return;
     const r = Math.min(h / 2, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
     const k = w + 'x' + h + 'r' + Math.round(r); if (glassDone.get(el) === k) return; glassDone.set(el, k);
-    const menu = el.id === 'sortMenu';
-    const base = el.id === 'dock' ? 'blur(var(--gb, 26px)) saturate(var(--gs, 150%)) brightness(var(--gbr, .72))'
-      : `blur(${menu ? 'calc(var(--pb, 1.5px) + 12px)' : 'var(--pb, 1.5px)'}) saturate(var(--gs, 170%)) brightness(${menu ? 0.8 : 1.05})`;
+    const base = 'blur(var(--gb, 26px)) saturate(var(--gs, 160%)) brightness(var(--gbr, .72))';   // one recipe for every bubble
     if (!(look.refract > 0)) { el.style.backdropFilter = el.style.webkitBackdropFilter = base; return; }
     const bfOf = id => `url(#${id}) ${base}`;
     if (glassIds[k]) { el.style.backdropFilter = el.style.webkitBackdropFilter = bfOf(glassIds[k]); return; }
