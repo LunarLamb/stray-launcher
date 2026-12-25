@@ -365,7 +365,7 @@ html.tablet #under,html.tablet #stack,html.tablet #flip,html.tablet #nx,html.tab
 .ntq svg{width:100%;height:100%}.ntq .uln{stroke:rgba(255,255,255,.55)}.ntq button.on .uln{stroke:#d4f0ff;filter:drop-shadow(0 0 4px #8cd2ff)}.ntq button.on .uln circle{fill:#d4f0ff}
 .ntact{display:flex;gap:6px}.ntact button{background:none;border:1px solid rgba(255,255,255,.28);border-radius:16px;color:rgba(255,255,255,.8);font:400 11px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;padding:9px 11px;white-space:nowrap}
 .ntlist{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 16px;display:flex;flex-direction:column;gap:8px}
-#deck #ntray .ntlist,#deck #ntray .ntlist *{touch-action:pan-y}
+#deck #ntray .ntlist.scroll,#deck #ntray .ntlist.scroll *{touch-action:pan-y}
 .ntc{flex:none;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .25s ease,opacity .25s ease,max-height .25s ease,margin .25s,padding .25s;max-height:200px}
 .ntc.gone{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:-8px;overflow:hidden}
 .ntc img{flex:none;width:36px;height:36px;border-radius:9px}.ntc img.pfp{border-radius:50%;object-fit:cover}.ntc i{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
@@ -849,8 +849,8 @@ deck.addEventListener('pointerdown', e => {
   const t = e.target && e.target.closest ? e.target : null;
   const sl = t && t.closest('.slot'), fi = t && t.closest('.ficon');
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
-    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, onBar: onDockBar(e.clientX, e.clientY), onTopBar: onTopBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg'))};
-  deck.setPointerCapture(e.pointerId);
+    slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, onBar: onDockBar(e.clientX, e.clientY), onTopBar: onTopBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg')), onCard: !!(t && t.closest('.ntc'))};
+  if (!down.onCard) deck.setPointerCapture(e.pointerId);   // tray cards keep their own events (they bubble up here anyway)
   lp = setTimeout(() => {
     if (!down || down.dir) return;
     const src = down.slot != null ? {type: 'dock', page: DP(), n: down.slot} : (down.fi != null && zoneOpen) ? {type: 'free', page: cur, i: down.fi} : null;
@@ -891,6 +891,7 @@ deck.addEventListener('pointermove', e => {
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
     zoneChaseTo(down.zopen ? zoneH + dy : e.clientY - topY0()); return;
   }
+  if (!down.dir && down.onCard && Math.abs(dx) > Math.abs(dy)) return;   // sideways on a tray card is a dismiss, not a page swipe
   if (!down.dir) {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
     // the pull bar drags the dock open or shut
@@ -903,7 +904,7 @@ deck.addEventListener('pointermove', e => {
       clearTimeout(lp); down.dir = 4; down.zopen = false; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
       trayMode(true); zoneDragStart(); zoneChaseTo(e.clientY - topY0()); return;
     }
-    if (!trinkM && vert && ((!zoneOpen && !dockOpen && dy > 6 && down.onTopBar) || (zoneOpen && down.inTop && dy < -6))) {
+    if (!trinkM && vert && ((!zoneOpen && !dockOpen && dy > 6 && down.onTopBar) || (zoneOpen && (down.inTop || deck.classList.contains('ztray')) && dy < -6))) {
       if (!zoneOpen) trayMode(false);
       clearTimeout(lp); down.dir = 4; down.zopen = zoneOpen; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
       zoneDragStart(); zoneChaseTo(zoneOpen ? zoneH + dy : e.clientY - topY0()); return;
@@ -4354,7 +4355,9 @@ topFg.appendChild(trayEl);
 const ntList = trayEl.querySelector('.ntlist');
 function trayMode(on) { deck.classList.toggle('ztray', on); if (on) { wd.notif = J(() => S.getNotifications(), wd.notif || []); trayRender(); trayQuick(); } }
 const agoTxt = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
+function trayFit() { requestAnimationFrame(() => ntList.classList.toggle('scroll', ntList.scrollHeight > ntList.clientHeight + 2)); }
 function trayRender() {
+  setTimeout(trayFit, 0);
   const list = (wd.notif || []).slice().sort((a, b) => (a.ongoing - b.ongoing) || (b.time || 0) - (a.time || 0));
   if (!list.length) { ntList.innerHTML = `<p class="ntnone">${SV() >= 8 && S.hasNotifAccess && !S.hasNotifAccess() ? 'Allow notification access in Settings' : 'No notifications'}</p>`; return; }
   ntList.innerHTML = list.map(n => {
@@ -4385,12 +4388,13 @@ trayEl.addEventListener('click', e => {
 // cards: tap opens it, slide sideways to dismiss; the list itself scrolls
 (() => {
   let c = null, x0 = 0, y0 = 0, dx = 0, mode = '';
-  ntList.addEventListener('pointerdown', e => { c = e.target.closest('.ntc'); if (!c) return; e.stopPropagation(); x0 = e.clientX; y0 = e.clientY; dx = 0; mode = ''; });
+  ntList.addEventListener('pointerdown', e => { c = e.target.closest('.ntc'); if (!c) return; x0 = e.clientX; y0 = e.clientY; dx = 0; mode = ''; });
   ntList.addEventListener('pointermove', e => {
-    if (!c) return; e.stopPropagation();
+    if (!c) return;
     const ddx = e.clientX - x0, ddy = e.clientY - y0;
     if (!mode && Math.hypot(ddx, ddy) > 8) mode = Math.abs(ddx) > Math.abs(ddy) && !c.classList.contains('on') ? 'x' : 'y';
-    if (mode === 'x') { dx = ddx; c.style.transition = 'none'; c.style.transform = `translateX(${dx}px)`; c.style.opacity = 1 - Math.min(1, Math.abs(dx) / 260); }
+    if (mode === 'y') { c = null; return; }
+    if (mode === 'x') { e.stopPropagation(); dx = ddx; c.style.transition = 'none'; c.style.transform = `translateX(${dx}px)`; c.style.opacity = 1 - Math.min(1, Math.abs(dx) / 260); }
   });
   const end = e => {
     if (!c) return; e.stopPropagation(); const card = c; c = null;
