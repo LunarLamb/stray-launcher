@@ -167,6 +167,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .g2{filter:brightness(1.2) drop-shadow(0 0 7px rgba(120,190,255,.95))}
 .g3{filter:brightness(1.15) drop-shadow(0 0 8px rgba(40,80,255,1))}
 .g4{filter:brightness(1.15) drop-shadow(0 0 9px rgba(175,70,255,1))}
+.schat{display:flex;flex-direction:column;gap:6px;margin:10px 14px;font-size:13px;color:rgba(255,255,255,.7)}.schat select{background:#111;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px}
 .snote{margin:4px 14px 12px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.6)}
 .wxl{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:.7;transition:opacity .35s}
 #deck.zoneUp #wxl,#topdock.drag #wxl{opacity:0}
@@ -338,6 +339,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .urow p{flex:1;min-width:0;margin:0;font:400 14px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .urow small{display:block;font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .urow b{font:400 11px/1 system-ui;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
+#uchat.lg{position:absolute;left:22px;right:22px;z-index:12;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s;background:rgba(0,0,0,.55)}
+#deck.onBlank.zoneUp #uchat{opacity:1;pointer-events:auto}
+#deck #uchat,#deck #uchat *{touch-action:manipulation}
+#uchat textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:#fff;font:300 15px/1.35 system-ui;padding:6px 0;max-height:96px}
+#uchat textarea::placeholder{color:rgba(255,255,255,.45);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+#uchat button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;padding:8px}#uchat button svg{width:100%;height:100%}
+#deck.onBlank.zoneUp #topdock.lg{--gt:.95}
 #pname{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 6px);height:var(--th,34px);z-index:11;display:flex;align-items:center;justify-content:center;
   opacity:0;pointer-events:none;transition:opacity .25s;color:rgba(255,255,255,.92);font:300 19px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;
   text-shadow:0 0 6px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.6)}
@@ -3173,6 +3181,7 @@ const SETTINGS = [
   ['tableDim', 'Wallpaper dim', 0, 90, 1, '%'],
 ];
 const setBody = $('setBody'), settingsEl = $('settings');
+setBody.addEventListener('change', e => { if (e.target.id === 'chatApp') try { localStorage.setItem('stray.chatApp', e.target.value); } catch (x) {} });
 function pageSettings() {
   const p = pages[cur], many = pages.length > 1;
   return `<div class="sgrp">Page ${cur + 1} of ${pages.length}</div><div class="sbtns col">
@@ -3196,7 +3205,7 @@ function pageSettings() {
       <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
       <button data-acc="lock">Screen off by double tap</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button></div>
     <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
-    <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button></div>`;
+    <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label></div>`;
 }
 function renderSettings() {
   setBody.innerHTML = SETTINGS.map(r => {
@@ -3661,7 +3670,7 @@ function renderFree() {
 let lastDH = -1, lastTH = -1;
 function setDH(h) { if (h === lastDH) return; lastDH = h; dockEl.style.height = dockFg.style.height = h + 'px'; }
 function setTH(h) { if (h === lastTH) return; lastTH = h; const v = h + 'px'; topEl2.style.height = topFg.style.height = $('pname').style.height = $('usrch').style.height = v; }
-function zoneSet(open) { zoneOpen = open; deck.classList.toggle('zoneUp', open); topFg.classList.toggle('open', open); [topEl2, topFg].forEach(e => e.classList.remove('drag')); settleGlass(topEl2); layoutTop(); }
+function zoneSet(open) { zoneOpen = open; setTimeout(chatPlace, 0); deck.classList.toggle('zoneUp', open); topFg.classList.toggle('open', open); [topEl2, topFg].forEach(e => e.classList.remove('drag')); settleGlass(topEl2); layoutTop(); }
 function expandZone() { if (zoneOpen) return; S.vibrate(8); zoneSet(true); }
 function collapseZone() { if (!zoneOpen) return; S.vibrate(6); zoneSet(false); }
 // pulling the zone: its edge follows the finger
@@ -4108,5 +4117,23 @@ const uscrim = document.createElement('div'); uscrim.id = 'uscrim'; deck.appendC
 ['pointerdown', 'pointerup'].forEach(t => uscrim.addEventListener(t, e => { e.stopPropagation(); if (t === 'pointerup') utSearchClose(); }));
 window.addEventListener('resize', () => { if (utBuilt && !srchOpen) { utBuilt = false; if (blankP > 0) utilRender(blankP); } });
 function utTick() { if (utShown && !document.hidden) utDraw(false); }
+
+// --- pulled-down top dock on the utility page: a text box that hands what you type to your chat app
+const chatEl = document.createElement('div'); chatEl.id = 'uchat'; chatEl.className = 'lg';
+chatEl.innerHTML = '<textarea id="ucq" rows="1" placeholder="Ask anything" enterkeyhint="send"></textarea><button id="ucgo"><svg viewBox="0 0 24 24" class="uln"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>';
+deck.appendChild(chatEl);
+const ucq = chatEl.querySelector('textarea');
+['pointerdown', 'pointerup'].forEach(t => chatEl.addEventListener(t, e => e.stopPropagation()));
+function chatPlace() { if (!zoneOpen) { ucq.blur(); return; } const r = topEl2.getBoundingClientRect(); chatEl.style.top = (r.top + zoneH - 70) + 'px'; }
+function chatSend() {
+  const t = ucq.value.trim(); if (!t) return;
+  const app = (() => { try { return localStorage.getItem('stray.chatApp') || ''; } catch (e) { return ''; } })();
+  const o = {action: 'android.intent.action.SEND', type: 'text/plain', extras: {'android.intent.extra.TEXT': '[Stray launcher] ' + t}};
+  if (app) o.pkg = app;
+  S.vibrate(10); S.startIntent(JSON.stringify(o)); ucq.value = ''; ucq.blur(); collapseZone();
+}
+chatEl.querySelector('#ucgo').addEventListener('click', chatSend);
+ucq.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatSend(); } });
+ucq.addEventListener('input', () => { ucq.style.height = 'auto'; ucq.style.height = Math.min(96, ucq.scrollHeight) + 'px'; });
 </script>
 </body></html>
