@@ -168,19 +168,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .g3{filter:brightness(1.15) drop-shadow(0 0 8px rgba(40,80,255,1))}
 .g4{filter:brightness(1.15) drop-shadow(0 0 9px rgba(175,70,255,1))}
 .snote{margin:4px 14px 12px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.6)}
-#wxl{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:.7;transition:opacity .35s}
-#deck.zoneUp #wxl,#topdock.drag #wxl{opacity:0}#deck.zoneUp #wxl *{animation-play-state:paused !important}
-#wxl>*{position:absolute;will-change:transform}
-#wxl .sky{inset:0}
-#wxl .sun{width:74px;height:74px;right:9%;top:50%;margin-top:-37px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,210,1),rgba(255,226,120,.85) 35%,rgba(255,205,90,.3) 70%,rgba(255,200,90,0))}
-#wxl .moon{width:64px;height:64px;right:9%;top:50%;margin-top:-32px;background:radial-gradient(closest-side,rgba(215,225,255,var(--mg,.35)),rgba(190,200,255,0))}#wxl .moon svg{position:absolute;left:19px;top:19px;width:26px;height:26px;filter:blur(.4px)}
-#wxl .stars{inset:0;background-image:radial-gradient(1px 1px at 8% 30%,#fff,transparent),radial-gradient(1px 1px at 19% 70%,#fff,transparent),radial-gradient(1.4px 1.4px at 31% 40%,#fff,transparent),radial-gradient(1px 1px at 44% 78%,#fff,transparent),radial-gradient(1px 1px at 52% 22%,#fff,transparent),radial-gradient(1.3px 1.3px at 63% 62%,#fff,transparent),radial-gradient(1px 1px at 72% 30%,#fff,transparent),radial-gradient(1px 1px at 93% 72%,#fff,transparent),radial-gradient(1px 1px at 26% 15%,#fff,transparent),radial-gradient(1px 1px at 58% 88%,#fff,transparent);animation:wxTw 5s ease-in-out infinite alternate}
-#wxl .cl{width:46%;height:120%;top:-10%;left:0;background:radial-gradient(closest-side at 30% 60%,var(--c),transparent),radial-gradient(closest-side at 58% 42%,var(--c),transparent),radial-gradient(closest-side at 80% 64%,var(--c),transparent);animation:wxDrift var(--d) linear infinite;animation-delay:var(--dl)}
-#wxl .bolt{inset:-20%;background:radial-gradient(closest-side at var(--bx) 50%,rgba(210,225,255,.95),rgba(150,170,255,.35) 40%,transparent);opacity:0;animation:wxBolt var(--d) linear infinite;animation-delay:var(--dl)}
-#wxl .dr{width:2px;height:16px;top:-20px;border-radius:2px;background:linear-gradient(rgba(230,240,255,0),rgba(230,240,255,.75));animation:wxRun var(--d) cubic-bezier(.5,0,.8,1) infinite;animation-delay:var(--dl)}
-#wxl .dr::after{content:"";position:absolute;bottom:-2px;left:-1px;width:4px;height:4px;border-radius:50%;background:rgba(235,245,255,.8)}
-#wxl .sn{width:4px;height:4px;top:-6px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:wxSnow var(--d) linear infinite;animation-delay:var(--dl)}
-#wxl .fg{left:-50%;width:200%;height:55%;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);background:linear-gradient(90deg,transparent,rgba(235,238,242,.7) 25%,rgba(235,238,242,.25) 50%,rgba(235,238,242,.7) 75%,transparent);animation:wxFog var(--d) ease-in-out infinite alternate}
+.wxl{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;opacity:.7;transition:opacity .35s}
+#deck.zoneUp #wxl,#topdock.drag #wxl{opacity:0}
+#deck.zoneUp #wxl *{animation-play-state:paused !important}
+.wxl>*{position:absolute;will-change:transform}
+.wxl .sky{inset:0}
+.wxl .sun{width:74px;height:74px;right:9%;top:50%;margin-top:-37px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,210,1),rgba(255,226,120,.85) 35%,rgba(255,205,90,.3) 70%,rgba(255,200,90,0))}
+.wxl .moon{width:64px;height:64px;right:9%;top:50%;margin-top:-32px;background:radial-gradient(closest-side,rgba(215,225,255,var(--mg,.35)),rgba(190,200,255,0))}.wxl .moon svg{position:absolute;left:19px;top:19px;width:26px;height:26px;filter:blur(.4px)}
+.wxl .stars{inset:0;background-image:radial-gradient(1px 1px at 8% 30%,#fff,transparent),radial-gradient(1px 1px at 19% 70%,#fff,transparent),radial-gradient(1.4px 1.4px at 31% 40%,#fff,transparent),radial-gradient(1px 1px at 44% 78%,#fff,transparent),radial-gradient(1px 1px at 52% 22%,#fff,transparent),radial-gradient(1.3px 1.3px at 63% 62%,#fff,transparent),radial-gradient(1px 1px at 72% 30%,#fff,transparent),radial-gradient(1px 1px at 93% 72%,#fff,transparent),radial-gradient(1px 1px at 26% 15%,#fff,transparent),radial-gradient(1px 1px at 58% 88%,#fff,transparent);animation:wxTw 5s ease-in-out infinite alternate}
+.wxl .cl{width:46%;height:120%;top:-10%;left:0;background:radial-gradient(closest-side at 30% 60%,var(--c),transparent),radial-gradient(closest-side at 58% 42%,var(--c),transparent),radial-gradient(closest-side at 80% 64%,var(--c),transparent);animation:wxDrift var(--d) linear infinite;animation-delay:var(--dl)}
+.wxl .bolt{inset:-20%;background:radial-gradient(closest-side at var(--bx) 50%,rgba(210,225,255,.95),rgba(150,170,255,.35) 40%,transparent);opacity:0;animation:wxBolt var(--d) linear infinite;animation-delay:var(--dl)}
+.wxl .dr{width:2px;height:16px;top:-20px;border-radius:2px;background:linear-gradient(rgba(230,240,255,0),rgba(230,240,255,.75));animation:wxRun var(--d) cubic-bezier(.5,0,.8,1) infinite;animation-delay:var(--dl)}
+.wxl .dr::after{content:"";position:absolute;bottom:-2px;left:-1px;width:4px;height:4px;border-radius:50%;background:rgba(235,245,255,.8)}
+.wxl .sn{width:4px;height:4px;top:-6px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:wxSnow var(--d) linear infinite;animation-delay:var(--dl)}
+.wxl .fg{left:-50%;width:200%;height:55%;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);background:linear-gradient(90deg,transparent,rgba(235,238,242,.7) 25%,rgba(235,238,242,.25) 50%,rgba(235,238,242,.7) 75%,transparent);animation:wxFog var(--d) ease-in-out infinite alternate}
 @keyframes wxDrift{from{transform:translateX(-60%)}to{transform:translateX(240%)}}
 @keyframes wxTw{from{opacity:.55}to{opacity:1}}
 @keyframes wxRun{0%{transform:translate(0,0)}55%{transform:translate(1px,60px)}100%{transform:translate(-1px,170px)}}
@@ -252,6 +253,91 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.dockTop #dockFg{z-index:4}
 #deck.drawerUp #dock,#deck.drawerUp #dockFg{z-index:10}
 #deck.dockFull #dock,#deck.dockFull #dockFg{z-index:6}
+
+/* utility page */
+#util{position:absolute;inset:0;z-index:2;display:none;pointer-events:none}
+#deck.onBlank #util{pointer-events:auto}
+.ut.lg{position:absolute;border-radius:22px;overflow:hidden;will-change:transform,opacity;transform-origin:center}
+.ut.round{border-radius:50%}
+.ut .uc{position:absolute;inset:0;pointer-events:none}
+.ut button,.ut .uev{pointer-events:auto}
+.uln{fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.uln circle[r="1.6"],.uln circle[r="2.6"]{fill:#fff}
+.uglow{color:#eef8ff;text-shadow:0 0 6px rgba(160,215,255,.85),0 0 14px rgba(120,190,255,.45)}
+.ulbl{position:absolute;left:6px;right:6px;text-align:center;font:300 9px/1.2 system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ulbl.dim{color:rgba(255,255,255,.4)}
+.uface{position:absolute;overflow:hidden}
+.ut .wxl{opacity:1}
+.uscrim{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.38))}
+.uorb{position:absolute}.uorb.sun{width:32px;height:32px;border-radius:50%;background:radial-gradient(closest-side,#fffbe0,rgba(255,226,130,.85) 40%,rgba(255,200,90,0))}
+.uorb.moon{width:22px;height:22px}.uorb.moon svg{width:22px;height:22px}
+.uclk{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.udig{position:absolute;left:0;right:0;text-align:center;font:200 24px/1 system-ui,sans-serif;letter-spacing:.04em}
+.udig span{font-size:11px;margin-left:3px;letter-spacing:.1em}
+.uwt{position:absolute;inset:0}
+.utemp{position:absolute;left:0;right:0;top:24%;text-align:center;font:200 40px/1 system-ui,sans-serif}
+.uhrs{position:absolute;left:10px;right:10px;bottom:12px;display:flex;justify-content:space-between;font:400 9px/1.3 system-ui;color:rgba(255,255,255,.7);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.uhrs span{text-align:center}.uhrs b{display:block;font-weight:400;color:#fff;font-size:10.5px}
+.uapp{position:absolute;left:12px;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:12px}
+.unote{border:1.3px solid rgba(255,255,255,.35);padding:10px;box-sizing:border-box}.unote svg{width:100%;height:100%}
+.umt{position:absolute;left:70px;right:120px;top:50%;transform:translateY(-55%);font:400 14px/1.25 system-ui;color:#fff}
+.umt b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.umt small{display:block;font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.umt i{display:block;height:2px;margin-top:8px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
+.umt u{display:block;height:100%;background:#fff;box-shadow:0 0 6px #9cf;transform-origin:left;transform:scaleX(0)}
+.umb{position:absolute;right:8px;top:0;bottom:0;display:flex;align-items:center}
+.umb button{width:36px;height:44px;background:none;border:0;padding:8px}.umb svg{width:100%;height:100%}
+.umb button[data-m=pp]{width:40px}.umb button[data-m=pp] .uln{stroke-width:2.4}
+.ut.round svg{position:absolute;left:22%;top:22%;width:56%;height:56%}
+.ut.round .uln{stroke:rgba(255,255,255,.5);transition:stroke .3s,filter .3s}
+.ut.round.on .uln{stroke:#d4f0ff;filter:drop-shadow(0 0 4px #8cd2ff) drop-shadow(0 0 9px rgba(120,190,255,.6))}
+.ut.round.on .uln circle{fill:#d4f0ff}
+.uev{position:absolute;left:12px;right:10px;display:flex;gap:10px;align-items:center}
+.uev span{flex:none;width:36px;height:28px;border:1.3px solid rgba(255,255,255,.55);border-radius:7px;text-align:center;font:400 9.5px/26px system-ui;color:#fff}
+.uev p{margin:0;min-width:0;font:400 11.5px/1.25 system-ui;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uev small{display:block;font-size:9.5px;color:rgba(255,255,255,.5)}
+.ubfill{fill:#d4f0ff;stroke:none;filter:drop-shadow(0 0 3px #8cd2ff)}
+.ubat{position:absolute;left:62px;font:200 22px/1 system-ui}
+.ualarm{position:absolute;left:62px;font:400 9.5px/1 system-ui;color:rgba(255,255,255,.55)}
+.usun{position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px}
+.ubar{position:absolute;left:42px;right:18px;top:50%;height:4px;margin-top:-2px;border-radius:3px;background:rgba(255,255,255,.2);pointer-events:auto}
+.ufill{position:absolute;inset:0;border-radius:3px;background:#fff;box-shadow:0 0 6px #8cd2ff;transform-origin:left}
+.uknob{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#deck #util .ut[data-t=bri]{touch-action:none}
+/* bottom dock message ticker */
+#utick{position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;border-radius:inherit;overflow:hidden;
+  background:radial-gradient(120% 140% at 0% 50%,rgba(var(--tk,0,0,0),.42),rgba(var(--tk,0,0,0),.12) 60%,transparent)}
+#deck.onBlank:not(.dockFull):not(.drawerUp) #utick{opacity:1}
+.tkm{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 18px;transition:transform .6s ease,opacity .6s ease}
+.tkm.in{transform:translateY(60%);opacity:0}.tkm.out{transform:translateY(-60%);opacity:0}
+.tkm img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,255,255,.5),0 2px 6px rgba(0,0,0,.5)}
+.tkm p{flex:1;min-width:0;margin:0;font:400 12.5px/1.3 system-ui;color:rgba(255,255,255,.88);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tkm p b{font-weight:500;color:#fff;margin-right:6px}
+.tkm .tkn{text-align:center;font:300 10px/1 system-ui;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.tkm i{flex:none;font:400 9px/1 system-ui;letter-spacing:.1em;color:rgba(255,255,255,.45);font-style:normal;text-transform:uppercase}
+/* top dock search */
+#usrch{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 6px);height:var(--th,34px);z-index:11;display:flex;align-items:center;gap:10px;padding:0 20px;
+  opacity:0;pointer-events:none;transition:opacity .25s}
+#usrch svg{flex:none;width:18px;height:18px}
+#usrch input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:300 16px/1 system-ui;letter-spacing:.04em;pointer-events:none}
+#usrch input::placeholder{color:rgba(255,255,255,.45);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+#deck.onBlank:not(.zoneUp):not(.dockFull):not(.drawerUp) #usrch{opacity:1}
+#deck.searching #usrch input{pointer-events:auto}
+#ures.lg{position:absolute;left:10px;right:10px;top:110px;max-height:58vh;z-index:30;border-radius:22px;padding:6px 6px 10px;overflow-y:auto;
+  display:none;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);background:rgba(10,10,14,.82)}
+#deck #ures,#deck #ures *{touch-action:pan-y}
+#deck.searching #ures{display:block}
+#uscrim{position:absolute;inset:0;z-index:29;display:none}#deck.searching #uscrim{display:block}
+#ures h6{margin:12px 12px 6px;font:400 9px/1 system-ui;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.ugrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 0}
+.ugrid button{background:none;border:0;color:#fff;font:400 10px/1.2 system-ui;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.ugrid img{width:44px;height:44px}.ugrid span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:14px;padding:8px 10px;color:#fff;text-align:left}
+.urow:active{background:rgba(255,255,255,.08)}
+.urow img{width:34px;height:34px}.urow em{flex:none;width:34px;height:34px;border-radius:50%;border:1.3px solid rgba(255,255,255,.3);padding:7px;box-sizing:border-box}.urow em svg{width:100%;height:100%}
+.urow p{flex:1;min-width:0;margin:0;font:400 14px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow small{display:block;font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow b{font:400 11px/1 system-ui;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
 #pname{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 6px);height:var(--th,34px);z-index:11;display:flex;align-items:center;justify-content:center;
   opacity:0;pointer-events:none;transition:opacity .25s;color:rgba(255,255,255,.92);font:300 19px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;
   text-shadow:0 0 6px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.6)}
@@ -816,11 +902,13 @@ function release(e) {
   if (d.dir === 4) { zoneStopChase(); zoneDragEnd(zoneCurH, d.vy || 0, d.zopen); return; }
   if (!tap) { letGo(v); return; }
   if (d.inTop) {
+    if (!zoneOpen && blankP >= 1 && utSearchTap()) return;
     if (!zoneOpen) expandZone();
     else if (d.fi != null) { const it = freeOf(cur)[d.fi]; if (it) launchApp(it.key); }
     return;
   }
   if (d.slot != null) return slotTap(d.slot);
+  if (d.inDock && !dockOpen && blankP >= 1 && utTickTap()) return;
   if (d.inDock) return dockOpen ? collapseDock() : expandDock();   // the glass around the icons opens and closes it
   if (dockOpen) return collapseDock();
   if (boxHit(d.x, d.y)) { if (lidShut() || trinkM > 0) sceneUnstow(); else stowTo(0, 320, () => blankTo(0)); return; }
@@ -871,7 +959,7 @@ function blankRender() {
     under.style.visibility = on ? 'hidden' : '';
     if (on) stack.style.display = 'none';
     const W = bdeck.offsetWidth || innerWidth, e = 1 - Math.pow(1 - p, 2);
-    bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; $('shell').style.transform = p ? `translateX(${e * (W + 60)}px)` : ''; bdeck.style.visibility = p >= 1 ? 'hidden' : '';
+    bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; utilRender(p); bdeck.style.visibility = p >= 1 ? 'hidden' : '';
     $('bbox').style.display = $('blid').style.display = 'none';
     topFg.style.setProperty('--bf', 1 - Math.min(1, p * 2));
     deck.classList.toggle('onBlank', p > 0.5);
@@ -2129,7 +2217,7 @@ function applyWeatherTint() {
   if (!k) { if (L) L.remove(); wxLast = ''; return; }
   if (key === wxLast && L) return;
   wxLast = key;
-  if (!L) { L = document.createElement('div'); L.id = 'wxl'; td.prepend(L); }
+  if (!L) { L = document.createElement('div'); L.id = 'wxl'; L.className = 'wxl'; td.prepend(L); }
   const n = night ? 1 : 0, sky = WX_SKY[k][n].split(',');
   const r = (a, b) => a + Math.random() * (b - a);
   const v = o => Object.entries(o).map(([a, b]) => `--${a}:${b}`).join(';');
@@ -2149,7 +2237,8 @@ function applyWeatherTint() {
   for (let i = 0; i < drips; i++) h += `<div class="dr" style="left:${r(4, 96).toFixed(1)}%;${v({d: r(2.6, 5.5).toFixed(1) + 's', dl: -r(0, 6).toFixed(1) + 's'})};opacity:${r(.4, .9).toFixed(2)}"></div>`;
   const flakes = {snow: 14, sleet: 5}[k] || 0;
   for (let i = 0; i < flakes; i++) h += `<div class="sn" style="left:${r(2, 98).toFixed(1)}%;${v({d: r(7, 13).toFixed(1) + 's', dl: -r(0, 13).toFixed(1) + 's'})};opacity:${r(.5, 1).toFixed(2)}"></div>`;
-  L.innerHTML = h; wxAnims = L.getAnimations({subtree: true}); wxAnims.forEach(a => a.pause()); wxStep();
+  L.innerHTML = h; const U = $('uwxl'); if (U) U.innerHTML = h;
+  wxAnims = [L, U].filter(Boolean).flatMap(x => x.getAnimations({subtree: true})); wxAnims.forEach(a => a.pause()); wxStep();
 }
 // Left running, these would make the compositor draw 60 frames a second forever, and every frame re-runs every glass blur on screen.
 // Paused and nudged forward ~12 times a second they look the same at this size and cost a fraction.
@@ -2299,7 +2388,7 @@ const wid = () => Math.random().toString(36).slice(2, 9);
 
 // --- live data, fetched only while some widget needs it ---
 const wd = {battery: null, media: null, notif: [], events: null, alarm: null, health: null, usage: null, weather: null};
-const want = t => ((t === 'notif' || t === 'weather') && SV() >= 8) || (WIDGETS_ON && (widgets.some(w => w.type === t) || wPicker.classList.contains('on')));
+const want = t => ((t === 'notif' || t === 'weather') && SV() >= 8) || (['battery', 'media', 'date', 'alarm'].includes(t) && blankP > 0) || (WIDGETS_ON && (widgets.some(w => w.type === t) || wPicker.classList.contains('on')));
 const J = (f, d) => { try { const v = f(); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const SV8 = () => SV() >= 8;
 function wPoll(force) {
@@ -2320,8 +2409,8 @@ async function fetchWeather() {
   const loc = getLoc();
   if (!loc) { wd.weather = {need: 'location'}; wPoll.w = Date.now() - 1800e3 + 60e3; return; }   // try again in a minute
   try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,precipitation,rain,showers,snowfall,wind_speed_10m,relative_humidity_2m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
-    const r = await fetch(u); wd.weather = await r.json(); wd.weatherAt = Date.now(); wRedraw(); applyWeatherTint();
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,precipitation,rain,showers,snowfall,wind_speed_10m,relative_humidity_2m,is_day&hourly=temperature_2m&forecast_hours=7&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
+    const r = await fetch(u); wd.weather = await r.json(); wd.weatherAt = Date.now(); wRedraw(); applyWeatherTint(); utWeatherText();
   } catch (e) { wd.weatherErr = String(e && e.message || e); wPoll.w = Date.now() - 1800e3 + 60e3; }
 }
 
@@ -2521,7 +2610,7 @@ function wDraw(w) {
   w.el.firstChild.innerHTML = wFace(w);
   w.el.classList.toggle('lock', w.mode === 'lock'); w.el.classList.toggle('ui', w.mode === 'ui');
 }
-function wRedraw() { widgets.concat(pickItems).forEach(wDraw); if (fullW) wFullRender(); }
+function wRedraw() { widgets.concat(pickItems).forEach(wDraw); if (fullW) wFullRender(); if (utShown) utDraw(false); }
 function wPop(w) {
   widgets = widgets.filter(x => x !== w); wSave();
   if (w.el) { const el = w.el; el.classList.add('gone'); setTimeout(() => el.remove(), 300); }
@@ -2672,7 +2761,7 @@ window.onWidgetUpdate = id => { widgets.forEach(w => { if (w.type === 'app' && w
 let wTimer = 0, wPaused = false, wN = 0;
 function wTickFn() {
   if (wPaused) return;
-  wN++; wPoll(); if (wN % 6 === 1) autoNight();
+  wN++; wPoll(); if (wN % 6 === 1) autoNight(); utTick();
   const m = new Date();
   widgets.concat(pickItems).forEach(w => {
     if (!w.el || w.el.style.display === 'none') return;
@@ -3565,7 +3654,7 @@ function renderFree() {
 }
 let lastDH = -1, lastTH = -1;
 function setDH(h) { if (h === lastDH) return; lastDH = h; dockEl.style.height = dockFg.style.height = h + 'px'; }
-function setTH(h) { if (h === lastTH) return; lastTH = h; const v = h + 'px'; topEl2.style.height = topFg.style.height = $('pname').style.height = v; }
+function setTH(h) { if (h === lastTH) return; lastTH = h; const v = h + 'px'; topEl2.style.height = topFg.style.height = $('pname').style.height = $('usrch').style.height = v; }
 function zoneSet(open) { zoneOpen = open; deck.classList.toggle('zoneUp', open); topFg.classList.toggle('open', open); [topEl2, topFg].forEach(e => e.classList.remove('drag')); settleGlass(topEl2); layoutTop(); }
 function expandZone() { if (zoneOpen) return; S.vibrate(8); zoneSet(true); }
 function collapseZone() { if (!zoneOpen) return; S.vibrate(6); zoneSet(false); }
@@ -3648,5 +3737,369 @@ window.onShellResume = () => { wResume(); if (drawerOpen) { loadUsage(); renderN
   for (const p of pages) await urlFor(p).catch(() => {});
   decodeNear(cur);
 })();
+
+// ---------- Utility page (left of The Fool): the card's glass shell comes along and splits into tiles ----------
+// Top dock becomes a search bar for the whole phone, bottom dock reads out new messages.
+const UT_CITIES = [
+  {name: 'Saginaw, Michigan', tz: 'America/Detroit', lat: 43.42, lon: -83.95},
+  {name: 'Bellingham, Washington', tz: 'America/Los_Angeles', lat: 48.75, lon: -122.48}];
+let utCity = 0; try { utCity = +localStorage.getItem('stray.clockCity') || 0; } catch (e) {}
+const utEl = document.createElement('div'); utEl.id = 'util'; deck.appendChild(utEl);
+const utT = {};          // tiles by name: {el, r}
+let utBuilt = false, utShown = false, utLastMin = -1;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const utOn = () => blankP >= 1 && !document.hidden;
+
+function utShellRect() {
+  const p = pages.find(q => q.card); if (!p) return null;
+  const r = rectFor(p), k = SHELL_PAD; return {x: r.x - k, y: r.y - k, w: r.w + 2 * k, h: r.h + 2 * k};
+}
+function utBuild() {
+  const S0 = utShellRect(); if (!S0) return;
+  const G = 8, C = (S0.w - G) / 2, x = S0.x; let y = S0.y;
+  const MH = 76, D = (S0.w - 3 * G) / 4, rect = {};
+  rect.clock = {x, y, w: C, h: C}; rect.wx = {x: x + C + G, y, w: C, h: C}; y += C + G;
+  rect.media = {x, y, w: S0.w, h: MH}; y += MH + G;
+  ['wifi', 'bt', 'torch', 'rot'].forEach((n, i) => rect[n] = {x: x + i * (D + G), y, w: D, h: D, round: 1}); y += D + G;
+  const Hr = S0.y + S0.h - y, third = (Hr - 2 * G) / 3;
+  rect.cal = {x, y, w: C, h: Hr}; rect.bat = {x: x + C + G, y, w: C, h: third}; rect.alm = {x: x + C + G, y: y + third + G, w: C, h: third}; rect.bri = {x: x + C + G, y: y + 2 * (third + G), w: C, h: third};
+  utEl.innerHTML = '';
+  for (const n in rect) {
+    const r = rect[n], el = document.createElement('div');
+    el.className = 'ut lg' + (r.round ? ' round' : ''); el.dataset.t = n;
+    Object.assign(el.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px'});
+    el.innerHTML = '<div class="uc"></div>'; utEl.appendChild(el); utT[n] = {el, r, c: el.firstChild};
+  }
+  utT.wx.c.innerHTML = '<div class="wxl" id="uwxl"></div><div class="uwt"></div>';
+  utT.media.c.innerHTML = `<img class="uapp" alt=""><div class="uapp unote">${UI.note}</div><div class="umt"><b></b><small></small><i><u></u></i></div>
+    <div class="umb"><button data-m="prev">${UI.prev}</button><button data-m="pp"></button><button data-m="next">${UI.next}</button></div>`;
+  const TG = {wifi: UI.wifi, bt: UI.bt, torch: UI.torch, rot: UI.rot};
+  for (const n in TG) utT[n].c.innerHTML = `<svg viewBox="0 0 48 48" class="uln">${TG[n]}</svg>`;
+  utT.bri.c.innerHTML = `<svg viewBox="0 0 24 24" class="uln usun">${UI.sun}</svg><div class="ubar"><div class="ufill"></div><div class="uknob"></div></div>`;
+  utBuilt = true; wxLast = ''; applyWeatherTint(); utDraw(true);
+}
+// line icons, same white line style as the app icons
+const UI = {
+  prev: '<svg viewBox="0 0 24 24" class="uln"><path d="M6 6v12M18 6l-9 6 9 6z"/></svg>',
+  next: '<svg viewBox="0 0 24 24" class="uln"><path d="M18 6v12M6 6l9 6-9 6z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" class="uln"><path d="M8 5l11 7-11 7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" class="uln"><path d="M8 5v14M16 5v14"/></svg>',
+  note: '<svg viewBox="0 0 24 24" class="uln"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM19 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"/></svg>',
+  wifi: '<path d="M8 20q16-13 32 0M13 26q11-8.5 22 0M18.5 32q5.5-4.2 11 0"/><circle cx="24" cy="37" r="1.6"/>',
+  bt: '<path d="M17 17l14 13-7 6V12l7 6-14 13"/>',
+  torch: '<path d="M17 10h14l-3 10v17h-8V20zM20 26h8"/>',
+  rot: '<path d="M14 28a10 10 0 1 0 3-10M14 12v7h7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  search: '<svg viewBox="0 0 24 24" class="uln"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>'};
+
+// --- the split: tiles start pushed together (covering the shell) and pull apart into their own bubbles
+function utilRender(p) {
+  const sh = $('shell');
+  if (p <= 0) { utEl.style.display = 'none'; sh.style.opacity = ''; utShown = false; utSearchClose(); return; }
+  if (!utBuilt) utBuild();
+  if (utEl.style.display !== 'block') { utEl.style.display = 'block'; wPoll(true); utDraw(true); }
+  const k = clamp01((p - 0.25) / 0.6), e = 1 - Math.pow(1 - k, 3), S0 = utShellRect();
+  sh.style.opacity = 1 - clamp01((p - 0.3) / 0.35);
+  for (const n in utT) {
+    const {el, r, c} = utT[n];
+    // where this tile sits when the gaps are closed: grown by half a gap, but never past the shell edge
+    const gx0 = Math.max(S0.x, r.x - 4), gy0 = Math.max(S0.y, r.y - 4), gx1 = Math.min(S0.x + S0.w, r.x + r.w + 4), gy1 = Math.min(S0.y + S0.h, r.y + r.h + 4);
+    const sx = (gx1 - gx0) / r.w, sy = (gy1 - gy0) / r.h, dx = (gx0 + gx1) / 2 - (r.x + r.w / 2), dy = (gy0 + gy1) / 2 - (r.y + r.h / 2);
+    el.style.transform = e >= 1 ? '' : `translate(${dx * (1 - e)}px,${dy * (1 - e)}px) scale(${1 + (sx - 1) * (1 - e)},${1 + (sy - 1) * (1 - e)})`;
+    el.style.opacity = clamp01(k * 4);
+    c.style.opacity = clamp01((k - 0.55) / 0.45);
+  }
+  const was = utShown; utShown = p >= 1;
+  if (utShown && !was) { wPoll(true); utDraw(true); utTickerStart(); }
+  if (!utShown && was) { utTickerStop(); utSearchClose(); }
+}
+
+// --- drawing
+function utDraw(all) {
+  if (!utBuilt) return;
+  const now = new Date();
+  if (all || now.getMinutes() !== utLastMin) { utLastMin = now.getMinutes(); utClock(); }
+  utWeatherText(); utMedia(); utToggles(); utCal(); utBattery(); utBright(); utTickerData();
+}
+function cityTime(c, d = new Date()) {   // wall-clock hours and minutes in that city
+  const f = new Intl.DateTimeFormat('en-US', {timeZone: c.tz, hour: 'numeric', minute: '2-digit', hour12: false}).formatToParts(d);
+  const g = t => +f.find(x => x.type === t).value; return {h: g('hour') % 24, m: g('minute')};
+}
+function sunAlt(lat, lon, d = new Date()) {   // sun height above the horizon in degrees, good to a fraction of a degree
+  const R = Math.PI / 180, n = d.getTime() / 864e5 - 10957.5;
+  const g = (357.529 + 0.98560028 * n) * R, q = 280.459 + 0.98564736 * n;
+  const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, ep = (23.439 - 3.6e-7 * n) * R;
+  const ra = Math.atan2(Math.cos(ep) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(ep) * Math.sin(L));
+  const gmst = (18.697374558 + 24.06570982441908 * n) * 15, ha = (gmst + lon) * R - ra;
+  return Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(ha)) / R;
+}
+function skyFor(alt) {   // [top, bottom, stars]
+  if (alt > 12) return ['#3f7fbf', '#8fc0e6', 0];
+  if (alt > 2) return ['#4a78b0', '#e3b27a', 0];
+  if (alt > -4) return ['#3a4a86', '#dc875f', .15];
+  if (alt > -10) return ['#1b2452', '#4e4a7c', .55];
+  return ['#050a1e', '#141c3c', 1];
+}
+function utClock() {
+  const t = utT.clock; if (!t) return;
+  const c = UT_CITIES[utCity], {h, m} = cityTime(c), W = t.r.w, alt = sunAlt(c.lat, c.lon), [s0, s1, st] = skyFor(alt);
+  const cx = W / 2, cy = W * 0.4, F = W * 0.3;   // square face
+  let ticks = '';
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30, sn = Math.sin(a), cs = -Math.cos(a), kk = 1 / Math.max(Math.abs(sn), Math.abs(cs));
+    const R1 = F * 0.96 * kk, R0 = (i % 5 ? F * 0.88 : F * 0.78) * kk;
+    ticks += `<line x1="${(cx + sn * R1).toFixed(1)}" y1="${(cy + cs * R1).toFixed(1)}" x2="${(cx + sn * R0).toFixed(1)}" y2="${(cy + cs * R0).toFixed(1)}" style="stroke-width:${i % 5 ? .8 : 1.7};opacity:${i % 5 ? .5 : 1}"/>`;
+  }
+  const ha = (h % 12 + m / 60) * Math.PI / 6, ma = m * Math.PI / 30;
+  // sun or moon rides across the top of the sky, by where it actually is in that city
+  const night = alt < -4, fr = clamp01(night ? ((h + m / 60 + 6) % 24) / 12 : ((h + m / 60) - 6) / 12);
+  const fx = cx - F, fy = cy - F, ox = 2 * F * (0.14 + 0.72 * fr), oy = 2 * F * (0.78 - 0.5 * Math.sin(Math.PI * fr));   // an arc across the face
+  const orb = night ? `<div class="uorb moon" style="left:${ox - 11}px;top:${oy - 11}px">${moonSvg(moonPhase())}</div>`
+    : `<div class="uorb sun" style="left:${ox - 16}px;top:${oy - 16}px;opacity:${clamp01((alt + 4) / 10)}"></div>`;
+  const ap = h >= 12 ? 'PM' : 'AM', h12 = h % 12 || 12;
+  t.c.innerHTML = `<div class="uface" style="left:${fx}px;top:${fy}px;width:${2 * F}px;height:${2 * F}px;border-radius:${F * 0.18}px;background:linear-gradient(180deg,${s0},${s1})">${st ? `<div class="wxl"><div class="stars" style="opacity:${st}"></div></div>` : ''}${orb}<div class="uscrim"></div></div>
+    <svg class="uln uclk" viewBox="0 0 ${W} ${W}"><rect x="${cx - F}" y="${cy - F}" width="${2 * F}" height="${2 * F}" rx="${F * 0.18}"/>${ticks}
+      <line x1="${cx}" y1="${cy}" x2="${(cx + Math.sin(ha) * F * 0.5).toFixed(1)}" y2="${(cy - Math.cos(ha) * F * 0.5).toFixed(1)}" style="stroke-width:3"/>
+      <line x1="${cx}" y1="${cy}" x2="${(cx + Math.sin(ma) * F * 0.74).toFixed(1)}" y2="${(cy - Math.cos(ma) * F * 0.74).toFixed(1)}" style="stroke-width:1.8"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#fff"/></svg>
+    <div class="udig uglow" style="top:${W * 0.74}px">${h12}:${String(m).padStart(2, '0')}<span>${ap}</span></div><div class="ulbl" style="top:${W * 0.88}px">${c.name}</div>`;
+}
+function utWeatherText() {
+  const t = utT.wx; if (!t) return;
+  const box = t.c.querySelector('.uwt'), w = wd.weather, c = w && w.current;
+  if (!c) { box.innerHTML = `<div class="ulbl" style="top:45%">${w && w.need ? 'Needs location' : 'Weather'}</div>`; return; }
+  const k = wxNow(c), d = w.daily || {}, hi = d.temperature_2m_max ? Math.round(d.temperature_2m_max[0]) : '', lo = d.temperature_2m_min ? Math.round(d.temperature_2m_min[0]) : '';
+  const name = {clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', sleet: 'Sleet', snow: 'Snow', storm: 'Thunder'}[k];
+  const hr = w.hourly || {}, ht = (hr.time || []).slice(1, 6);
+  box.innerHTML = `<div class="utemp uglow">${Math.round(c.temperature_2m)}°</div><div class="ulbl" style="top:57%">${name}${hi !== '' ? ` · H ${hi}° L ${lo}°` : ''}</div>
+    <div class="uhrs">${ht.map((x, i) => { const d2 = new Date(x), hh = d2.getHours(); return `<span>${hh % 12 || 12}${hh < 12 ? 'a' : 'p'}<b>${Math.round(hr.temperature_2m[i + 1])}°</b></span>`; }).join('')}</div>`;
+}
+function utMedia() {
+  const t = utT.media; if (!t) return;
+  const m = wd.media, c = t.c, img = c.querySelector('.uapp'), a = m && apps.find(x => x.pkg === m.pkg);
+  c.querySelector('b').textContent = m && m.title ? m.title : 'Nothing playing';
+  c.querySelector('small').textContent = m ? [m.artist, a && a.label].filter(Boolean).join(' · ') : '';
+  const src = a ? iconSrc(a) : ''; if (img.getAttribute('src') !== src) { if (src) img.src = src; else img.removeAttribute('src'); }
+  img.style.display = src ? '' : 'none'; c.querySelector('.unote').style.display = src ? 'none' : '';
+  c.querySelector('[data-m=pp]').innerHTML = m && m.playing ? UI.pause : UI.play;
+  const u = c.querySelector('u');
+  if (m && m.dur > 0) {
+    const pos = m.pos + (m.playing ? (Date.now() - (m.at || wd.mediaAt || Date.now())) * (m.speed || 1) : 0);
+    u.style.transition = 'none'; u.style.transform = `scaleX(${clamp01(pos / m.dur)})`;
+    if (m.playing) requestAnimationFrame(() => { u.style.transition = 'transform 5s linear'; u.style.transform = `scaleX(${clamp01((pos + 5000) / m.dur)})`; });
+  } else u.style.transform = 'scaleX(0)';
+}
+function utToggles() {
+  if (!utT.wifi) return;
+  const st = {wifi: SV() >= 12 && S.getWifi(), bt: SV() >= 11 && S.getBluetooth(), torch: SV() >= 9 && S.getTorch(), rot: SV() >= 11 && S.getRotation()};
+  for (const n in st) utT[n].el.classList.toggle('on', !!st[n]);
+}
+function utCal() {
+  const t = utT.cal; if (!t) return;
+  const ev = (wd.events || []).filter(e => (e.end || e.begin) > Date.now()).slice(0, Math.max(2, Math.floor((t.r.h - 34) / 40)));
+  const today = new Date().toDateString(), tmr = new Date(Date.now() + 864e5).toDateString();
+  t.c.innerHTML = `<div class="ulbl" style="top:12px">Coming up</div>` + (ev.length ? ev.map((e, i) => {
+    const d = new Date(e.begin), ds = d.toDateString(), day = ds === today ? 'Today' : ds === tmr ? 'Tmrw' : d.toLocaleDateString([], {weekday: 'short'});
+    return `<div class="uev" data-b="${e.begin}" style="top:${32 + i * 40}px"><span>${day}</span><p>${esc(e.title || 'Event')}<small>${e.allDay ? 'All day' : tm(e.begin)}</small></p></div>`;
+  }).join('') : `<div class="ulbl dim" style="top:46%">${wd.events == null ? 'Calendar needs access' : 'Nothing coming up'}</div>`);
+}
+function utBattery() {
+  const t = utT.bat; if (!t) return;
+  const b = wd.battery || {}, lv = b.level ?? null, H = t.r.h;
+  t.c.innerHTML = `<svg class="uln" viewBox="0 0 40 20" style="position:absolute;left:14px;top:${H / 2 - 16}px;width:40px;height:20px"><rect x="1" y="2" width="33" height="16" rx="4"/><path d="M37 7v6"/>
+      <rect x="4" y="5" width="${27 * (lv ?? 0) / 100}" height="10" rx="2" class="ubfill"/>${b.charging ? '<path d="M19 4l-4 7h5l-3 6" style="stroke:#0b0d12;stroke-width:2.4"/><path d="M19 4l-4 7h5l-3 6" style="stroke-width:1.2"/>' : ''}</svg>
+    <div class="ubat uglow" style="top:${H / 2 - 11}px">${lv != null ? lv + '%' : '--'}</div>`;
+  const al = utT.alm; if (!al) return; const A = al.r.h, ad = wd.alarm ? new Date(+wd.alarm) : null;
+  al.c.innerHTML = `<svg class="uln" viewBox="0 0 24 24" style="position:absolute;left:16px;top:${A / 2 - 13}px;width:26px;height:26px"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M5 4.5l-2 2M19 4.5l2 2M7 20l-1.5 1.5M17 20l1.5 1.5"/></svg>
+    <div class="ubat ${ad ? 'uglow' : ''}" style="top:${A / 2 - 16}px;font-size:${ad ? 22 : 13}px;${ad ? '' : 'color:rgba(255,255,255,.45);letter-spacing:.15em;text-transform:uppercase;font-weight:300'}">${ad ? tm(ad) : 'No alarm'}</div>
+    ${ad ? `<div class="ualarm" style="top:${A / 2 + 10}px">${ad.toLocaleDateString([], {weekday: 'long'})}</div>` : ''}`;
+}
+let utBriLvl = null;
+function utBright() {
+  const t = utT.bri; if (!t || SV() < 9) return;
+  if (utBriLvl == null) { const b = J(() => S.getBrightness(), null); utBriLvl = b && b.level != null ? b.level : 128; }
+  const f = Math.pow((utBriLvl - 1) / 254, 1 / 2.2);
+  t.c.querySelector('.ufill').style.transform = `scaleX(${f})`; t.c.querySelector('.uknob').style.left = (f * 100) + '%';
+}
+// --- taps on tiles (the page itself still swipes: these are clicks, not drags)
+utEl.addEventListener('click', e => {
+  if (!utShown) return;
+  const tile = e.target.closest('.ut'); if (!tile) return;
+  const n = tile.dataset.t, mb = e.target.closest('[data-m]'), ev = e.target.closest('.uev');
+  S.vibrate(8);
+  if (n === 'clock') { utCity = 1 - utCity; try { localStorage.setItem('stray.clockCity', utCity); } catch (x) {} utClock(); }
+  else if (n === 'media' && mb && SV() >= 8) {
+    const m = wd.media, a = mb.dataset.m === 'pp' ? (m && m.playing ? 'pause' : 'play') : mb.dataset.m;
+    S.mediaAction(a); setTimeout(() => { wd.media = J(() => S.getMedia(), null); wd.mediaAt = Date.now(); utMedia(); }, 350);
+  } else if (n === 'media') { const m = wd.media, a = m && apps.find(x => x.pkg === m.pkg); if (a) launchApp(a.key); }
+  else if (n === 'wifi') { if (SV() < 12) return S.toast('Needs the app update'); S.toggleWifi(); setTimeout(utToggles, 3500); }
+  else if (n === 'bt') { if (SV() < 11) return S.toast('Needs the app update'); S.toggleBluetooth(); setTimeout(utToggles, 2500); }
+  else if (n === 'torch') { if (SV() < 9) return; S.setTorch(!S.getTorch()); setTimeout(utToggles, 200); }
+  else if (n === 'rot') { if (SV() < 11) return; S.setRotation(!S.getRotation()); setTimeout(utToggles, 300); }
+  else if (n === 'cal') { S.startIntent(JSON.stringify({action: 'android.intent.action.VIEW', data: 'content://com.android.calendar/time/' + (ev ? ev.dataset.b : Date.now())})); }
+  else if (n === 'bat') S.openSettings('android.intent.action.POWER_USAGE_SUMMARY');
+  else if (n === 'alm') { if (SV() >= 8) S.openAlarms(); }
+  else if (n === 'wx') { S.openUrl('https://www.google.com/search?q=weather'); }
+});
+// brightness slider: the one tile you drag, so it keeps the gesture to itself
+(() => {
+  let on = false, last = 0;
+  const set = (e, force) => {
+    const bar = utT.bri.c.querySelector('.ubar').getBoundingClientRect(), f = clamp01((e.clientX - bar.left) / bar.width);
+    utBriLvl = Math.round(1 + 254 * Math.pow(f, 2.2)); utBright();
+    const now = Date.now(); if (force || now - last > 90) { last = now; S.setBrightness(utBriLvl, false); }
+  };
+  utEl.addEventListener('pointerdown', e => { if (!utShown || !e.target.closest('[data-t=bri]') || SV() < 9) return; e.stopPropagation(); on = true; utEl.setPointerCapture(e.pointerId); set(e); });
+  utEl.addEventListener('pointermove', e => { if (on) { e.stopPropagation(); set(e); } });
+  const end = e => { if (on) { e.stopPropagation(); on = false; set(e, true); } };
+  utEl.addEventListener('pointerup', end); utEl.addEventListener('pointercancel', end);
+})();
+
+// --- bottom dock: new messages from Textra, Discord and Instagram, one at a time
+const tickEl = document.createElement('div'); tickEl.id = 'utick'; dockFg.prepend(tickEl);
+let tickMsgs = [], tickI = 0, tickTimer = 0;
+const isMsg = n => !n.ongoing && (/textra|discord|instagram/i.test(n.pkg) || n.cat === 'msg') && (n.title || n.text);
+function utTickerData() {
+  const list = (wd.notif || []).filter(isMsg).sort((a, b) => (b.time || 0) - (a.time || 0)).slice(0, 12);
+  const sig = list.map(n => n.key + n.text).join('|');
+  if (sig === utTickerData.sig) return; utTickerData.sig = sig;
+  tickMsgs = list; if (tickI >= tickMsgs.length) tickI = 0; tickShow(false);
+}
+function tickShow(slide) {
+  tickEl.style.height = rowsH() + 'px';
+  const n = tickMsgs[tickI];
+  if (!n) { tickEl.innerHTML = '<div class="tkm"><p class="tkn">No new messages</p></div>'; tickEl.style.setProperty('--tk', '0,0,0'); return; }
+  const a = apps.find(x => x.pkg === n.pkg), pic = n.icon || (a ? iconSrc(a) : '');
+  const html = `<div class="tkm">${pic ? `<img src="${pic}" alt="">` : ''}<p><b>${esc(n.title || (a && a.label) || '')}</b><span>${esc(n.text || '')}</span></p><i>${tickMsgs.length > 1 ? (tickI + 1) + '/' + tickMsgs.length : (a ? esc(a.label) : '')}</i></div>`;
+  const old = tickEl.querySelector('.tkm');
+  if (slide && old) {
+    old.classList.add('out'); tickEl.insertAdjacentHTML('beforeend', html.replace('class="tkm"', 'class="tkm in"'));
+    const nu = tickEl.lastChild; requestAnimationFrame(() => requestAnimationFrame(() => nu.classList.remove('in')));
+    setTimeout(() => old.remove(), 700);
+  } else tickEl.innerHTML = html;
+  tintFrom(pic, rgb => tickEl.style.setProperty('--tk', rgb));
+}
+const tintCache = {};
+function tintFrom(src, cb) {   // the bubble picks up the main color of their picture
+  if (!src) return cb('0,0,0');
+  if (tintCache[src]) return cb(tintCache[src]);
+  const im = new Image(); im.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 12, 12);
+      const d = g.getImageData(0, 0, 12, 12).data; let r = 0, gg = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), w = (mx - mn + 10) * (d[i + 3] / 255); r += d[i] * w; gg += d[i + 1] * w; b += d[i + 2] * w; n += w; }
+      tintCache[src] = n ? `${Math.round(r / n)},${Math.round(gg / n)},${Math.round(b / n)}` : '0,0,0';
+    } catch (x) { tintCache[src] = '0,0,0'; }
+    cb(tintCache[src]);
+  };
+  im.onerror = () => cb('0,0,0'); im.src = src;
+}
+function utTickerStart() { utTickerData(); clearInterval(tickTimer); tickTimer = setInterval(() => { if (!utOn() || tickMsgs.length < 2 || dockOpen) return; tickI = (tickI + 1) % tickMsgs.length; tickShow(true); }, 6500); }
+function utTickerStop() { clearInterval(tickTimer); }
+function utTickTap() { const n = tickMsgs[tickI]; if (!n || SV() < 8) return false; S.vibrate(8); S.openNotification(n.key); return true; }
+
+// --- top dock: search the whole phone
+const srch = document.createElement('div'); srch.id = 'usrch';
+srch.innerHTML = `${UI.search}<input id="usq" placeholder="Search your phone" autocomplete="off" spellcheck="false" enterkeyhint="go">`;
+deck.appendChild(srch);
+const ures = document.createElement('div'); ures.id = 'ures'; ures.className = 'lg'; deck.appendChild(ures);
+const usq = srch.querySelector('input');
+let srchOpen = false;
+const UT_SET = [
+  ['Wi-Fi', 'android.settings.WIFI_SETTINGS', 'wifi internet network wireless'], ['Bluetooth', 'android.settings.BLUETOOTH_SETTINGS', 'bluetooth pair headphones earbuds'],
+  ['Network & internet', 'android.settings.WIRELESS_SETTINGS', 'network internet hotspot tethering sim mobile'], ['Airplane mode', 'android.settings.AIRPLANE_MODE_SETTINGS', 'airplane flight'],
+  ['Display', 'android.settings.DISPLAY_SETTINGS', 'display brightness screen dark theme font size timeout'], ['Night Light', 'android.settings.NIGHT_DISPLAY_SETTINGS', 'night light blue filter'],
+  ['Sound & vibration', 'android.settings.SOUND_SETTINGS', 'sound volume ringtone vibrate vibration'], ['Do Not Disturb', 'android.settings.ZEN_MODE_SETTINGS', 'dnd do not disturb quiet silence'],
+  ['Notifications', 'android.settings.ALL_APPS_NOTIFICATION_SETTINGS', 'notifications alerts'], ['Apps', 'android.settings.APPLICATION_SETTINGS', 'apps applications installed'],
+  ['Default apps', 'android.settings.MANAGE_DEFAULT_APPS_SETTINGS', 'default apps home launcher browser'], ['Battery', 'android.intent.action.POWER_USAGE_SUMMARY', 'battery power saver charge'],
+  ['Storage', 'android.settings.INTERNAL_STORAGE_SETTINGS', 'storage space memory files'], ['Location', 'android.settings.LOCATION_SOURCE_SETTINGS', 'location gps'],
+  ['Security', 'android.settings.SECURITY_SETTINGS', 'security lock screen fingerprint face unlock pin'], ['Privacy', 'android.settings.PRIVACY_SETTINGS', 'privacy permissions'],
+  ['Accessibility', 'android.settings.ACCESSIBILITY_SETTINGS', 'accessibility talkback'], ['Date & time', 'android.settings.DATE_SETTINGS', 'date time timezone clock'],
+  ['Languages & input', 'android.settings.LOCALE_SETTINGS', 'language keyboard input'], ['Data usage', 'android.settings.DATA_USAGE_SETTINGS', 'data usage mobile'],
+  ['NFC & payments', 'android.settings.NFC_SETTINGS', 'nfc tap pay payments'], ['Accounts', 'android.settings.SYNC_SETTINGS', 'accounts sync google'],
+  ['Developer options', 'android.settings.APPLICATION_DEVELOPMENT_SETTINGS', 'developer usb debugging'], ['About phone', 'android.settings.DEVICE_INFO_SETTINGS', 'about phone model version build'],
+  ['System update', 'android.settings.SYSTEM_UPDATE_SETTINGS', 'update system software'], ['Wallpaper', '', 'wallpaper background'], ['All settings', 'android.settings.SETTINGS', 'settings']];
+const RECK = 'stray.searches';
+const recents = () => { try { return JSON.parse(localStorage.getItem(RECK)) || []; } catch (e) { return []; } };
+function remember(item) { const r = recents().filter(x => x.id !== item.id); r.unshift(item); try { localStorage.setItem(RECK, JSON.stringify(r.slice(0, 8))); } catch (e) {} }
+function fuzzy(s, q) {   // 0 = no match; higher is better
+  s = s.toLowerCase(); if (s === q) return 100; if (s.startsWith(q)) return 80;
+  if (s.split(/[\s\-_.&]+/).some(w => w.startsWith(q))) return 60; if (s.includes(q)) return 40;
+  let i = 0; for (const ch of s) if (ch === q[i]) i++; return i === q.length && q.length > 3 ? 15 : 0;
+}
+function calc(q) {
+  if (!/^[\d\s+\-*/().%^x×÷,]+$/.test(q) || !/\d\s*[+\-*/%^x×÷]\s*[\d(]/.test(q)) return null;
+  try { const v = Function('"use strict";return (' + q.replace(/[x×]/g, '*').replace(/÷/g, '/').replace(/\^/g, '**').replace(/,/g, '') + ')')(); return isFinite(v) ? +v.toFixed(10) : null; } catch (e) { return null; }
+}
+function utSearch() {
+  const q = usq.value.trim(), ql = q.toLowerCase(), out = [];
+  const appRow = a => ({id: 'a:' + a.key, kind: 'app', key: a.key, label: a.label, icon: iconSrc(a)});
+  if (!q) {
+    const rec = recents().filter(r => r.kind !== 'app' || apps.some(a => 'a:' + a.key === r.id));
+    const top = apps.slice().sort((x, y) => freqOf(y) - freqOf(x)).slice(0, 8);
+    out.push(['Suggested', top.map(appRow)]);
+    if (rec.length) out.push(['Recent', rec.map(r => r.kind === 'app' ? appRow(apps.find(a => 'a:' + a.key === r.id)) : r)]);
+  } else {
+    const v = calc(q); if (v != null) out.push(['', [{id: 'calc', kind: 'calc', label: `= ${v.toLocaleString()}`, sub: q, val: String(v)}]]);
+    const ah = apps.map(a => [fuzzy(a.label, ql), a]).filter(x => x[0]).sort((x, y) => (y[0] + Math.log1p(freqOf(y[1]) / 6e4) * 4) - (x[0] + Math.log1p(freqOf(x[1]) / 6e4) * 4)).slice(0, 6).map(x => appRow(x[1]));
+    if (ah.length) out.push(['Apps', ah]);
+    if (SV() >= 9 && q.length > 1) {
+      const cs = J(() => S.searchContacts(q), null);
+      if (cs && cs.length) out.push(['Contacts', cs.slice(0, 4).map(c => ({id: 'c:' + c.number, kind: 'contact', label: c.name, sub: c.number, num: c.number}))]);
+      else if (cs == null) out.push(['Contacts', [{id: 'cperm', kind: 'cperm', label: 'Allow contacts in search'}]]);
+    }
+    const st = UT_SET.map(s => [Math.max(fuzzy(s[0], ql), s[2].split(' ').some(w => w.startsWith(ql)) ? 50 : 0), s]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).slice(0, 4);
+    if (st.length) out.push(['Settings', st.map(([, s]) => ({id: 's:' + s[0], kind: 'set', label: s[0], act: s[1]}))]);
+    const ms = (wd.notif || []).filter(n => !n.ongoing && ((n.title || '') + ' ' + (n.text || '')).toLowerCase().includes(ql)).slice(0, 3);
+    if (ms.length) out.push(['Notifications', ms.map(n => ({id: 'n:' + n.key, kind: 'notif', label: n.title || '', sub: n.text || '', nkey: n.key}))]);
+    const evs = (wd.events || []).filter(e => (e.title || '').toLowerCase().includes(ql)).slice(0, 3);
+    if (evs.length) out.push(['Calendar', evs.map(e => ({id: 'e:' + e.begin, kind: 'event', label: e.title, sub: new Date(e.begin).toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}) + (e.allDay ? '' : ' ' + tm(e.begin)), begin: e.begin}))]);
+    out.push(['', [{id: 'web', kind: 'url', label: `Search the web for “${q}”`, url: 'https://www.google.com/search?q=' + encodeURIComponent(q)},
+      {id: 'maps', kind: 'url', label: 'Find on Maps', url: 'https://www.google.com/maps/search/' + encodeURIComponent(q)},
+      {id: 'play', kind: 'url', label: 'Look in the Play Store', url: 'market://search?q=' + encodeURIComponent(q)}]]);
+  }
+  utResults = out.flatMap(g => g[1]);
+  ures.innerHTML = out.map(([t, rows]) => (t ? `<h6>${t}</h6>` : '') + (t === 'Suggested'
+    ? `<div class="ugrid">${rows.map(r => `<button data-id="${esc(r.id)}"><img src="${r.icon}" alt=""><span>${esc(r.label)}</span></button>`).join('')}</div>`
+    : rows.map(r => `<button class="urow" data-id="${esc(r.id)}">${r.icon ? `<img src="${r.icon}" alt="">` : `<em><svg viewBox="0 0 24 24" class="uln">${KIND_IC[r.kind] || ''}</svg></em>`}<p>${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</p>${r.kind === 'contact' ? `<b data-txt="${esc(r.num)}">Text</b>` : ''}</button>`).join(''))).join('');
+}
+let utResults = [];
+const KIND_IC = {set: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  contact: '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>', cperm: '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>',
+  notif: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>', event: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  calc: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h1M14 12h1M9 16h1M14 16h1"/>',
+  url: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>'};
+function utRun(r, txt) {
+  if (!r) return;
+  if (r.kind !== 'calc' && r.kind !== 'cperm') remember(r.kind === 'app' ? {id: r.id, kind: 'app'} : r);
+  if (r.kind === 'app') launchApp(r.key);
+  else if (r.kind === 'contact') txt ? S.textNumber(r.num) : S.callNumber(r.num);
+  else if (r.kind === 'cperm') { S.requestPerms('android.permission.READ_CONTACTS'); return; }
+  else if (r.kind === 'set') r.act ? S.openSettings(r.act) : S.wallpaperPicker();
+  else if (r.kind === 'notif') S.openNotification(r.nkey);
+  else if (r.kind === 'event') S.startIntent(JSON.stringify({action: 'android.intent.action.VIEW', data: 'content://com.android.calendar/time/' + r.begin}));
+  else if (r.kind === 'url') S.openUrl(r.url);
+  else if (r.kind === 'calc') { usq.value = r.val; utSearch(); return; }
+  utSearchClose();
+}
+function utSearchOpen() {
+  if (srchOpen) return; srchOpen = true; ures.style.top = (topEl2.getBoundingClientRect().bottom + 8) + 'px'; deck.classList.add('searching'); usq.focus(); utSearch();
+}
+function utSearchClose() {
+  if (!srchOpen) return; srchOpen = false; deck.classList.remove('searching'); usq.value = ''; usq.blur();
+}
+function utSearchTap() { if (!utShown) return false; S.vibrate(8); utSearchOpen(); return true; }
+usq.addEventListener('input', utSearch);
+usq.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { utRun(utResults.find(r => r.kind !== 'calc' && r.kind !== 'cperm')); } });
+ures.addEventListener('pointerdown', e => e.stopPropagation());
+ures.addEventListener('pointerup', e => e.stopPropagation());
+ures.addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return; e.stopPropagation(); S.vibrate(8);
+  utRun(utResults.find(r => r.id === b.dataset.id), !!e.target.closest('[data-txt]'));
+});
+// tapping anywhere else closes it
+const uscrim = document.createElement('div'); uscrim.id = 'uscrim'; deck.appendChild(uscrim);
+['pointerdown', 'pointerup'].forEach(t => uscrim.addEventListener(t, e => { e.stopPropagation(); if (t === 'pointerup') utSearchClose(); }));
+window.addEventListener('resize', () => { if (utBuilt && !srchOpen) { utBuilt = false; if (blankP > 0) utilRender(blankP); } });
+function utTick() { if (utShown && !document.hidden) utDraw(false); }
 </script>
 </body></html>
