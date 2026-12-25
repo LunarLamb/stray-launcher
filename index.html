@@ -958,8 +958,8 @@ function blankRender() {
     bdeck.style.display = on ? 'block' : 'none'; binfo.style.display = 'none';
     under.style.visibility = on ? 'hidden' : '';
     if (on) stack.style.display = 'none';
-    const W = bdeck.offsetWidth || innerWidth, e = 1 - Math.pow(1 - p, 2);
-    bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; utilRender(p); bdeck.style.visibility = p >= 1 ? 'hidden' : '';
+    const W = bdeck.offsetWidth || innerWidth, q = clamp01(p / 0.42), e = 1 - Math.pow(1 - q, 2);   // the deck is gone before the page is halfway
+    bcd.style.transform = ''; bdeck.style.transform = `translateX(${e * (W + 60)}px)`; utilRender(p); bdeck.style.visibility = q >= 1 ? 'hidden' : '';
     $('bbox').style.display = $('blid').style.display = 'none';
     topFg.style.setProperty('--bf', 1 - Math.min(1, p * 2));
     deck.classList.toggle('onBlank', p > 0.5);
@@ -3753,7 +3753,7 @@ let utCity = 0; try { utCity = +localStorage.getItem('stray.clockCity') || 0; } 
 const utEl = document.createElement('div'); utEl.id = 'util'; deck.appendChild(utEl);
 const utT = {};          // tiles by name: {el, r}
 let utBuilt = false, utShown = false, utLastMin = -1;
-const clamp01 = v => Math.max(0, Math.min(1, v));
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 const utOn = () => blankP >= 1 && !document.hidden;
 
 function utShellRect() {
@@ -3801,19 +3801,20 @@ const UI = {
 // --- the split: tiles start pushed together (covering the shell) and pull apart into their own bubbles
 function utilRender(p) {
   const sh = $('shell');
-  if (p <= 0) { utEl.style.display = 'none'; sh.style.opacity = ''; utShown = false; utSearchClose(); return; }
+  if (p <= 0) { utEl.style.display = 'none'; sh.style.opacity = ''; utShown = false; utSearchClose(); const wl = $('wxl'); if (wl) { wl.style.opacity = ''; wl.style.transition = ''; } return; }
   if (!utBuilt) utBuild();
   if (utEl.style.display !== 'block') { utEl.style.display = 'block'; wPoll(true); utDraw(true); }
-  const k = clamp01((p - 0.25) / 0.6), e = 1 - Math.pow(1 - k, 3), S0 = utShellRect();
-  sh.style.opacity = 1 - clamp01((p - 0.3) / 0.35);
+  const k = clamp01((p - 0.45) / 0.55), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, S0 = utShellRect();
+  sh.style.opacity = 1 - clamp01(k * 8);
+  const wl = $('wxl'); if (wl) { wl.style.transition = 'none'; wl.style.opacity = (0.7 * (1 - clamp01(p / 0.6))).toFixed(3); }
   for (const n in utT) {
     const {el, r, c} = utT[n];
     // where this tile sits when the gaps are closed: grown by half a gap, but never past the shell edge
     const gx0 = Math.max(S0.x, r.x - 4), gy0 = Math.max(S0.y, r.y - 4), gx1 = Math.min(S0.x + S0.w, r.x + r.w + 4), gy1 = Math.min(S0.y + S0.h, r.y + r.h + 4);
     const sx = (gx1 - gx0) / r.w, sy = (gy1 - gy0) / r.h, dx = (gx0 + gx1) / 2 - (r.x + r.w / 2), dy = (gy0 + gy1) / 2 - (r.y + r.h / 2);
     el.style.transform = e >= 1 ? '' : `translate(${dx * (1 - e)}px,${dy * (1 - e)}px) scale(${1 + (sx - 1) * (1 - e)},${1 + (sy - 1) * (1 - e)})`;
-    el.style.opacity = clamp01(k * 4);
-    c.style.opacity = clamp01((k - 0.55) / 0.45);
+    el.style.opacity = clamp01(k * 8);
+    c.style.opacity = clamp01((k - 0.5) / 0.5);
   }
   const was = utShown; utShown = p >= 1;
   if (utShown && !was) { wPoll(true); utDraw(true); utTickerStart(); }
@@ -3859,11 +3860,11 @@ function utClock() {
   const ha = (h % 12 + m / 60) * Math.PI / 6, ma = m * Math.PI / 30;
   // sun or moon rides across the top of the sky, by where it actually is in that city
   const night = alt < -4, fr = clamp01(night ? ((h + m / 60 + 6) % 24) / 12 : ((h + m / 60) - 6) / 12);
-  const fx = cx - F, fy = cy - F, ox = 2 * F * (0.14 + 0.72 * fr), oy = 2 * F * (0.78 - 0.5 * Math.sin(Math.PI * fr));   // an arc across the face
+  const ox = W * (0.1 + 0.8 * fr), oy = W * (0.7 - 0.55 * Math.sin(Math.PI * fr));   // an arc across the bubble, behind the face
   const orb = night ? `<div class="uorb moon" style="left:${ox - 11}px;top:${oy - 11}px">${moonSvg(moonPhase())}</div>`
     : `<div class="uorb sun" style="left:${ox - 16}px;top:${oy - 16}px;opacity:${clamp01((alt + 4) / 10)}"></div>`;
   const ap = h >= 12 ? 'PM' : 'AM', h12 = h % 12 || 12;
-  t.c.innerHTML = `<div class="uface" style="left:${fx}px;top:${fy}px;width:${2 * F}px;height:${2 * F}px;border-radius:${F * 0.18}px;background:linear-gradient(180deg,${s0},${s1})">${st ? `<div class="wxl"><div class="stars" style="opacity:${st}"></div></div>` : ''}${orb}<div class="uscrim"></div></div>
+  t.c.innerHTML = `<div class="uface" style="inset:0;background:linear-gradient(180deg,${s0},${s1})">${st ? `<div class="wxl"><div class="stars" style="opacity:${st}"></div></div>` : ''}${orb}<div class="uscrim"></div></div>
     <svg class="uln uclk" viewBox="0 0 ${W} ${W}"><rect x="${cx - F}" y="${cy - F}" width="${2 * F}" height="${2 * F}" rx="${F * 0.18}"/>${ticks}
       <line x1="${cx}" y1="${cy}" x2="${(cx + Math.sin(ha) * F * 0.5).toFixed(1)}" y2="${(cy - Math.cos(ha) * F * 0.5).toFixed(1)}" style="stroke-width:3"/>
       <line x1="${cx}" y1="${cy}" x2="${(cx + Math.sin(ma) * F * 0.74).toFixed(1)}" y2="${(cy - Math.cos(ma) * F * 0.74).toFixed(1)}" style="stroke-width:1.8"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#fff"/></svg>
