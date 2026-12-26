@@ -2275,22 +2275,22 @@ function applyWeatherTint() {
   if (!key) { if (L) L.remove(); wxLast = ''; }
   else if (key !== wxLast || !L) { wxLast = key; if (!L) { L = document.createElement('div'); L.id = 'wxl'; L.className = 'wxl'; td.prepend(L); if (blankP > 0) { L.style.transition = 'none'; L.style.opacity = (0.7 * (1 - clamp01(blankP / 0.6))).toFixed(3); } } L.innerHTML = wxHtml(c, mp); ch = true; }
   const uw = utWx(), cu = uw && uw.current, ku = keyOf(cu) + utCity;
-  if (U && ku !== wxLastU) { wxLastU = ku; U.innerHTML = cu ? wxHtml(cu, mp) : ''; ch = true; }
+  if (U && ku !== wxLastU) { wxLastU = ku; U.innerHTML = cu ? wxHtml(cu, mp, true) : ''; ch = true; }   // weather tile: weather only, no day/night
   if (!ch) return;
   wxAnims = [$('wxl'), U].filter(Boolean).flatMap(x => x.getAnimations({subtree: true})); wxAnims.forEach(a => a.pause()); wxStep();
 }
-function wxHtml(c, mp) {
-  const k = wxNow(c), night = c.is_day === 0, n = night ? 1 : 0, sky = WX_SKY[k][n].split(',');
+function wxHtml(c, mp, only) {
+  const k = wxNow(c), night = !only && c.is_day === 0, n = night ? 1 : 0, sky = WX_SKY[k][n].split(',');
   const r = (a, b) => a + Math.random() * (b - a);
   const v = o => Object.entries(o).map(([a, b]) => `--${a}:${b}`).join(';');
-  let h = `<div class="sky" style="background:linear-gradient(180deg,${sky[0]},${sky[1]})"></div>`;
+  let h = only ? '' : `<div class="sky" style="background:linear-gradient(180deg,${sky[0]},${sky[1]})"></div>`;
   // at night the stars are always there, just harder to see the more cloud there is
   if (night) h += `<div class="stars" style="opacity:${{clear: 1, partly: .75, cloudy: .45, fog: .3, drizzle: .35, rain: .3, sleet: .3, snow: .35, storm: .25}[k]}"></div>`;
   if (k === 'storm') for (let i = 0; i < 2; i++) h += `<div class="bolt" style="${v({bx: r(20, 80).toFixed(0) + '%', d: r(9, 15).toFixed(1) + 's', dl: -r(0, 9).toFixed(1) + 's'})}"></div>`;
   const glow = {clear: 1, partly: .9, cloudy: .28, fog: .3, drizzle: .2, rain: .12, sleet: .15, snow: .3, storm: 0}[k];
   if (night) { const mo = {clear: 1, partly: .9, cloudy: .55, fog: .4, drizzle: .45, rain: .35, sleet: .35, snow: .45, storm: .25}[k];
     h += `<div class="moon" style="opacity:${mo};--mg:${(.12 + .3 * Math.sin(Math.PI * mp)).toFixed(2)}">${moonSvg(mp)}</div>`; }
-  else if (glow) h += `<div class="sun" style="opacity:${glow}"></div>`;
+  else if (glow && !only) h += `<div class="sun" style="opacity:${glow}"></div>`;
   const clouds = {clear: 0, partly: 2, cloudy: 5, fog: 2, drizzle: 4, rain: 5, sleet: 5, snow: 4, storm: 6}[k];
   const cc = k === 'storm' ? (night ? 'rgba(30,40,80,.95)' : 'rgba(40,54,100,.92)') : ['rain', 'drizzle', 'sleet'].includes(k) ? (night ? 'rgba(45,50,60,.9)' : 'rgba(95,104,116,.9)') : night ? 'rgba(60,66,80,.85)' : k === 'partly' ? 'rgba(236,240,245,.85)' : 'rgba(200,205,212,.92)';
   for (let i = 0; i < clouds; i++) { const d = r(70, 130); h += `<div class="cl" style="${v({c: cc, d: d.toFixed(0) + 's', dl: (-d * i / clouds - r(0, 10)).toFixed(0) + 's'})};top:${r(-25, 5).toFixed(0)}%;transform:translateX(-60%)"></div>`; }
