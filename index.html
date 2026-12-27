@@ -2400,14 +2400,20 @@ const trigSave = () => { try { localStorage.setItem('stray.triggers', JSON.strin
 window.onTrigger = ev => { triggers.filter(t => t.ev === ev).forEach(t => { const a = appByKey(t.key); if (a) launchApp(a.key); }); };
 
 // ---------- Screen off: double tap an empty spot ----------
-let lastTap = null;
+// (a third tap right after opens the Stray app instead, so screen off waits a moment for it)
+let lastTap = null, tapN = 0, offT = 0;
 function doubleTapOff(x, y) {
   const now = Date.now(), hit = lastTap && now - lastTap.t < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40;
-  lastTap = hit ? null : {t: now, x, y};
-  if (!hit) return false;
-  if (SV() < 9) { S.toast('Screen off needs the app update'); return true; }
-  if (!S.lockScreen()) { S.toast('Turn on "Stray screen off" in Accessibility'); S.openLockAccess(); }
+  tapN = hit ? tapN + 1 : 1; lastTap = {t: now, x, y};
+  if (tapN === 3) { clearTimeout(offT); tapN = 0; lastTap = null; S.vibrate(15); if (SV() >= 29) S.openApp(); else S.toast('The Stray app needs the app update'); return true; }
+  if (tapN !== 2) return false;
+  if (SV() < 29) { tapN = 0; lastTap = null; screenOff(); return true; }
+  offT = setTimeout(() => { tapN = 0; screenOff(); }, 330);
   return true;
+}
+function screenOff() {
+  if (SV() < 9) { S.toast('Screen off needs the app update'); return; }
+  if (!S.lockScreen()) { S.toast('Turn on "Stray screen off" in Accessibility'); S.openLockAccess(); }
 }
 
 // ---------- Music visualizer, only while the Now playing view is open ----------

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Stray</title>
+<style>
+:root{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:transparent;color:#fff;font:300 15px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none}
+.lg{position:relative;isolation:isolate;border-radius:var(--dr,30px);background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
+.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(130% 90% at 30% -10%,rgba(255,255,255,.15),rgba(255,255,255,0) 62%),radial-gradient(90% 60% at 70% 110%,rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 6px) 10px calc(var(--sab) + 10px)}
+#top{flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+#top h1{margin:0;font:200 20px/1 system-ui;letter-spacing:.32em;text-transform:uppercase}
+#clock{font:300 13px system-ui;letter-spacing:.14em;color:rgba(255,255,255,.7)}
+#home{flex:none;padding:18px 20px;display:none}
+#home.on{display:block}
+#home .empty{color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+#logw{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#logw h2{flex:none;margin:14px 20px 4px;font:400 10px system-ui;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 14px 14px;overscroll-behavior:contain;
+  -webkit-mask:linear-gradient(transparent,#000 22px);mask:linear-gradient(transparent,#000 22px)}
+#log>:first-child{margin-top:auto !important}
+.msg{max-width:84%;align-self:flex-end;padding:8px 13px;border-radius:18px 18px 6px 18px;background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8 + .12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1);font:300 14px/1.35 system-ui;white-space:pre-wrap;word-break:break-word;user-select:text}
+.msg.rep{align-self:flex-start;border-radius:18px 18px 18px 6px;background:rgba(255,255,255,.08)}
+.msg.from{opacity:.62}
+.time{align-self:center;color:rgba(255,255,255,.5);font:400 10px system-ui;letter-spacing:.14em;text-transform:uppercase;margin:4px 0}
+#bar{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px}
+#q{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:#fff;font:300 15px/1.35 system-ui;padding:6px 0;max-height:120px;user-select:text}
+#q::placeholder{color:rgba(255,255,255,.45);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+#go{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;padding:9px;color:#fff}
+#go svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#go:active{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top" class="lg"><h1>Stray</h1><span id="clock"></span></div>
+  <div id="home" class="lg"><div class="empty">Nothing built yet. Ask for something below.</div></div>
+  <div id="logw" class="lg"><h2>Requests</h2><div id="log"></div></div>
+  <div id="bar" class="lg"><textarea id="q" rows="1" placeholder="Ask for anything"></textarea><button id="go" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg></button></div>
+</div>
+<script>
+const S = window.Shell || {version: () => 0, vibrate() {}, toast() {}, startIntent() {}};
+const SV = () => (S.version ? S.version() : 0);
+const J = (f, d) => { try { const v = f(); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const $ = id => document.getElementById(id);
+const store = {get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+
+// the launcher's glass settings (same site, same storage), so this matches it
+(function look() {
+  const l = Object.assign({tint: 42, tintColor: '#000000', rim: 28, radius: 30}, store.get('stray.look', {}));
+  const h = (l.tintColor || '#000000').replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, c => c + c) : h, 16) || 0;
+  const st = document.documentElement.style;
+  st.setProperty('--gt', (l.tint / 100).toFixed(3)); st.setProperty('--tc', `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`);
+  st.setProperty('--spec', (l.rim / 100).toFixed(3)); st.setProperty('--dr', l.radius + 'px');
+})();
+
+// clock
+function tick() { $('clock').textContent = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); }
+tick(); setInterval(tick, 15000);
+
+// modules: none yet; the home bubble appears once there is something in it
+const MODULES = [];
+$('home').classList.toggle('on', false);
+
+// the request log, shared with the launcher's pulldown; replies come from the chat app's notifications
+let reqLog = store.get('stray.reqLog', []);
+const esc = t => t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+function fmt(t) { const d = new Date(t), now = new Date(); const hm = d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], {month: 'short', day: 'numeric'}) + ' ' + hm; }
+function render() {
+  let last = 0;
+  $('log').innerHTML = reqLog.length ? reqLog.map(m => { const gap = m.at - last > 30 * 60000; last = m.at; return (gap ? `<div class="time">${fmt(m.at)}</div>` : '') + `<div class="msg${m.r ? ' rep' : ''}">${esc(m.t)}</div>`; }).join('') : '<div class="time">Requests you send show up here</div>';
+  $('log').scrollTop = $('log').scrollHeight;
+}
+function replies() {
+  if (SV() < 28) return;
+  const got = J(() => S.getChatReplies(), []), seen = new Set(reqLog.filter(m => m.r).map(m => m.at + '|' + m.t));
+  let add = false;
+  for (const r of got) if (!seen.has(r.at + '|' + r.t)) { reqLog.push({t: r.t, at: r.at, r: 1}); add = true; }
+  if (!add) return;
+  reqLog.sort((a, b) => a.at - b.at); if (reqLog.length > 200) reqLog = reqLog.slice(-200);
+  store.set('stray.reqLog', reqLog); render();
+}
+window.onChatReply = replies;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { reqLog = store.get('stray.reqLog', reqLog); replies(); render(); } });
+render(); replies();
+
+// sending: into the chat app, sent there without another tap, then back here
+function send() {
+  const t = $('q').value.trim(); if (!t) return;
+  const app = store.get('stray.chatApp', null) || (() => { try { return localStorage.getItem('stray.chatApp') || ''; } catch (e) { return ''; } })();
+  const msg = '[Stray app] ' + t;
+  S.vibrate(10);
+  let auto = false;
+  if (app && SV() >= 29) auto = J(() => S.sendRequest(app, msg, true), false);
+  if (!auto) { const o = {action: 'android.intent.action.SEND', type: 'text/plain', extras: {'android.intent.extra.TEXT': msg}}; if (app) o.pkg = app; S.startIntent(JSON.stringify(o)); }
+  reqLog.push({t, at: Date.now()}); if (reqLog.length > 200) reqLog = reqLog.slice(-200);
+  store.set('stray.reqLog', reqLog); render();
+  $('q').value = ''; $('q').style.height = 'auto'; $('q').blur();
+}
+$('go').addEventListener('click', send);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+$('q').addEventListener('input', () => { const q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; });
+window.onKeyboard = () => { $('log').scrollTop = $('log').scrollHeight; };
+window.onBack = () => { if (document.activeElement === $('q')) $('q').blur(); };
+</script>
+</body>
+</html>
