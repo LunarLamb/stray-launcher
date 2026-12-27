@@ -351,6 +351,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 .urow b{font:400 11px/1 system-ui;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
 #uchat.lg{position:absolute;left:22px;right:22px;z-index:12;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s,top .2s ease}
 #deck.onBlank.zoneUp #uchat{opacity:1;pointer-events:auto}
+#uclog{position:absolute;left:22px;right:22px;z-index:12;overflow-y:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:4px 2px;opacity:0;pointer-events:none;transition:opacity .25s;
+  -webkit-mask:linear-gradient(transparent,#000 28px);mask:linear-gradient(transparent,#000 28px);overscroll-behavior:contain;touch-action:pan-y}
+#uclog>:first-child{margin-top:auto !important}
+#deck.onBlank.zoneUp #uclog{opacity:1;pointer-events:auto}
+#uclog .ucmsg{max-width:82%;padding:8px 13px;border-radius:18px 18px 6px 18px;background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8 + .12));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1);
+  color:#fff;font:300 14px/1.35 system-ui;white-space:pre-wrap;word-break:break-word}
+#uclog .uctime{align-self:center;color:rgba(255,255,255,.5);font:400 10px system-ui;letter-spacing:.14em;text-transform:uppercase;margin:4px 0}
+#deck.onBlank .ficon{display:none}
 #deck #uchat,#deck #uchat *{touch-action:manipulation}
 #uchat textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:#fff;font:300 15px/1.35 system-ui;padding:6px 0;max-height:96px}
 #uchat textarea::placeholder{color:rgba(255,255,255,.45);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
@@ -875,6 +883,7 @@ function flashCount() {}
 let down = null, lp = null;
 deck.addEventListener('pointerdown', e => {
   if (document.body.classList.contains('menu') || drawerOpen || appDrag) return;
+  if (e.target.closest && e.target.closest('#uclog') && logEl.scrollHeight > logEl.clientHeight + 2) return;   // the request log scrolls itself
   if (down) release({pointerId: down.id});   // a touch the system swallowed must never jam the deck
   finishNow();
   const t = e.target && e.target.closest ? e.target : null;
@@ -4373,16 +4382,31 @@ function utTick() { if (utShown && !document.hidden) { utDraw(false); if (utCity
 const chatEl = document.createElement('div'); chatEl.id = 'uchat'; chatEl.className = 'lg';
 chatEl.innerHTML = '<textarea id="ucq" rows="1" placeholder="Ask anything" enterkeyhint="send"></textarea><button id="ucgo"><svg viewBox="0 0 24 24" class="uln"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>';
 deck.appendChild(chatEl);
+// the request log: what's been sent from here, kept between visits
+const logEl = document.createElement('div'); logEl.id = 'uclog'; deck.appendChild(logEl);
+let reqLog = (() => { try { return JSON.parse(localStorage.getItem('stray.reqLog') || '[]'); } catch (e) { return []; } })();
+function logRender() {
+  const fmt = t => { const d = new Date(t), now = new Date(); const hm = d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], {month: 'short', day: 'numeric'}) + ' ' + hm; };
+  let last = 0;
+  logEl.innerHTML = reqLog.length ? reqLog.map(m => { const gap = m.at - last > 30 * 60000; last = m.at; return (gap ? `<div class="uctime">${fmt(m.at)}</div>` : '') + `<div class="ucmsg">${m.t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]))}</div>`; }).join('') : '<div class="uctime">Requests you send show up here</div>';
+  logEl.scrollTop = logEl.scrollHeight;
+}
+logRender();
 const ucq = chatEl.querySelector('textarea');
 ['pointerdown', 'pointerup'].forEach(t => chatEl.addEventListener(t, e => e.stopPropagation()));
 let kbH = 0;
+function logPlace() {
+  const top = topEl2.getBoundingClientRect().top + 14, bot = parseFloat(chatEl.style.top) - 10;
+  logEl.style.top = top + 'px'; logEl.style.height = Math.max(0, bot - top) + 'px'; logEl.scrollTop = logEl.scrollHeight;
+}
 function chatPlace() {
   if (!zoneOpen) { ucq.blur(); return; }
   if (document.activeElement === ucq) {   // typing: sit right on top of the keyboard
     chatEl.style.top = (kbH > 0 ? innerHeight - kbH - chatEl.offsetHeight - 10 : topEl2.getBoundingClientRect().top + 12) + 'px';   // older app: just under the top
-    return;
+    logPlace(); return;
   }
   const r = topEl2.getBoundingClientRect(); chatEl.style.top = (r.top + zoneH - 70) + 'px';
+  logPlace();
 }
 window.onKeyboard = h => { kbH = h; chatPlace(); if (srchOpen) ures.style.maxHeight = Math.max(160, innerHeight - kbH - ures.getBoundingClientRect().top - 12) + 'px'; };
 ucq.addEventListener('focus', () => setTimeout(chatPlace, 0)); ucq.addEventListener('blur', () => setTimeout(chatPlace, 0));
@@ -4395,8 +4419,20 @@ function chatSend() {
   let auto = false;
   if (app && SV() >= 26) { const back = (() => { try { return localStorage.getItem('stray.chatBack') !== '0'; } catch (e) { return true; } })(); auto = J(() => S.sendRequest(app, msg, back), false); }
   if (!auto) { const o = {action: 'android.intent.action.SEND', type: 'text/plain', extras: {'android.intent.extra.TEXT': msg}}; if (app) o.pkg = app; S.startIntent(JSON.stringify(o)); }
+  reqLog.push({t, at: Date.now()}); if (reqLog.length > 200) reqLog = reqLog.slice(-200);
+  try { localStorage.setItem('stray.reqLog', JSON.stringify(reqLog)); localStorage.setItem('stray.reqBack', JSON.stringify({at: Date.now(), p: cur, b: blankP > 0.5})); } catch (e) {}
+  logRender();
   ucq.value = ''; ucq.blur(); collapseZone();
 }
+// back from sending: reopen the request pulldown on the page it was sent from
+function reqReturn() {
+  let b = null; try { b = JSON.parse(localStorage.getItem('stray.reqBack') || 'null'); localStorage.removeItem('stray.reqBack'); } catch (e) {}
+  if (!b || Date.now() - b.at > 90000) return;
+  if (pages[b.p] && cur !== b.p) goto(b.p);
+  if (b.b && blankP < 0.5) blankTo(1);
+  setTimeout(() => { expandZone(); logRender(); }, b.b && blankP < 0.5 ? 700 : 350);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reqReturn(); });
 chatEl.querySelector('#ucgo').addEventListener('click', chatSend);
 ucq.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatSend(); } });
 ucq.addEventListener('input', () => { ucq.style.height = 'auto'; ucq.style.height = Math.min(96, ucq.scrollHeight) + 'px'; chatPlace(); });
