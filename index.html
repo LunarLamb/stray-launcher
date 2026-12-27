@@ -869,6 +869,7 @@ deck.addEventListener('pointerdown', e => {
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
     slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, onBar: onDockBar(e.clientX, e.clientY), onTopBar: onTopBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg')), onCard: !!(t && t.closest('.ntc'))};
   if (!down.onCard) deck.setPointerCapture(e.pointerId);   // tray cards keep their own events (they bubble up here anyway)
+  if (ink && ink.waiting) { down.ink = true; inkResume(e.clientX, e.clientY); return; }   // next stroke of a rune
   lp = setTimeout(() => {
     if (!down || down.dir) return;
     const src = down.slot != null ? {type: 'dock', page: DP(), n: down.slot} : (down.fi != null && zoneOpen) ? {type: 'free', page: cur, i: down.fi} : null;
@@ -1119,13 +1120,14 @@ function blankTo(target) {
 }
 
 // ---------- Rune trail: hold anywhere off an app and draw. A glowing glass spot sits under the thumb and the stroke is
-// wet blue glass. Each pause (or sharp corner) reads the part drawn since the last one as a line or an arc, snaps it to that
-// clean shape and locks it in as a thin bright line; the live stroke carries on from there. Lifting reads the whole rune as a
-// capital letter: it straightens into the proper letter, pulses, a ghostly blackletter glass copy shows over it, and the
-// letter's action runs (R reloads).
+// wet blue glass. Each pause (or sharp corner) locks the part drawn since the last one in as a thin bright line, keeping the
+// shape as drawn; behind the scenes it is read as a clean line, arc, S-bend, hook or loop. Lifting gives a second to put the
+// finger back down and keep drawing (more strokes, same rune). Then the whole rune is read as a capital letter by its points,
+// in any stroke order: it straightens into the proper letter, pulses, a ghostly blackletter glass copy shows over it, and
+// the letter's action runs (R reloads).
 const inkC = $('ink'), inkG = inkC.getContext('2d');
 let ink = null, inkRaf = 0, CUT = null;
-const INCH = 150, SPOT_R = 26, GLASS_W = 30, LOCK_MS = 300, PAUSE_MS = 150;
+const INCH = 150, SPOT_R = 26, GLASS_W = 30, LOCK_MS = 300, PAUSE_MS = 150, MORE_MS = 1000, CLOUD = 64;
 const rSpot = document.createElement('div'); rSpot.id = 'rspot'; document.body.appendChild(rSpot);
 const plen = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
 const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
@@ -1135,41 +1137,65 @@ const RUNES = (() => {
   const arc = (cx, cy, rx, ry, a0, a1, n = 14) => Array.from({length: n + 1}, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
   const P = (...parts) => parts.flatMap(q => typeof q[0] === 'number' ? [q] : q);
   const bowlTop = (x, h, r) => P([x, 0], arc(x, r, r * 1.1, r, -90, 90), [0, 2 * r]);
+  const bl = (x, r) => P([0, 0], [x, 0], arc(x, r, r * 1.1, r, -90, 90), [0, 2 * r]);   // stem-top bowl back to the stem
+  const O = arc(.4, .5, .4, .5, -90, -450, 28);
+  // each letter: a list of ways, each way a list of strokes
   const D = {
-    A: [P([0, 1], [.35, 0], [.7, 1], [.53, .62], [.17, .62]), P([0, 1], [.35, 0], [.7, 1])],
-    B: [P([0, 1], [0, 0], [.3, 0], arc(.3, .24, .28, .24, -90, 90), [0, .48], [.34, .48], arc(.34, .74, .3, .26, -90, 90), [0, 1]),
-        P([0, 0], [0, 1], [0, 0], [.3, 0], arc(.3, .24, .28, .24, -90, 90), [0, .48], [.34, .48], arc(.34, .74, .3, .26, -90, 90), [0, 1])],
-    C: [arc(.4, .5, .4, .5, -45, -315, 24)],
-    D: [P([0, 1], [0, 0], [.2, 0], arc(.2, .5, .45, .5, -90, 90, 18), [0, 1]), P([0, 0], [0, 1], [0, 0], [.2, 0], arc(.2, .5, .45, .5, -90, 90, 18), [0, 1])],
-    E: [P([.65, 0], [0, 0], [0, .5], [.5, .5], [0, .5], [0, 1], [.65, 1])],
-    F: [P([.65, 0], [0, 0], [0, .5], [.5, .5], [0, .5], [0, 1]), P([.65, 0], [0, 0], [0, 1])],
-    G: [P(arc(.4, .5, .4, .5, -45, -360, 24), [.45, .5])],
-    H: [P([0, 0], [0, 1], [0, .5], [.65, .5], [.65, 0], [.65, 1])],
-    I: [P([0, 0], [0, 1])],
-    J: [P([.6, 0], [.6, .68], arc(.3, .68, .3, .32, 0, 180, 12))],
-    K: [P([0, 0], [0, 1], [0, .55], [.6, 0], [.15, .42], [.65, 1]), P([0, 1], [0, 0], [0, .55], [.6, 0], [.15, .42], [.65, 1])],
-    L: [P([0, 0], [0, 1], [.6, 1])],
-    M: [P([0, 1], [0, 0], [.4, .6], [.8, 0], [.8, 1])],
-    N: [P([0, 1], [0, 0], [.65, 1], [.65, 0])],
-    O: [arc(.4, .5, .4, .5, -90, -450, 28), arc(.4, .5, .4, .5, -90, 270, 28)],
-    P: [P([0, 1], [0, 0], [.3, 0], arc(.3, .25, .3, .25, -90, 90), [0, .5]), P([0, 0], [0, 1], [0, 0], [.3, 0], arc(.3, .25, .3, .25, -90, 90), [0, .5])],
-    Q: [P(arc(.4, .5, .4, .5, -90, -450, 28), [.5, .65], [.85, 1.05])],
-    R: [P([0, 1], [0, 0], [.3, 0], arc(.3, .24, .3, .24, -90, 90), [0, .48], [.62, 1]),
-        P([0, 1], [0, 0], [.3, 0], arc(.3, .24, .3, .24, -90, 90), [.12, .48], [.62, 1]),
-        P([0, 0], [0, 1], [0, 0], [.3, 0], arc(.3, .24, .3, .24, -90, 90), [0, .48], [.62, 1])],
-    S: [P(arc(.33, .25, .33, .25, -20, -270, 14), arc(.33, .75, .35, .25, -90, 160, 14))],
-    T: [P([0, 0], [.7, 0], [.35, 0], [.35, 1])],
-    U: [P([0, 0], [0, .62], arc(.32, .62, .32, .38, 180, 0, 12), [.64, 0])],
-    V: [P([0, 0], [.35, 1], [.7, 0])],
-    W: [P([0, 0], [.22, 1], [.45, .3], [.68, 1], [.9, 0])],
-    X: [P([0, 0], [.65, 1], [.65, 0], [0, 1])],
-    Y: [P([0, 0], [.35, .5], [.7, 0], [.35, .5], [.35, 1])],
-    Z: [P([0, 0], [.65, 0], [0, 1], [.65, 1])]
+    A: [[P([0, 1], [.35, 0], [.7, 1], [.53, .62], [.17, .62])], [P([0, 1], [.35, 0], [.7, 1]), P([.17, .62], [.53, .62])], [P([0, 1], [.35, 0], [.7, 1])]],
+    B: [[P([0, 1], [0, 0], [.3, 0], arc(.3, .24, .28, .24, -90, 90), [0, .48], [.34, .48], arc(.34, .74, .3, .26, -90, 90), [0, 1])],
+        [P([0, 0], [0, 1]), P([0, 0], [.3, 0], arc(.3, .24, .28, .24, -90, 90), [0, .48], [.34, .48], arc(.34, .74, .3, .26, -90, 90), [0, 1])]],
+    C: [[arc(.4, .5, .4, .5, -45, -315, 24)]],
+    D: [[P([0, 1], [0, 0], [.2, 0], arc(.2, .5, .45, .5, -90, 90, 18), [0, 1])], [P([0, 0], [0, 1]), P([0, 0], [.2, 0], arc(.2, .5, .45, .5, -90, 90, 18), [0, 1])]],
+    E: [[P([.65, 0], [0, 0], [0, .5], [.5, .5], [0, .5], [0, 1], [.65, 1])], [P([.65, 0], [0, 0], [0, 1], [.65, 1]), P([0, .5], [.5, .5])],
+        [P([0, 0], [0, 1]), P([0, 0], [.65, 0]), P([0, .5], [.5, .5]), P([0, 1], [.65, 1])]],
+    F: [[P([.65, 0], [0, 0], [0, .5], [.5, .5], [0, .5], [0, 1])], [P([.65, 0], [0, 0], [0, 1]), P([0, .5], [.5, .5])]],
+    G: [[P(arc(.4, .5, .4, .5, -45, -360, 24), [.45, .5])], [arc(.4, .5, .4, .5, -45, -360, 24), P([.8, .5], [.45, .5])]],
+    H: [[P([0, 0], [0, 1], [0, .5], [.65, .5], [.65, 0], [.65, 1])], [P([0, 0], [0, 1]), P([.65, 0], [.65, 1]), P([0, .5], [.65, .5])]],
+    I: [[P([0, 0], [0, 1])], [P([0, 0], [.5, 0]), P([.25, 0], [.25, 1]), P([0, 1], [.5, 1])]],
+    J: [[P([.6, 0], [.6, .68], arc(.3, .68, .3, .32, 0, 180, 12))], [P([.3, 0], [.9, 0]), P([.6, 0], [.6, .68], arc(.3, .68, .3, .32, 0, 180, 12))]],
+    K: [[P([0, 0], [0, 1], [0, .55], [.6, 0], [.15, .42], [.65, 1])], [P([0, 0], [0, 1]), P([.6, 0], [0, .55], [.65, 1])], [P([0, 0], [0, 1]), P([.6, 0], [0, .55]), P([.15, .42], [.65, 1])]],
+    L: [[P([0, 0], [0, 1], [.6, 1])]],
+    M: [[P([0, 1], [0, 0], [.4, .6], [.8, 0], [.8, 1])]],
+    N: [[P([0, 1], [0, 0], [.65, 1], [.65, 0])], [P([0, 1], [0, 0]), P([0, 0], [.65, 1], [.65, 0])]],
+    O: [[O]],
+    P: [[P([0, 1], [0, 0], [.3, 0], arc(.3, .25, .3, .25, -90, 90), [0, .5])], [P([0, 0], [0, 1]), P([0, 0], [.3, 0], arc(.3, .25, .3, .25, -90, 90), [0, .5])]],
+    Q: [[P(O, [.5, .65], [.85, 1.05])], [O, P([.5, .65], [.85, 1.05])]],
+    R: [[P([0, 1], [0, 0], [.3, 0], arc(.3, .24, .3, .24, -90, 90), [0, .48], [.62, 1])],
+        [P([0, 1], [0, 0], [.3, 0], arc(.3, .24, .3, .24, -90, 90), [.12, .48], [.62, 1])],
+        [P([0, 0], [0, 1]), P([0, 0], [.3, 0], arc(.3, .24, .3, .24, -90, 90), [0, .48], [.62, 1])],
+        [P([0, 0], [0, 1]), P([0, 0], [.3, 0], arc(.3, .24, .3, .24, -90, 90), [0, .48]), P([.15, .48], [.62, 1])]],
+    S: [[P(arc(.33, .25, .33, .25, -20, -270, 14), arc(.33, .75, .35, .25, -90, 160, 14))]],
+    T: [[P([0, 0], [.7, 0], [.35, 0], [.35, 1])], [P([0, 0], [.7, 0]), P([.35, 0], [.35, 1])]],
+    U: [[P([0, 0], [0, .62], arc(.32, .62, .32, .38, 180, 0, 12), [.64, 0])]],
+    V: [[P([0, 0], [.35, 1], [.7, 0])]],
+    W: [[P([0, 0], [.22, 1], [.45, .3], [.68, 1], [.9, 0])]],
+    X: [[P([0, 0], [.65, 1], [.65, 0], [0, 1])], [P([0, 0], [.65, 1]), P([.65, 0], [0, 1])]],
+    Y: [[P([0, 0], [.35, .5], [.7, 0], [.35, .5], [.35, 1])], [P([0, 0], [.35, .5]), P([.7, 0], [.35, .5], [.35, 1])], [P([0, 0], [.35, .5], [.35, 1]), P([.7, 0], [.35, .5])]],
+    Z: [[P([0, 0], [.65, 0], [0, 1], [.65, 1])]]
   };
   const out = [];
-  for (const ch in D) for (const t of D[ch]) { const r = resample(t, 64); out.push({ch, raw: t, pts: runeNorm(r).pts, f: runeNorm(r)}); }
+  for (const ch in D) for (const way of D[ch]) out.push({ch, strokes: way, pts: runeNorm(cloudOf(way)).pts});
   return out;
 })();
+// a drawing (one or more strokes) as CLOUD points spread along its length
+function cloudOf(strokes) {
+  strokes = strokes.filter(s => s.length > 1);
+  const ls = strokes.map(plen), tot = ls.reduce((a, b) => a + b, 0) || 1;
+  let ns = ls.map(l => Math.max(2, Math.round(CLOUD * l / tot)));
+  let d = CLOUD - ns.reduce((a, b) => a + b, 0), i = ns.indexOf(Math.max(...ns)); ns[i] += d;
+  return strokes.flatMap((s, k) => resample(s, ns[k]));
+}
+// point-cloud match: order and direction of strokes don't matter, only where the ink is
+function cloudDist(a, b, st) {
+  const n = a.length, used = new Uint8Array(n); let sum = 0, i = st;
+  do {
+    let mi = -1, md = 1e9;
+    for (let j = 0; j < n; j++) if (!used[j]) { const d = (a[i][0] - b[j][0]) ** 2 + (a[i][1] - b[j][1]) ** 2; if (d < md) { md = d; mi = j; } }
+    used[mi] = 1; sum += (1 - ((i - st + n) % n) / n) * Math.sqrt(md); i = (i + 1) % n;
+  } while (i !== st);
+  return sum / (n / 2 + 0.5);
+}
+function cloudMatch(a, b) { let m = 9; const step = Math.floor(Math.sqrt(a.length)); for (let i = 0; i < a.length; i += step) m = Math.min(m, cloudDist(a, b, i), cloudDist(b, a, i)); return m; }
 // centre on the box and scale by its larger side, so proportions count (an I stays thin, an O stays round)
 function runeNorm(pts) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -1177,23 +1203,39 @@ function runeNorm(pts) {
   const s = Math.max(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   return {pts: pts.map(p => [(p[0] - cx) / s, (p[1] - cy) / s]), s, cx, cy, w: x1 - x0, h: y1 - y0};
 }
-function runeRead(raw) {
-  if (raw.length < 6) return null;
-  const r = resample(raw, 64), n = runeNorm(r), q = n.pts, qr = q.slice().reverse();
-  let best = null, second = 9;
-  const byCh = {};
-  for (const t of RUNES) {
-    let d = 0, dr = 0;
-    for (let i = 0; i < 64; i++) { d += Math.hypot(q[i][0] - t.pts[i][0], q[i][1] - t.pts[i][1]); dr += Math.hypot(qr[i][0] - t.pts[i][0], qr[i][1] - t.pts[i][1]); }
-    const sc = Math.min(d, dr * 1.15) / 64;   // drawn backwards counts, a little less
-    if (!(t.ch in byCh) || sc < byCh[t.ch].sc) byCh[t.ch] = {sc, t};
-  }
-  const ranked = Object.values(byCh).sort((a, b) => a.sc - b.sc);
-  best = ranked[0]; second = ranked[1] ? ranked[1].sc : 9;
-  return best && best.sc < 0.105 && second - best.sc > 0.012 ? {ch: best.t.ch, t: best.t, n, sc: best.sc} : null;
+function runeRead(strokes) {
+  const c = cloudOf(strokes); if (c.length < CLOUD) return null;
+  const n = runeNorm(c), byCh = {};
+  for (const t of RUNES) { const sc = cloudMatch(n.pts, t.pts); if (!(t.ch in byCh) || sc < byCh[t.ch].sc) byCh[t.ch] = {sc, t}; }
+  const ranked = Object.values(byCh).sort((a, b) => a.sc - b.sc), best = ranked[0], second = ranked[1] ? ranked[1].sc : 9;
+  if (window.RUNE_LOG) RUNE_LOG.push(ranked.slice(0, 3).map(r => r.t.ch + ':' + r.sc.toFixed(3)).join(' '));
+  return best && best.sc < RUNE_OK && second - best.sc > RUNE_GAP ? {ch: best.t.ch, t: best.t, n, sc: best.sc} : null;
 }
+let RUNE_OK = 0.065, RUNE_GAP = 0.006;
 // the clean shape for what was drawn since the last lock: a line, or an arc through its start, middle and end
-function fitSeg(raw, a, b) {
+function fitSeg(raw, a, b, deep) {
+  const f = fitSeg1(raw, a, b), r = resample(raw, f.pts.length);
+  let err = 0; for (const p of r) { let m = 1e9; for (const q of f.pts) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1])); err += m; }
+  err /= r.length; const len = plen(raw);
+  if (err < Math.max(5, len * 0.05)) return f;
+  if (!deep) {   // S-bend or hook: split where it turns the other way, or at its sharpest point
+    const sm = resample(raw, 32); let cut = -1, best = 0, last = 0;
+    for (let i = 2; i < 30; i++) {
+      const c = (sm[i][0] - sm[i - 2][0]) * (sm[i + 2][1] - sm[i][1]) - (sm[i][1] - sm[i - 2][1]) * (sm[i + 2][0] - sm[i][0]);
+      if (last && Math.sign(c) !== Math.sign(last) && Math.abs(c) > 4) { cut = i; break; }
+      if (Math.abs(c) > best) { best = Math.abs(c); }
+      if (Math.abs(c) > 4) last = c;
+    }
+    if (cut > 4 && cut < 28) {
+      const m = sm[cut], s1 = fitSeg(sm.slice(0, cut + 1), a, m, true), s2 = fitSeg(sm.slice(cut), m, b, true);
+      return {type: 'bend', a, b, pts: resample(s1.pts.concat(s2.pts.slice(1)), 28)};
+    }
+  }
+  const sm = resample(raw, 28); for (let k = 0; k < 2; k++) for (let i = 1; i < 27; i++) sm[i] = [(sm[i - 1][0] + 2 * sm[i][0] + sm[i + 1][0]) / 4, (sm[i - 1][1] + 2 * sm[i][1] + sm[i + 1][1]) / 4];
+  sm[0] = a.slice(); sm[27] = b.slice();
+  return {type: 'free', a, b, pts: sm};
+}
+function fitSeg1(raw, a, b) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), len = plen(raw);
   let dev = 0; const ux = (b[0] - a[0]) / (L || 1), uy = (b[1] - a[1]) / (L || 1);
   for (const p of raw) dev = Math.max(dev, Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux));
@@ -1225,18 +1267,29 @@ function inkStart(x, y) {
   const dg = done.getContext('2d'); dg.setTransform(d, 0, 0, d, 0, 0);
   const now = performance.now();
   ink = {x, y, path: [[x, y]], live: [[x, y]], liveLen: 0, segs: [], start: [x, y], still: now, ax: x, ay: y, ending: false, endAt: 0,
-    done, dg, dirty: true, maskFull: false, fin: null};
+    done, dg, dirty: true, maskFull: false, fin: null, strokes: [[[x, y]]], si: 0, waiting: false, waitT: 0};
   rSpot.style.transform = `translate(${x - SPOT_R}px,${y - SPOT_R}px)`; rSpot.className = 'on';
   S.vibrate(20);
   slime.begin(x, y);
   if (!inkRaf) inkRaf = requestAnimationFrame(inkFrame);
 }
+// a new touch while the rune waits: keep drawing it, no hold needed
+function inkResume(x, y) {
+  if (!ink || !ink.waiting) return false;
+  clearTimeout(ink.waitT); ink.waiting = false;
+  Object.assign(ink, {x, y, start: [x, y], live: [[x, y]], liveLen: 0, still: performance.now(), ax: x, ay: y, dirty: true});
+  ink.strokes.push([[x, y]]); ink.si++; ink.path.push([x, y]);
+  rSpot.style.transform = `translate(${x - SPOT_R}px,${y - SPOT_R}px)`; rSpot.className = 'on';
+  slime.paint(x, y, x, y); S.vibrate(8);
+  if (!inkRaf) inkRaf = requestAnimationFrame(inkFrame);
+  return true;
+}
 function inkMove(x, y) {
-  if (!ink || ink.ending) return;
+  if (!ink || ink.ending || ink.waiting) return;
   ink.x = x; ink.y = y;
   rSpot.style.transform = `translate(${x - SPOT_R}px,${y - SPOT_R}px)`;
   const lv = ink.live, l = lv[lv.length - 1], st = Math.hypot(x - l[0], y - l[1]);
-  if (st > 2.5) { ink.path.push([x, y]); lv.push([x, y]); ink.liveLen += st; slime.paint(l[0], l[1], x, y); ink.dirty = true; }
+  if (st > 2.5) { ink.path.push([x, y]); ink.strokes[ink.si].push([x, y]); lv.push([x, y]); ink.liveLen += st; slime.paint(l[0], l[1], x, y); ink.dirty = true; }
   if (Math.hypot(x - ink.ax, y - ink.ay) > 6) { ink.ax = x; ink.ay = y; ink.still = performance.now(); }
   // a sharp corner turned without stopping also locks the part before it (only the last few points are looked at)
   const n = lv.length;
@@ -1256,31 +1309,44 @@ function inkLock(endAt, raw) {
   if (plen(raw) < 24) return false;
   const seg = fitSeg(raw, a, b);
   seg.raw = resample(raw.length > 1 ? raw : [a, b], seg.pts.length); seg.raw[0] = a.slice();
-  seg.at = performance.now(); ink.segs.push(seg);
+  seg.fit = seg.pts;   // the clean fit is kept for reading the letter; what shows is the stroke as drawn, lightly smoothed
+  seg.pts = seg.raw.map((p, i, r) => i === 0 || i === r.length - 1 ? p.slice() : [(r[i - 1][0] + 2 * p[0] + r[i + 1][0]) / 4, (r[i - 1][1] + 2 * p[1] + r[i + 1][1]) / 4]);
+  seg.pts[seg.pts.length - 1] = b.slice();
+  seg.at = performance.now(); seg.si = ink.si; ink.segs.push(seg);
   ink.start = b; ink.live = [b.slice()]; ink.liveLen = 0; ink.maskFull = true; ink.dirty = true;
   S.vibrate(9);
   return true;
 }
-function inkEnd() {
-  if (!ink || ink.ending) return;
+function inkEnd() {   // finger up: lock what's left, then wait a moment for another stroke
+  if (!ink || ink.ending || ink.waiting) return;
   if (ink.liveLen > 24) inkLock();
-  ink.ending = true; ink.endAt = performance.now(); ink.dirty = true;
-  rSpot.className = '';
+  ink.waiting = true; ink.dirty = true; rSpot.className = '';
+  ink.waitT = setTimeout(inkFinish, MORE_MS);
+}
+function inkFinish() {
+  if (!ink || ink.ending) return;
+  ink.waiting = false; ink.ending = true; ink.endAt = performance.now(); ink.dirty = true;
   slime.dry();
-  // read the letter from the clean locked shape, or failing that from the stroke as drawn
-  const clean = ink.segs.flatMap((s, i) => i ? s.pts.slice(1) : s.pts);
+  const raw = ink.strokes.filter(s => plen(s) > 8);
+  const clean = raw.map((_, k) => { const sg = ink.segs.filter(g => g.si === ink.strokes.indexOf(raw[k])); return sg.length ? sg.flatMap((g, i) => i ? g.fit.slice(1) : g.fit) : raw[k]; });
   const xs = ink.path.map(p => p[0]), ys = ink.path.map(p => p[1]);
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
   let hit = null;
-  if (size > 60) { const a = clean.length > 6 ? runeRead(clean) : null, b = runeRead(ink.path); hit = a && (!b || a.sc <= b.sc) ? a : b; }
+  if (size > 60 && raw.length) { const a = runeRead(clean), b = runeRead(raw); hit = a && (!b || a.sc <= b.sc) ? a : b; }
   if (hit) {
-    // the proper letter, in the drawn letter's place and size
-    const shown = ink.segs.flatMap((s, i) => i ? s.raw.slice(1) : s.raw), n = hit.n, from = resample(shown.length > 6 ? shown : ink.path, 64);
-    let to = hit.t.pts.map(p => [n.cx + p[0] * n.s, n.cy + p[1] * n.s]);
-    const fwd = from.reduce((s, p, i) => s + Math.hypot(p[0] - to[i][0], p[1] - to[i][1]), 0), rev = from.reduce((s, p, i) => s + Math.hypot(p[0] - to[63 - i][0], p[1] - to[63 - i][1]), 0);
-    if (rev < fwd) to = to.slice().reverse();
+    // each drawn point slides to the point of the proper letter it matches, in the drawn letter's place and size
+    const n = hit.n, shown = raw.map((_, k) => { const sg = ink.segs.filter(g => g.si === ink.strokes.indexOf(raw[k])); return sg.length ? sg.flatMap((g, i) => i ? g.pts.slice(1) : g.pts) : raw[k]; });
+    const to = hit.t.pts.map(p => [n.cx + p[0] * n.s, n.cy + p[1] * n.s]);
+    const ls = shown.map(plen), tot = ls.reduce((a, b) => a + b, 0) || 1;
+    const lines = shown.map((s, k) => resample(s, Math.max(4, Math.round(96 * ls[k] / tot))));
+    const used = new Uint8Array(to.length);
+    const pairs = lines.map(L => L.map(p => { let mi = 0, md = 1e9; for (let j = 0; j < to.length; j++) { const d = Math.hypot(p[0] - to[j][0], p[1] - to[j][1]) + (used[j] ? 25 : 0); if (d < md) { md = d; mi = j; } } used[mi] = 1; return [p, to[mi]]; }));
+    // the proper letter's own strokes, placed the same way, are what's drawn once it has settled
+    const clean2 = hit.t.strokes.map(st => resample(st, Math.max(4, Math.round(plen(st) * 60))));
+    const nb = runeNorm(cloudOf(hit.t.strokes));
+    const proper = clean2.map(st => st.map(p => [n.cx + (p[0] - nb.cx) / nb.s * n.s, n.cy + (p[1] - nb.cy) / nb.s * n.s]));
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of to) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
-    ink.fin = {ch: hit.ch, from, to, box: {x0, y0, x1, y1}};
+    ink.fin = {ch: hit.ch, pairs, proper, box: {x0, y0, x1, y1}};
     S.vibrate(25);
     setTimeout(() => { const f = RUNE_ACT[hit.ch]; if (f) f(); }, 900);
   }
@@ -1292,7 +1358,7 @@ const glowLine = (g, pts, w, al, blur = 14) => {
   g.shadowBlur = 6; g.strokeStyle = '#e4f5ff'; g.lineWidth = w; g.stroke();
   g.shadowBlur = 0; g.globalAlpha = 1;
 };
-const segAt = sg => sg.raw;   // locked parts keep the shape as drawn; only the finished letter straightens
+const segAt = (sg, k) => sg.raw.map((p, i) => [p[0] + (sg.pts[i][0] - p[0]) * k, p[1] + (sg.pts[i][1] - p[1]) * k]);
 // the ghostly blackletter copy, glass in the same blue-white glow
 function runeGhost(g, f, k) {
   const b = f.box, h = Math.max(b.y1 - b.y0, (b.x1 - b.x0) * 1.2), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
@@ -1311,17 +1377,17 @@ function inkFrame(now) {
   let more = false;
   if (ink) {
     more = true;
-    if (!ink.ending && now - ink.still > PAUSE_MS && ink.liveLen > 24) inkLock();
+    if (!ink.ending && !ink.waiting && now - ink.still > PAUSE_MS && ink.liveLen > 24) inkLock();
     let anim = false;
-    for (const sg of ink.segs) if (!sg.cached) { if (now - sg.at < LOCK_MS) anim = true; else { glowLine(ink.dg, sg.raw, 3, 1); sg.cached = true; ink.dirty = true; } }
+    for (const sg of ink.segs) if (!sg.cached) { if (now - sg.at < LOCK_MS) anim = true; else { glowLine(ink.dg, sg.pts, 3, 1); sg.cached = true; ink.dirty = true; } }
     // glass mask: only redrawn whole while a locked part is still narrowing away; otherwise painted bit by bit as the finger moves
-    if (!ink.ending && (anim || ink.maskFull)) {
+    if (!ink.ending && (anim || ink.maskFull)) {   // (also runs while waiting, so the last piece finishes narrowing)
       slime.mask((m, s) => {
         m.lineCap = m.lineJoin = 'round'; m.strokeStyle = '#fff';
         for (const sg of ink.segs) {
           if (sg.cached) continue;
           const k = ease((now - sg.at) / LOCK_MS), w = GLASS_W * (1 - k);
-          m.lineWidth = w * s; m.beginPath(); segAt(sg).forEach((p, i) => i ? m.lineTo(p[0] * s, p[1] * s) : m.moveTo(p[0] * s, p[1] * s)); m.stroke();
+          m.lineWidth = w * s; m.beginPath(); segAt(sg, k).forEach((p, i) => i ? m.lineTo(p[0] * s, p[1] * s) : m.moveTo(p[0] * s, p[1] * s)); m.stroke();
         }
         if (ink.live.length > 1) { m.lineWidth = GLASS_W * s; m.beginPath(); ink.live.forEach((p, i) => i ? m.lineTo(p[0] * s, p[1] * s) : m.moveTo(p[0] * s, p[1] * s)); m.stroke(); }
       });
@@ -1331,17 +1397,17 @@ function inkFrame(now) {
       const t = now - ink.endAt, f = ink.fin, life = f ? 1700 : 600, fade = 1 - ease((t - (f ? 1100 : 0)) / (f ? 600 : 600));
       G.clearRect(0, 0, innerWidth, innerHeight);
       if (f) {
-        const k = ease(t / 300), pts = f.from.map((p, i) => [p[0] + (f.to[i][0] - p[0]) * k, p[1] + (f.to[i][1] - p[1]) * k]);
-        const pk = t > 300 ? Math.sin(Math.min(1, (t - 300) / 420) * Math.PI) : 0;   // the pulse
-        if (t > 300) runeGhost(G, f, (t - 300) / 420 * (fade > 0 ? 1 : 0)), G.globalAlpha = 1;
-        G.save(); G.globalAlpha = fade; G.restore();
-        glowLine(G, pts, 3 + pk * 2.5, Math.max(0, fade), 14 + pk * 14);
+        const k = ease(t / 300), pk = t > 300 ? Math.sin(Math.min(1, (t - 300) / 420) * Math.PI) : 0;   // slide, then pulse
+        if (t > 300) { runeGhost(G, f, (t - 300) / 420); G.globalAlpha = 1; }
+        const cross = Math.min(1, Math.max(0, (t - 220) / 120));   // drawn lines hand over to the proper letter's lines
+        if (cross < 1) for (const L of f.pairs) glowLine(G, L.map(([p, q]) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), 3, Math.max(0, fade) * (1 - cross));
+        if (cross > 0) for (const L of f.proper) glowLine(G, L, 3 + pk * 2.5, Math.max(0, fade) * cross, 14 + pk * 14);
       } else { G.globalAlpha = Math.max(0, fade); G.drawImage(ink.done, 0, 0, innerWidth, innerHeight); G.globalAlpha = 1; }
       if (t > life) { ink = null; G.clearRect(0, 0, innerWidth, innerHeight); }
     } else if (ink.dirty || anim) {
       G.clearRect(0, 0, innerWidth, innerHeight);
       G.drawImage(ink.done, 0, 0, innerWidth, innerHeight);
-      for (const sg of ink.segs) if (!sg.cached) { const k = ease((now - sg.at) / LOCK_MS); glowLine(G, segAt(sg), 3 + (1 - k) * 4, 0.35 + 0.65 * k); }
+      for (const sg of ink.segs) if (!sg.cached) { const k = ease((now - sg.at) / LOCK_MS); glowLine(G, segAt(sg, k), 3 + (1 - k) * 4, 0.35 + 0.65 * k); }
       ink.dirty = false;
     }
   }
