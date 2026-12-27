@@ -3312,7 +3312,7 @@ const SETTINGS = [
   ['tableDim', 'Wallpaper dim', 0, 90, 1, '%'],
 ];
 const setBody = $('setBody'), settingsEl = $('settings');
-setBody.addEventListener('change', e => { try { if (e.target.id === 'chatApp') localStorage.setItem('stray.chatApp', e.target.value); if (e.target.id === 'chatBack') localStorage.setItem('stray.chatBack', e.target.checked ? '1' : '0'); } catch (x) {} });
+setBody.addEventListener('change', e => { try { if (e.target.id === 'chatApp') { localStorage.setItem('stray.chatApp', e.target.value); if (SV() >= 27) S.setChatApp(e.target.value); } if (e.target.id === 'chatBack') localStorage.setItem('stray.chatBack', e.target.checked ? '1' : '0'); } catch (x) {} });
 function pageSettings() {
   const p = pages[cur], many = pages.length > 1;
   return `<div class="sgrp">Page ${cur + 1} of ${pages.length}</div><div class="sbtns col">
@@ -4392,6 +4392,8 @@ function logRender() {
   logEl.scrollTop = logEl.scrollHeight;
 }
 logRender();
+// the shell watches for this app's notifications and checks for a new version of this page when one arrives
+try { if (SV() >= 27) S.setChatApp(localStorage.getItem('stray.chatApp') || ''); } catch (e) {}
 const ucq = chatEl.querySelector('textarea');
 ['pointerdown', 'pointerup'].forEach(t => chatEl.addEventListener(t, e => e.stopPropagation()));
 let kbH = 0;
