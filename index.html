@@ -1275,7 +1275,7 @@ function inkEnd() {
   if (size > 60) { const a = clean.length > 6 ? runeRead(clean) : null, b = runeRead(ink.path); hit = a && (!b || a.sc <= b.sc) ? a : b; }
   if (hit) {
     // the proper letter, in the drawn letter's place and size
-    const n = hit.n, from = resample(clean.length > 6 && hit === runeRead(clean) ? clean : ink.path, 64);
+    const shown = ink.segs.flatMap((s, i) => i ? s.raw.slice(1) : s.raw), n = hit.n, from = resample(shown.length > 6 ? shown : ink.path, 64);
     let to = hit.t.pts.map(p => [n.cx + p[0] * n.s, n.cy + p[1] * n.s]);
     const fwd = from.reduce((s, p, i) => s + Math.hypot(p[0] - to[i][0], p[1] - to[i][1]), 0), rev = from.reduce((s, p, i) => s + Math.hypot(p[0] - to[63 - i][0], p[1] - to[63 - i][1]), 0);
     if (rev < fwd) to = to.slice().reverse();
@@ -1292,7 +1292,7 @@ const glowLine = (g, pts, w, al, blur = 14) => {
   g.shadowBlur = 6; g.strokeStyle = '#e4f5ff'; g.lineWidth = w; g.stroke();
   g.shadowBlur = 0; g.globalAlpha = 1;
 };
-const segAt = (sg, k) => sg.raw.map((p, i) => [p[0] + (sg.pts[i][0] - p[0]) * k, p[1] + (sg.pts[i][1] - p[1]) * k]);
+const segAt = sg => sg.raw;   // locked parts keep the shape as drawn; only the finished letter straightens
 // the ghostly blackletter copy, glass in the same blue-white glow
 function runeGhost(g, f, k) {
   const b = f.box, h = Math.max(b.y1 - b.y0, (b.x1 - b.x0) * 1.2), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
@@ -1313,7 +1313,7 @@ function inkFrame(now) {
     more = true;
     if (!ink.ending && now - ink.still > PAUSE_MS && ink.liveLen > 24) inkLock();
     let anim = false;
-    for (const sg of ink.segs) if (!sg.cached) { if (now - sg.at < LOCK_MS) anim = true; else { glowLine(ink.dg, sg.pts, 3, 1); sg.cached = true; ink.dirty = true; } }
+    for (const sg of ink.segs) if (!sg.cached) { if (now - sg.at < LOCK_MS) anim = true; else { glowLine(ink.dg, sg.raw, 3, 1); sg.cached = true; ink.dirty = true; } }
     // glass mask: only redrawn whole while a locked part is still narrowing away; otherwise painted bit by bit as the finger moves
     if (!ink.ending && (anim || ink.maskFull)) {
       slime.mask((m, s) => {
@@ -1321,7 +1321,7 @@ function inkFrame(now) {
         for (const sg of ink.segs) {
           if (sg.cached) continue;
           const k = ease((now - sg.at) / LOCK_MS), w = GLASS_W * (1 - k);
-          m.lineWidth = w * s; m.beginPath(); segAt(sg, k).forEach((p, i) => i ? m.lineTo(p[0] * s, p[1] * s) : m.moveTo(p[0] * s, p[1] * s)); m.stroke();
+          m.lineWidth = w * s; m.beginPath(); segAt(sg).forEach((p, i) => i ? m.lineTo(p[0] * s, p[1] * s) : m.moveTo(p[0] * s, p[1] * s)); m.stroke();
         }
         if (ink.live.length > 1) { m.lineWidth = GLASS_W * s; m.beginPath(); ink.live.forEach((p, i) => i ? m.lineTo(p[0] * s, p[1] * s) : m.moveTo(p[0] * s, p[1] * s)); m.stroke(); }
       });
@@ -1341,7 +1341,7 @@ function inkFrame(now) {
     } else if (ink.dirty || anim) {
       G.clearRect(0, 0, innerWidth, innerHeight);
       G.drawImage(ink.done, 0, 0, innerWidth, innerHeight);
-      for (const sg of ink.segs) if (!sg.cached) { const k = ease((now - sg.at) / LOCK_MS); glowLine(G, segAt(sg, k), 3 + (1 - k) * 4, 0.35 + 0.65 * k); }
+      for (const sg of ink.segs) if (!sg.cached) { const k = ease((now - sg.at) / LOCK_MS); glowLine(G, segAt(sg), 3 + (1 - k) * 4, 0.35 + 0.65 * k); }
       ink.dirty = false;
     }
   }
