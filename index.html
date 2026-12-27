@@ -2399,16 +2399,14 @@ let triggers = []; try { triggers = JSON.parse(localStorage.getItem('stray.trigg
 const trigSave = () => { try { localStorage.setItem('stray.triggers', JSON.stringify(triggers)); } catch (e) {} };
 window.onTrigger = ev => { triggers.filter(t => t.ev === ev).forEach(t => { const a = appByKey(t.key); if (a) launchApp(a.key); }); };
 
-// ---------- Screen off: double tap an empty spot ----------
-// (a third tap right after opens the Stray app instead, so screen off waits a moment for it)
-let lastTap = null, tapN = 0, offT = 0;
+// ---------- Double tap an empty spot: open the Stray app ----------
+let lastTap = null;
 function doubleTapOff(x, y) {
   const now = Date.now(), hit = lastTap && now - lastTap.t < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40;
-  tapN = hit ? tapN + 1 : 1; lastTap = {t: now, x, y};
-  if (tapN === 3) { clearTimeout(offT); tapN = 0; lastTap = null; S.vibrate(15); if (SV() >= 29) S.openApp(); else S.toast('The Stray app needs the app update'); return true; }
-  if (tapN !== 2) return false;
-  if (SV() < 29) { tapN = 0; lastTap = null; screenOff(); return true; }
-  offT = setTimeout(() => { tapN = 0; screenOff(); }, 330);
+  lastTap = hit ? null : {t: now, x, y};
+  if (!hit) return false;
+  S.vibrate(15);
+  if (SV() >= 29) S.openApp(); else S.toast('The Stray app needs the app update');
   return true;
 }
 function screenOff() {
@@ -3340,7 +3338,7 @@ function pageSettings() {
     <div class="sbtns"><button data-tradd="1">Add rule</button></div>
     <div class="sgrp">Access</div><div class="sbtns col">
       <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
-      <button data-acc="lock">Screen off by double tap</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button></div>
+      <button data-acc="lock">Screen off access</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button></div>
     <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
     <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label><label class="schat"><input type="checkbox" id="chatBack" ${(() => { try { return localStorage.getItem('stray.chatBack') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''}> Come back here after a request is sent</label></div>`;
 }
