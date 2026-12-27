@@ -3303,7 +3303,7 @@ const SETTINGS = [
   ['tableDim', 'Wallpaper dim', 0, 90, 1, '%'],
 ];
 const setBody = $('setBody'), settingsEl = $('settings');
-setBody.addEventListener('change', e => { if (e.target.id === 'chatApp') try { localStorage.setItem('stray.chatApp', e.target.value); } catch (x) {} });
+setBody.addEventListener('change', e => { try { if (e.target.id === 'chatApp') localStorage.setItem('stray.chatApp', e.target.value); if (e.target.id === 'chatBack') localStorage.setItem('stray.chatBack', e.target.checked ? '1' : '0'); } catch (x) {} });
 function pageSettings() {
   const p = pages[cur], many = pages.length > 1;
   return `<div class="sgrp">Page ${cur + 1} of ${pages.length}</div><div class="sbtns col">
@@ -3327,7 +3327,7 @@ function pageSettings() {
       <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
       <button data-acc="lock">Screen off by double tap</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button></div>
     <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
-    <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label></div>`;
+    <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label><label class="schat"><input type="checkbox" id="chatBack" ${(() => { try { return localStorage.getItem('stray.chatBack') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''}> Come back here after a request is sent</label></div>`;
 }
 function glassPreview() {
   const ic = apps.slice(0, 7).map(a => `<img src="${iconSrc(a)}">`).join('');
@@ -4389,9 +4389,13 @@ ucq.addEventListener('focus', () => setTimeout(chatPlace, 0)); ucq.addEventListe
 function chatSend() {
   const t = ucq.value.trim(); if (!t) return;
   const app = (() => { try { return localStorage.getItem('stray.chatApp') || ''; } catch (e) { return ''; } })();
-  const o = {action: 'android.intent.action.SEND', type: 'text/plain', extras: {'android.intent.extra.TEXT': '[Stray launcher] ' + t}};
-  if (app) o.pkg = app;
-  S.vibrate(10); S.startIntent(JSON.stringify(o)); ucq.value = ''; ucq.blur(); collapseZone();
+  const msg = '[Stray launcher] ' + t;
+  S.vibrate(10);
+  // shell 26+: the chat app gets it and it's sent there with no extra tap, then back here (needs the accessibility switch)
+  let auto = false;
+  if (app && SV() >= 26) { const back = (() => { try { return localStorage.getItem('stray.chatBack') !== '0'; } catch (e) { return true; } })(); auto = J(() => S.sendRequest(app, msg, back), false); }
+  if (!auto) { const o = {action: 'android.intent.action.SEND', type: 'text/plain', extras: {'android.intent.extra.TEXT': msg}}; if (app) o.pkg = app; S.startIntent(JSON.stringify(o)); }
+  ucq.value = ''; ucq.blur(); collapseZone();
 }
 chatEl.querySelector('#ucgo').addEventListener('click', chatSend);
 ucq.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatSend(); } });
