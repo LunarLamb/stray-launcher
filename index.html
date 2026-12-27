@@ -3340,7 +3340,7 @@ function pageSettings() {
       <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
       <button data-acc="lock">Screen off access</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button></div>
     <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
-    <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label><label class="schat"><input type="checkbox" id="chatBack" ${(() => { try { return localStorage.getItem('stray.chatBack') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''}> Come back here after a request is sent</label></div>`;
+    <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="update">Check for app update</button><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label><label class="schat"><input type="checkbox" id="chatBack" ${(() => { try { return localStorage.getItem('stray.chatBack') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''}> Come back here after a request is sent</label></div>`;
 }
 function glassPreview() {
   const ic = apps.slice(0, 7).map(a => `<img src="${iconSrc(a)}">`).join('');
@@ -3405,6 +3405,7 @@ setBody.addEventListener('click', async e => {
     if (on && !S.hasLockAccess()) S.openSettings('android.settings.ACCESSIBILITY_SETTINGS');
     e.target.textContent = 'Volume slider: ' + (on ? 'Stray' : 'Android'); return;
   }
+  if (acc === 'update') { if (SV() >= 30) S.checkUpdate(); else S.toast('Install the latest app once by hand first'); return; }
   if (acc === 'applist') {
     const t = apps.map(a => `${a.label} (${a.pkg})`).sort((x, y) => x.localeCompare(y)).join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => S.toast(apps.length + ' apps copied'), () => { prompt('Your apps', t); });
