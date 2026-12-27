@@ -495,6 +495,11 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
 .rest{position:absolute;pointer-events:none;z-index:2}
 #home{position:relative;height:calc(var(--dfull,800px) - 200px);margin:0 2px;border-radius:24px}
 #ink{z-index:41}
+#rspot{position:fixed;left:0;top:0;width:52px;height:52px;border-radius:50%;z-index:42;pointer-events:none;opacity:0;scale:.4;transition:opacity .25s,scale .3s cubic-bezier(.34,1.6,.5,1);
+  background:radial-gradient(circle at 50% 42%,rgba(240,250,255,.85),rgba(190,228,255,.55) 45%,rgba(150,210,255,.32) 75%,rgba(140,210,255,.5));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 2px rgba(120,190,255,.4),0 0 12px rgba(150,215,255,.9),0 0 30px rgba(120,190,255,.55);
+  -webkit-backdrop-filter:blur(3px) saturate(1.4);backdrop-filter:blur(3px) saturate(1.4)}
+#rspot.on{opacity:1;scale:1}
 .inked{filter:brightness(.62) saturate(.7);transform:scale(.93);transition:filter .12s,transform .12s}
 .sbtns button{flex:1;height:42px;border:0;border-radius:14px;color:#fff;font:inherit;font-size:14px;font-weight:600;background:rgba(255,255,255,.12)}
 #search{display:flex;align-items:center;gap:10px;height:46px;border-radius:23px;padding:0 16px}
@@ -1112,269 +1117,133 @@ function blankTo(target) {
   blankAnim = requestAnimationFrame(step);
 }
 
-// ---------- Ink: hold anywhere off an app; a writhing spot of ink follows the finger and puts out small grasping hands ----------
-// Hands reach for things close by (icons, details in the card art, the camera, the clock and status icons), close into fists
-// on them, stretch when the spot is dragged away and snap into smoke. Hands that find nothing sink back and others come up.
-// Where the spot goes it leaves a wet liquid glass streak that bends what's under it, until the finger lifts and it dries.
+// ---------- Rune trail: hold anywhere off an app and draw. A glowing glass spot sits under the thumb and the stroke is
+// wet blue glass. Each time the finger pauses (or turns a sharp corner), the part drawn since the last pause is read as a
+// straight line or an arc, snapped to that clean shape, and locked in: it narrows to a thin bright line. The live stroke
+// carries on from the locked end, so the rune stays one unbroken line. Lifting reads the whole rune and fades it out.
 const inkC = $('ink'), inkG = inkC.getContext('2d');
-let ink = null, inkRaf = 0, inkSmoke = [], CUT = null;
-const INK_R = 32, ARMS = 6, INCH = 150;   // about an inch on this screen
-function inkTargets() {
-  const out = [], add = (x, y, el) => out.push({x, y, el, claimed: null});
-  const onDeck = blankP < 0.5;
-  document.querySelectorAll(onDeck ? '#dockFg .slot:not(.vacant), #topFg .ficon' : '#dockFg .slot:not(.vacant)').forEach(el => {
-    const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0 && r.top < innerHeight) add(r.x + r.width / 2, r.y + r.height / 2, el);
-  });
-  const p = pages[cur], r = rectFor(p);
-  if (onDeck && r.card) {
-    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v]) => add(r.x + u * r.w, r.y + v * r.h, null));
-    const bi = boxIndex(p), pts = DETAILS[bi] || [], af = ARTF[bi];
-    pts.forEach(([u, v]) => {
-      // reversed cards have their art turned within its frame
-      if (p.rev && af && u > af[0] && u < af[2] && v > af[1] && v < af[3]) { u = af[0] + af[2] - u; v = af[1] + af[3] - v; }
-      add(r.x + u * r.w, r.y + v * r.h, null);
-    });
+let ink = null, inkRaf = 0, CUT = null;
+const INCH = 150, SPOT_R = 26, GLASS_W = 30, LOCK_MS = 300, PAUSE_MS = 150;
+const rSpot = document.createElement('div'); rSpot.id = 'rspot'; document.body.appendChild(rSpot);
+const plen = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+// the clean shape for what was drawn since the last lock: a line, or an arc through its start, middle and end
+function fitSeg(raw, a, b) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), len = plen(raw);
+  let dev = 0; const ux = (b[0] - a[0]) / (L || 1), uy = (b[1] - a[1]) / (L || 1);
+  for (const p of raw) dev = Math.max(dev, Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux));
+  const N = 28, line = () => ({type: 'line', a, b, pts: Array.from({length: N}, (_, i) => [a[0] + (b[0] - a[0]) * i / (N - 1), a[1] + (b[1] - a[1]) * i / (N - 1)])});
+  if (L > 10 && dev < Math.max(9, L * 0.15) && len < L * 1.3) return line();
+  // a near-closed loop: a circle through the mean centre
+  if (L < len * 0.25) {
+    const cx = raw.reduce((s, p) => s + p[0], 0) / raw.length, cy = raw.reduce((s, p) => s + p[1], 0) / raw.length;
+    const r = raw.reduce((s, p) => s + Math.hypot(p[0] - cx, p[1] - cy), 0) / raw.length;
+    const a0 = Math.atan2(a[1] - cy, a[0] - cx); let turn = 0;
+    for (let i = 1; i < raw.length; i++) { let d = Math.atan2(raw[i][1] - cy, raw[i][0] - cx) - Math.atan2(raw[i - 1][1] - cy, raw[i - 1][0] - cx); turn += Math.atan2(Math.sin(d), Math.cos(d)); }
+    const pts = Array.from({length: 40}, (_, i) => { const t = a0 + turn * i / 39; return [cx + Math.cos(t) * r, cy + Math.sin(t) * r]; });
+    pts[0] = a.slice(); pts[39] = b.slice();
+    return {type: 'loop', a, b, c: [cx, cy], r, turn, pts};
   }
-  // the status bar: camera, clock, and the icons on the right
-  const sat = insetOf('--sat'), W = innerWidth, sal = insetOf('--sal'), sar = insetOf('--sar');
-  const cx = CUT ? (CUT[0] + CUT[2]) / 2 : W / 2, cy = CUT ? (CUT[1] + CUT[3]) / 2 : Math.max(10, sat / 2);
-  add(cx, cy, null);
-  [sal + 22, sal + 46].forEach(x => add(x, cy, null));
-  [W - sar - 22, W - sar - 48, W - sar - 72].forEach(x => add(x, cy, null));
-  return out;
+  // arc through a, the halfway point along the stroke, and b
+  let acc = 0, m = raw[Math.floor(raw.length / 2)];
+  for (let i = 1; i < raw.length; i++) { acc += Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]); if (acc >= len / 2) { m = raw[i]; break; } }
+  const ax = a[0], ay = a[1], bx = m[0], by = m[1], cx2 = b[0], cy2 = b[1];
+  const d = 2 * (ax * (by - cy2) + bx * (cy2 - ay) + cx2 * (ay - by));
+  if (Math.abs(d) < 1e-3) return line();
+  const ox = ((ax * ax + ay * ay) * (by - cy2) + (bx * bx + by * by) * (cy2 - ay) + (cx2 * cx2 + cy2 * cy2) * (ay - by)) / d;
+  const oy = ((ax * ax + ay * ay) * (cx2 - bx) + (bx * bx + by * by) * (ax - cx2) + (cx2 * cx2 + cy2 * cy2) * (bx - ax)) / d;
+  const r = Math.hypot(ax - ox, ay - oy);
+  if (r > L * 6) return line();
+  const t0 = Math.atan2(ay - oy, ax - ox), tm = Math.atan2(by - oy, bx - ox), t1 = Math.atan2(cy2 - oy, cx2 - ox);
+  const w = t => ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  let sw = w(t1 - t0); if (w(tm - t0) > sw) sw -= 2 * Math.PI;   // go the way that passes through the middle point
+  const pts = Array.from({length: N}, (_, i) => { const t = t0 + sw * i / (N - 1); return [ox + Math.cos(t) * r, oy + Math.sin(t) * r]; });
+  return {type: 'arc', a, b, c: [ox, oy], r, sweep: sw, pts};
 }
-function newArm(now, a) {
-  return {a: a != null ? a : Math.random() * Math.PI * 2, len: 34 + Math.random() * 24, grow: 0, state: 'grow', born: now, idle: 1800 + Math.random() * 1800,
-    thumb: Math.random() < 0.4 ? (Math.random() < 0.5 ? -1 : 1) : 0, wob: Math.random() * 100, spd: 0.7 + Math.random() * 0.7, w: 4.6 + Math.random() * 1.4, open: 1, target: null,
-    tip: {x: ink.x, y: ink.y}, pts: Array.from({length: 13}, () => ({x: ink.x, y: ink.y}))};
-}
-// glass the spot can slip into: the docks and the widget baubles
-function glassCases() {
-  const out = [];
-  [$('dock'), $('topdock')].forEach(el => { const r = el.getBoundingClientRect(); if (r.height > 4) out.push({el, x: r.x, y: r.y, w: r.width, h: r.height, rad: Math.min(look.radius, r.height / 2)}); });
-  wVisible().forEach(b => out.push({b, cx: b.x, cy: b.y, r: b.r}));
-  if (blankP >= 1) out.push({b: pb, cx: pb.x, cy: pb.y, r: pb.r});
-  return out;
-}
-function inkCase(k) {
-  const fx = k.fx, fy = k.fy, R = INK_R;
-  let best = null;
-  for (const c of (k.home ? [k.home] : glassCases())) {
-    if (c.r != null) { if (Math.hypot(fx - c.cx, fy - c.cy) < c.r + 26) { best = c; break; } }
-    else if (fx > c.x - 26 && fx < c.x + c.w + 26 && fy > c.y - 26 && fy < c.y + c.h + 26) { best = c; break; }
-  }
-  k.caseK += ((best ? 1 : 0) - k.caseK) * 0.2; k.case = best;
-  if (best) {
-    // held inside: the spot stays within the case and everything is clipped to its shape
-    if (best.r != null) {
-      const dx = fx - best.cx, dy = fy - best.cy, d = Math.hypot(dx, dy) || 1, lim = Math.max(0, best.r - R * 0.75);
-      const m = Math.min(d, lim); k.x = best.cx + dx / d * m; k.y = best.cy + dy / d * m;
-      k.clip = g => g.arc(best.cx, best.cy, best.r - 1, 0, Math.PI * 2);
-    } else {
-      const m = Math.min(R * 0.7, best.h / 2);
-      k.x = Math.max(best.x + m, Math.min(best.x + best.w - m, fx)); k.y = Math.max(best.y + m, Math.min(best.y + best.h - m, fy));
-      k.clip = g => g.roundRect(best.x + 1, best.y + 1, best.w - 2, best.h - 2, best.rad);
-    }
-  } else { k.x += (fx - k.x) * 0.5; k.y += (fy - k.y) * 0.5; k.clip = null; }
-}
-function inkStart(x, y, home) {
-  if (!home) restClear();
+function inkStart(x, y) {
   const d = devicePixelRatio || 2;
   inkC.width = Math.round(innerWidth * d); inkC.height = Math.round(innerHeight * d);
   inkG.setTransform(d, 0, 0, d, 0, 0);
   const now = performance.now();
-  ink = {home: home || null, x, y, fx: x, fy: y, caseK: 0, clip: null, path: [[x, y]], px: x, py: y, born: now, last: now, ending: false, arms: [], targets: inkTargets(), lastSpawn: 0, lastTick: 0};
-  for (let i = 0; i < ARMS; i++) { const a = newArm(now, i / ARMS * Math.PI * 2 + Math.random() * 0.8); a.born = now + i * 70; ink.arms.push(a); }
-  if (home) { ink.targets = []; ink.wander = {x, y, t: 0}; } else S.vibrate(20);
-  slime.begin(x, y, !!home);
+  ink = {x, y, path: [[x, y]], live: [[x, y]], segs: [], start: [x, y], still: now, ax: x, ay: y, ending: false, endAt: 0, hit: false};
+  rSpot.style.transform = `translate(${x - SPOT_R}px,${y - SPOT_R}px)`; rSpot.className = 'on';
+  S.vibrate(20);
+  slime.begin(x, y);
   if (!inkRaf) inkRaf = requestAnimationFrame(inkFrame);
 }
 function inkMove(x, y) {
-  if (!ink) return;
-  slime.paint(ink.fx, ink.fy, x, y);
-  ink.fx = x; ink.fy = y;
-  const l = ink.path[ink.path.length - 1]; if (Math.hypot(x - l[0], y - l[1]) > 3) ink.path.push([x, y]);
+  if (!ink || ink.ending) return;
+  ink.x = x; ink.y = y;
+  rSpot.style.transform = `translate(${x - SPOT_R}px,${y - SPOT_R}px)`;
+  const l = ink.path[ink.path.length - 1]; if (Math.hypot(x - l[0], y - l[1]) > 2.5) { ink.path.push([x, y]); ink.live.push([x, y]); }
+  if (Math.hypot(x - ink.ax, y - ink.ay) > 6) { ink.ax = x; ink.ay = y; ink.still = performance.now(); }
+  // a sharp corner turned without stopping also locks the part before it
+  const lv = ink.live, n = lv.length;
+  if (n > 8 && plen(lv) > 50) {
+    const back = (i, dist) => { let a = 0, j = i; while (j > 0 && a < dist) { a += Math.hypot(lv[j][0] - lv[j - 1][0], lv[j][1] - lv[j - 1][1]); j--; } return j; };
+    const j = back(n - 1, 18), k = back(j, 22);
+    if (j > 0 && k < j) {
+      const a1 = Math.atan2(lv[j][1] - lv[k][1], lv[j][0] - lv[k][0]), a2 = Math.atan2(lv[n - 1][1] - lv[j][1], lv[n - 1][0] - lv[j][0]);
+      const turn = Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1)));
+      if (turn > 1.35 && plen(lv.slice(0, j + 1)) > 40) { const rest = lv.slice(j); inkLock(lv[j], lv.slice(0, j + 1)); ink.live = rest; }
+    }
+  }
+}
+function inkLock(endAt, raw) {
+  raw = raw || ink.live;
+  const a = ink.start, b = endAt ? endAt.slice() : [ink.x, ink.y];
+  if (plen(raw) < 24) return false;
+  const seg = fitSeg(raw, a, b);
+  seg.raw = resample(raw.length > 1 ? raw : [a, b], seg.pts.length); seg.raw[0] = a.slice();
+  seg.at = performance.now(); ink.segs.push(seg);
+  ink.start = b; ink.live = [b.slice()];
+  S.vibrate(9);
+  return true;
 }
 function inkEnd() {
-  if (ink) {
-    ink.ending = true; ink.endAt = performance.now();
-    if (!ink.home) { inkGesture(ink.path); if (ink.case && ink.caseK > 0.5) restAt(ink.case, ink.x, ink.y); }
-  }
+  if (!ink || ink.ending) return;
+  if (plen(ink.live) > 24) inkLock();
+  ink.ending = true; ink.endAt = performance.now();
+  ink.hit = inkGesture(ink.path, ink.segs);
+  rSpot.className = '';
   slime.dry();
 }
-function claim(arm, tg) {
-  arm.target = tg; tg.claimed = arm; arm.state = 'grab'; arm.grabAt = performance.now();
-  if (tg.el) tg.el.classList.add('inked');
-  const now = performance.now(); if (now - ink.lastTick > 90) { ink.lastTick = now; S.vibrate(7); }
-}
-function armLetGo(arm) {
-  const tg = arm.target; arm.target = null; if (!tg) return;
-  tg.claimed = null; if (tg.el && !ink.targets.some(o => o.el === tg.el && o.claimed)) tg.el.classList.remove('inked');
-}
-function smokeFrom(arm) {
-  arm.pts.forEach((p, i) => { if (i % 2) return; for (let k = 0; k < 2; k++) inkSmoke.push({x: p.x + (Math.random() - .5) * 4, y: p.y + (Math.random() - .5) * 4,
-    vx: (Math.random() - .5) * 0.03, vy: -0.015 - Math.random() * 0.03, r: 2 + Math.random() * 3, born: performance.now(), life: 650 + Math.random() * 500}); });
-  for (let k = 0; k < 6; k++) inkSmoke.push({x: arm.tip.x, y: arm.tip.y, vx: (Math.random() - .5) * 0.06, vy: -0.02 - Math.random() * 0.03, r: 3 + Math.random() * 3, born: performance.now(), life: 800 + Math.random() * 500});
-}
-// a hand at the end of an arm: the ribbon flattens into a little mitt with three short prongs out the front,
-// like a fork, and on some arms a small thumb off the side. Grabbing, the prongs curl down to stubs.
-function drawHand(g, x, y, ang, hs, open, t, wob, ww, thumb) {
-  const ca = Math.cos(ang), sa = Math.sin(ang);
-  const P = (f, s) => [x + ca * f - sa * s, y + sa * f + ca * s];   // f along the arm, s across it
-  const pw = Math.max(ww * 1.25, hs * 0.62), pl = hs * 0.3;
-  g.beginPath();
-  g.moveTo(...P(0, -ww / 2));
-  g.quadraticCurveTo(...P(pl * 0.5, -pw / 2), ...P(pl, -pw / 2));
-  const N = 3, gap = pw * 0.1, fw = (pw - gap * (N - 1)) / N;
-  for (let k = 0; k < N; k++) {
-    const s0 = -pw / 2 + k * (fw + gap), s1 = s0 + fw, sm = (s0 + s1) / 2;
-    const spread = (k - 1) * 0.16 * (0.4 + open) + 0.06 * Math.sin(t * 3 + k * 2 + wob);
-    const len = hs * (0.1 + 0.22 * open) * (k === 1 ? 1.08 : 0.94), curl = (1 - open) * 0.9;
-    // prong: straight sides that narrow to a blunt point, bending a touch as it curls
-    const d = spread + curl * (k - 1) * -0.4;
-    const tipF = pl + Math.cos(d) * len, tipS = sm + Math.sin(d) * len;
-    if (k) g.lineTo(...P(pl - hs * 0.03, s0 - gap / 2));
-    g.lineTo(...P(pl, s0));
-    g.quadraticCurveTo(...P(pl + len * 0.7, s0 + fw * 0.05 + Math.sin(d) * len * 0.6), ...P(tipF, tipS - fw * 0.12));
-    g.quadraticCurveTo(...P(tipF + fw * 0.12, tipS), ...P(tipF, tipS + fw * 0.12));
-    g.quadraticCurveTo(...P(pl + len * 0.7, s1 - fw * 0.05 + Math.sin(d) * len * 0.6), ...P(pl, s1));
-  }
-  g.lineTo(...P(pl, pw / 2));
-  g.quadraticCurveTo(...P(pl * 0.5, pw / 2), ...P(0, ww / 2));
-  g.closePath(); g.fill();
-  if (thumb) {
-    // small thumb off one side, angled forward
-    const side = thumb, tb = P(pl * 0.45, side * pw * 0.42), ta = ang + side * (1.05 - 0.35 * (1 - open)) + 0.1 * Math.sin(t * 2.7 + wob);
-    const tl = hs * (0.09 + 0.12 * open), tw = fw * 0.85;
-    const nx = -Math.sin(ta), ny = Math.cos(ta), tip = [tb[0] + Math.cos(ta) * tl, tb[1] + Math.sin(ta) * tl];
-    g.beginPath(); g.moveTo(tb[0] - nx * tw / 2 - Math.cos(ta) * tw * 0.4, tb[1] - ny * tw / 2 - Math.sin(ta) * tw * 0.4);
-    g.quadraticCurveTo(tip[0] - nx * tw * 0.3, tip[1] - ny * tw * 0.3, tip[0], tip[1]);
-    g.quadraticCurveTo(tip[0] + nx * tw * 0.3, tip[1] + ny * tw * 0.3, tb[0] + nx * tw / 2 - Math.cos(ta) * tw * 0.4, tb[1] + ny * tw / 2 - Math.sin(ta) * tw * 0.4);
-    g.closePath(); g.fill();
-  }
-}
+const glowLine = (g, pts, w, al) => {
+  g.globalAlpha = al; g.lineCap = g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.shadowColor = 'rgba(140,210,255,.95)'; g.shadowBlur = 14; g.strokeStyle = 'rgba(160,215,255,.55)'; g.lineWidth = w + 5; g.stroke();
+  g.shadowBlur = 6; g.strokeStyle = '#e4f5ff'; g.lineWidth = w; g.stroke();
+  g.shadowBlur = 0; g.globalAlpha = 1;
+};
 function inkFrame(now) {
   inkRaf = 0;
   const G = inkG; G.clearRect(0, 0, innerWidth, innerHeight);
-  let g = G;
+  let live = false;
   if (ink) {
-    if (ink.home && !ink.ending) homeWander(ink, now);
-    // dipped in the inkwell: he takes on its colour
-    if (!ink.home && blankP >= 1 && SC.inkw && Math.hypot(ink.x - SC.inkw.cx, ink.y - SC.inkw.cy) < 22) {
-      const c = INKS[inkIdx][0], next = c === '#0b0b0d' ? null : c;
-      if (guyInk !== next) { guyInk = next; try { next ? localStorage.setItem('stray.guyink', next) : localStorage.removeItem('stray.guyink'); } catch (e) {} S.vibrate(16); }
-    }
-    inkCase(ink);
-    g = slime.inkCtx(ink.x, ink.y, ink.clip) || G;
-    const dt = Math.min(50, now - ink.last); ink.last = now;
-    const t = (now - ink.born) / 1000;
-    const grow = Math.min(1, (now - ink.born) / 180), shrink = ink.ending ? Math.max(0, 1 - (now - ink.endAt) / 260) : 1;
-    const s = grow * shrink, R = INK_R * s;
-    const fillC = g === G ? '#030303' : '#fff';
-    g.fillStyle = fillC; g.strokeStyle = fillC; g.lineJoin = 'round'; g.lineCap = 'round';
-    // keep a few hands out; when one sinks or snaps, another rises somewhere else
-    const alive = ink.arms.filter(a => a.state !== 'gone');
-    if (!ink.ending && alive.length < ARMS && now - ink.lastSpawn > 260) { ink.arms.push(newArm(now)); ink.lastSpawn = now; }
-    ink.arms = ink.arms.filter(a => a.state !== 'gone');
-    for (const arm of ink.arms) {
-      if (now < arm.born) continue;
-      const base = {x: ink.x + Math.cos(arm.a) * R * 0.78, y: ink.y + Math.sin(arm.a) * R * 0.78};
-      arm.a += 0.0006 * dt * Math.sin(t * 0.6 + arm.wob);
-      if (ink.ending && arm.state !== 'sink') { armLetGo(arm); arm.state = 'sink'; }
-      if (arm.state === 'grow') { arm.grow = Math.min(1, arm.grow + dt / 320); if (arm.grow >= 1) { arm.state = 'roam'; arm.roamAt = now; } }
-      if (arm.state === 'sink') { arm.grow -= dt / (ink.ending ? 220 : 420); if (arm.grow <= 0) { arm.state = 'gone'; continue; } }
-      let goal, stretch = 1, reach = arm.len;
-      if (arm.state === 'grab') {
-        const tg = arm.target; goal = {x: tg.x, y: tg.y};
-        const dist = Math.hypot(tg.x - base.x, tg.y - base.y); stretch = Math.max(1, dist / arm.len);
-        arm.open = Math.max(0, arm.open - dt / 140);
-        if (Math.hypot(tg.x - ink.x, tg.y - ink.y) > INCH) {   // pulled too far: it snaps and goes up in smoke
-          smokeFrom(arm); armLetGo(arm); arm.state = 'gone'; S.vibrate(14); continue;
-        }
-      } else {
-        // reaching in and out, wandering, until something close is worth grabbing
-        arm.open = Math.min(1, arm.open + dt / 260);
-        reach = arm.len * (0.62 + 0.38 * Math.sin(t * arm.spd * 1.7 + arm.wob)) * arm.grow;
-        const ang = arm.a + 0.8 * Math.sin(t * arm.spd + arm.wob) + 0.3 * Math.sin(t * arm.spd * 2.4 + arm.wob * 1.7);
-        goal = {x: base.x + Math.cos(ang) * reach, y: base.y + Math.sin(ang) * reach};
-        if (arm.state === 'roam') {
-          let best = null, bd = 1e9;
-          for (const tg of ink.targets) {
-            if (tg.claimed) continue;
-            const dd = Math.hypot(tg.x - base.x, tg.y - base.y);
-            if (dd > arm.len * 1.25 || dd >= bd) continue;
-            const da = Math.atan2(tg.y - ink.y, tg.x - ink.x) - arm.a;
-            if (Math.cos(da) > 0.15) { bd = dd; best = tg; }
-          }
-          if (best) {
-            goal = {x: best.x, y: best.y};
-            if (Math.hypot(arm.tip.x - best.x, arm.tip.y - best.y) < 7) claim(arm, best);
-          }
-          if (now - arm.roamAt > arm.idle && arm.state === 'roam') arm.state = 'sink';
-        }
+    if (!ink.ending && now - ink.still > PAUSE_MS && plen(ink.live) > 24) inkLock();
+    const fade = ink.ending ? 1 - ease((now - ink.endAt) / (ink.hit ? 900 : 600)) : 1;
+    // the glass: the live stroke wide, each locked part narrowing away into its line
+    slime.mask((m, s) => {
+      m.lineCap = m.lineJoin = 'round'; m.strokeStyle = '#fff';
+      for (const sg of ink.segs) {
+        const k = ease((now - sg.at) / LOCK_MS), w = GLASS_W * (1 - k);
+        if (w < 0.5) continue;
+        m.lineWidth = w * s; m.beginPath(); sg.raw.forEach((p, i) => { const q = sg.pts[i], x = p[0] + (q[0] - p[0]) * k, y = p[1] + (q[1] - p[1]) * k; i ? m.lineTo(x * s, y * s) : m.moveTo(x * s, y * s); }); m.stroke();
       }
-      const k = arm.state === 'grab' ? 0.35 : 0.17;
-      arm.tip.x += (goal.x - arm.tip.x) * k; arm.tip.y += (goal.y - arm.tip.y) * k;
-      // chain: pulled from the hand, pinned to the spot
-      const P = arm.pts, n = P.length - 1;
-      const L = arm.state === 'grab' ? Math.hypot(arm.tip.x - base.x, arm.tip.y - base.y) / n * 1.02 : Math.max(0.3, reach / n);
-      P[n].x = arm.tip.x; P[n].y = arm.tip.y;
-      for (let i = n - 1; i >= 0; i--) { const q = P[i + 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; }
-      P[0].x = base.x; P[0].y = base.y;
-      for (let i = 1; i <= n; i++) { const q = P[i - 1], p = P[i], dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; if (d > L) { p.x = q.x + dx / d * L; p.y = q.y + dy / d * L; } }
-      if (arm.state !== 'grab') { arm.tip.x = P[n].x; arm.tip.y = P[n].y; }
-      // a wave rolls along the arm; pulled taut it calms and thins
-      const taut = 1 / (stretch * stretch), sc = arm.grow * s;
-      const Q = P.map((p, i) => {
-        if (!i || i === n) return {x: p.x, y: p.y};
-        const f = i / n, q = P[i + 1], o = P[i - 1], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
-        const amp = 3.5 * Math.sin(Math.PI * f) * taut * sc;
-        const w = Math.sin(i * 0.8 - t * 5 * arm.spd + arm.wob) + 0.4 * Math.sin(i * 1.7 - t * 3 + arm.wob * 2);
-        return {x: p.x - ty / tl * amp * w, y: p.y + tx / tl * amp * w};
-      });
-      // the arm is a flat ribbon of shadow: broad where it leaves the spot, narrowing toward the wrist
-      const thick = arm.w * 1.9 * sc / Math.sqrt(stretch), Lft = [], Rgt = [];
-      for (let i = 0; i <= n; i++) {
-        const q = Q[Math.min(n, i + 1)], o = Q[Math.max(0, i - 1)], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1;
-        const f = i / n, w = thick * (1 - 0.4 * f + 0.1 * Math.sin(f * 9 + t * 4 + arm.wob)) / 2;
-        Lft.push([Q[i].x - ty / tl * w, Q[i].y + tx / tl * w]); Rgt.push([Q[i].x + ty / tl * w, Q[i].y - tx / tl * w]);
-      }
-      const side = (pts, back) => { const s2 = back ? pts.slice().reverse() : pts;
-        for (let i = 1; i < s2.length - 1; i++) g.quadraticCurveTo(s2[i][0], s2[i][1], (s2[i][0] + s2[i + 1][0]) / 2, (s2[i][1] + s2[i + 1][1]) / 2);
-        g.lineTo(s2[s2.length - 1][0], s2[s2.length - 1][1]); };
-      g.beginPath(); g.moveTo(Lft[0][0], Lft[0][1]); side(Lft); g.lineTo(Rgt[n][0], Rgt[n][1]); side(Rgt, true); g.closePath(); g.fill();
-      const hs = 16 * sc;
-      if (hs > 1) drawHand(g, Q[n].x, Q[n].y, Math.atan2(Q[n].y - Q[n - 2].y, Q[n].x - Q[n - 2].x), hs, arm.open, t, arm.wob, thick * 0.6, arm.thumb);
+      if (!ink.ending && ink.live.length > 1) { m.lineWidth = GLASS_W * s; m.beginPath(); ink.live.forEach((p, i) => i ? m.lineTo(p[0] * s, p[1] * s) : m.moveTo(p[0] * s, p[1] * s)); m.stroke(); }
+    });
+    // locked parts: snap from what was drawn to the clean shape, and thin to a bright line
+    for (const sg of ink.segs) {
+      const k = ease((now - sg.at) / LOCK_MS), pts = sg.raw.map((p, i) => [p[0] + (sg.pts[i][0] - p[0]) * k, p[1] + (sg.pts[i][1] - p[1]) * k]);
+      glowLine(G, pts, 3 + (1 - k) * 4 + (ink.hit ? 1.5 : 0), (0.35 + 0.65 * k) * fade);
+      if (k < 1) live = true;
     }
-    // the spot: a writhing disc, swelling where the arms leave it
-    if (R > 0.5) {
-      g.beginPath();
-      for (let i = 0; i <= 48; i++) {
-        const a = i / 48 * Math.PI * 2;
-        let rr = 1 + 0.06 * Math.sin(a * 3 + t * 2.3) + 0.045 * Math.sin(a * 5 - t * 3.7) + 0.03 * Math.sin(a * 8 + t * 5.1) + 0.02 * Math.sin(a * 13 - t * 7);
-        for (const arm of ink.arms) { if (now < arm.born) continue; let da = Math.atan2(Math.sin(a - arm.a), Math.cos(a - arm.a)); rr += 0.13 * arm.grow * Math.exp(-da * da / 0.05); }
-        const px = ink.x + Math.cos(a) * R * rr, py = ink.y + Math.sin(a) * R * rr;
-        i ? g.lineTo(px, py) : g.moveTo(px, py);
-      }
-      g.closePath();
-      g.fill();
-    }
-    if (ink.ending && shrink <= 0 && !ink.arms.length) { ink.targets.forEach(tg => tg.el && tg.el.classList.remove('inked')); ink = null; }
+    if (ink.ending && fade <= 0) { ink = null; }
+    else live = true;
   }
-  const live = slime.frame(now);
-  g = G;
-  if (ink && ink.home && !ink.ending) drawEye(G, ink.x, ink.y, INK_R * 1.3, now, ink.eye || (ink.eye = {}), ink.born);
-  // smoke from snapped arms
-  inkSmoke = inkSmoke.filter(p => now - p.born < p.life);
-  for (const p of inkSmoke) {
-    const k = (now - p.born) / p.life, r = p.r * (1 + k * 2.5);
-    p.x += p.vx * 16; p.y += p.vy * 16;
-    const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-    gr.addColorStop(0, `rgba(0,0,0,${0.55 * (1 - k)})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
-  }
-  if (ink || inkSmoke.length || live) inkRaf = requestAnimationFrame(inkFrame);
-  else g.clearRect(0, 0, innerWidth, innerHeight);
+  const s = slime.frame(now);
+  if (live || s) inkRaf = requestAnimationFrame(inkFrame);
+  else G.clearRect(0, 0, innerWidth, innerHeight);
 }
 
 // The wet streak. Painted like a marker into a coverage mask (painting over a wet spot adds nothing),
@@ -1408,13 +1277,14 @@ const slime = (() => {
         if(a>.003){
           vec2 g=vec2(h(v+vec2(px.x,0.))-h(v-vec2(px.x,0.)),h(v+vec2(0.,px.y))-h(v-vec2(0.,px.y)));
           vec3 n=normalize(vec3(-g*16.,1.));
-          vec4 b=bg(v*scr+n.xy*26.*(1.-dry));
-          vec3 col=b.rgb*.68; col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12);
-          float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),14.)*.75;
+          vec4 b=bg(v*scr+n.xy*48.*(1.-dry));       /* strong bend */
+          vec3 tint=vec3(.55,.8,1.);
+          vec3 col=mix(b.rgb,tint*.55,.16);           /* clear, barely frosted, a little blue */
+          float sp1=pow(max(0.,dot(reflect(-l,n),vec3(0,0,1))),14.)*.8;
           float fres=smoothstep(.25,.85,length(n.xy));
           float lit=max(0.,dot(normalize(n.xy+1e-4),normalize(l.xy)));
-          col=col*(1.-fres*.28)+vec3(sp1+fres*lit*.22);
-          float al=a*mix(.5,1.,b.a)*(1.-dry*dry);
+          col=col*(1.-fres*.2)+(sp1+fres*lit*.3)*vec3(.85,.95,1.)+fres*tint*.22;
+          float al=a*mix(.3,1.,b.a)*(1.-dry*dry);
           outc=vec4(col*al,al);
         }
         if(hasI>.5){
@@ -1463,7 +1333,7 @@ const slime = (() => {
     cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
     mask.width = blur.width = Math.ceil(innerWidth * MS); mask.height = blur.height = Math.ceil(innerHeight * MS);
     mctx.fillStyle = '#000'; mctx.fillRect(0, 0, mask.width, mask.height);
-    on = true; dryAt = 0; dirty = true; noTrail = !!plain; if (!plain) paint(x, y, x, y);
+    on = true; dryAt = 0; dirty = true; noTrail = !!plain;
     const p = pages[cur], o = urls[p && p.id], r = rectFor(p);
     card = null;
     if (o && r.card && blankP < 0.5 && !plain) {
@@ -1482,6 +1352,11 @@ const slime = (() => {
     dirty = true;
   }
   function dry() { if (on && !dryAt) dryAt = performance.now(); }
+  function setMask(draw) {   // the rune redraws the whole streak mask each frame it changes
+    if (!gl || !on) return;
+    mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.fillStyle = '#000'; mctx.fillRect(0, 0, mask.width, mask.height);
+    draw(mctx, MS); dirty = true;
+  }
   // the spot and its arms are drawn white into this, then rendered as very dark glass
   function inkCtx(x, y, clip) {
     if (!gl || !on) return null;
@@ -1517,107 +1392,14 @@ const slime = (() => {
     if (k >= 1 && !ink) { on = false; gl.clear(gl.COLOR_BUFFER_BIT); return false; }
     return true;
   }
-  return {begin, paint, dry, frame, inkCtx};
+  return {begin, paint, dry, frame, inkCtx, mask: setMask};
 })();
 
-// ---------- The ink guy at rest: left inside glass he stays there, with a small grey eye looking around ----------
-// Left in a widget bauble he's put away: holding the screen no longer calls him until he's let out.
-let rest = null, restRaf = 0, restLast = 0;
-try { rest = JSON.parse(localStorage.getItem('stray.inkrest')); } catch (e) {}
-const restSave = () => { try { localStorage.setItem('stray.inkrest', JSON.stringify(rest ? {in: rest.in, id: rest.id, rx: rest.rx, ry: rest.ry} : null)); } catch (e) {} };
-const inkAway = () => !!(rest && rest.in === 'bb');
-function restHost() {
-  if (!rest) return null;
-  if (rest.in === 'bb') { if (rest.id === 'pb') return {el: pbEl, b: pb}; const b = widgets.find(w => w.id === rest.id); return b && b.el ? {el: b.el, b} : null; }
-  const el = $(rest.in); return el ? {el} : null;
-}
-function restAt(c, x, y) {
-  if (c.b) { const lim = c.b.r * 0.35, dx = x - c.b.x, dy = y - c.b.y, d = Math.hypot(dx, dy) || 1, m = Math.min(d, lim); rest = {in: 'bb', id: c.b.id, rx: dx / d * m, ry: dy / d * m}; }
-  else { const r = c.el.getBoundingClientRect(); rest = {in: c.el.id, rx: x - r.x, ry: y - r.y}; }
-  restSave(); setTimeout(restMount, 240); S.vibrate(10);
-  if (rest.in === 'bb') S.toast('Put away. Tap his bauble to visit');
-}
-function restClear() { if (rest && rest.cv) rest.cv.remove(); rest = null; restSave(); clearTimeout(restRaf); restRaf = 0; }
-function restMount() {
-  if (!rest) return;
-  if (rest.cv) rest.cv.remove();
-  const h = restHost(); if (!h) { rest.cv = null; return; }
-  const R = rest.in === 'bb' ? 21 : 15, S2 = R * 2 + 16, d = Math.min(2, devicePixelRatio || 2);
-  const cv = document.createElement('canvas'); cv.className = 'rest'; cv.width = cv.height = Math.round(S2 * d);
-  cv.style.cssText = `width:${S2}px;height:${S2}px;will-change:transform;`;
-  if (h.b) { cv.style.left = (h.b.r + rest.rx - S2 / 2) + 'px'; cv.style.top = (h.b.r + rest.ry - S2 / 2) + 'px'; }
-  else { const r = h.el.getBoundingClientRect(); cv.style.left = Math.max(0, Math.min(r.width - S2, rest.rx - S2 / 2)) + 'px'; cv.style.top = Math.max(0, Math.min(r.height - S2, rest.ry - S2 / 2)) + 'px'; }
-  h.el.appendChild(cv);
-  rest.cv = cv; rest.R = R; rest.S = S2; rest.born = performance.now(); rest.eye = {};
-  if (!restRaf) restRaf = setTimeout(restFrame, 0);
-}
-// one frame every ~110 ms: enough for a slow writhe and a wandering eye. Timer driven, not requestAnimationFrame:
-// a rAF loop keeps the whole screen redrawing 60 times a second (and every glass blur with it) even when nothing changes.
-function restFrame() {
-  restRaf = 0; const now = performance.now();
-  if (!rest || !rest.cv) return;
-  let shown = false;
-  {
-    restLast = now;
-    const cv = rest.cv, visible = cv.isConnected && !document.hidden && !(fullW && fullW.home) && cv.offsetParent !== null;
-    shown = visible;
-    if (visible) {
-      const g = cv.getContext('2d'), d = cv.width / rest.S, R = rest.R, c = rest.S / 2, t = (now - rest.born) / 1000;
-      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, rest.S, rest.S);
-      g.beginPath();
-      for (let i = 0; i <= 36; i++) {
-        const a = i / 36 * Math.PI * 2, rr = R * (1 + 0.07 * Math.sin(a * 3 + t * 1.6) + 0.05 * Math.sin(a * 5 - t * 2.3));
-        i ? g.lineTo(c + Math.cos(a) * rr, c + Math.sin(a) * rr) : g.moveTo(c + Math.cos(a) * rr, c + Math.sin(a) * rr);
-      }
-      g.closePath();
-      const body = g.createRadialGradient(c - R * 0.35, c - R * 0.4, R * 0.1, c, c, R * 1.1);
-      const ic = guyInk ? hexF(guyInk).map(v => Math.round(v * 255)) : [10, 10, 14];
-      body.addColorStop(0, `rgba(${ic.map(v => Math.min(255, v + 28)).join(',')},.96)`); body.addColorStop(1, `rgba(${ic.map(v => Math.round(v * .35)).join(',')},.97)`);
-      g.fillStyle = body; g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 0.8; g.stroke();
-      drawEye(g, c, c, R * 1.25, now, rest.eye, rest.born);
-    }
-  }
-  restRaf = setTimeout(restFrame, shown ? 110 : 1000);
-}
-// a small grey eye: opens, glances about, blinks now and then
-function drawEye(g, x, y, R, now, st, born) {
-  if (!st.at) { st.at = now; st.lx = 0; st.ly = 0; st.tx = 0; st.ty = 0; st.next = now + 900; st.blink = now + 2500 + Math.random() * 3000; }
-  if (now > st.next) { const a = Math.random() * Math.PI * 2, m = Math.random() < 0.25 ? 0 : 0.6 + Math.random() * 0.4; st.tx = Math.cos(a) * m; st.ty = Math.sin(a) * m * 0.6; st.next = now + 900 + Math.random() * 2200; }
-  st.lx += (st.tx - st.lx) * 0.35; st.ly += (st.ty - st.ly) * 0.35;
-  let open = Math.min(1, (now - (born || st.at)) / 700);
-  if (now > st.blink) { const k = (now - st.blink) / 160; open *= k < 1 ? 1 - k : k < 2 ? k - 1 : 1; if (k >= 2) st.blink = now + 2500 + Math.random() * 4000; }
-  if (open < 0.04) { g.strokeStyle = 'rgba(150,150,156,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - R * 0.26, y); g.lineTo(x + R * 0.26, y); g.stroke(); return; }
-  const w = R * 0.27, h = R * 0.17 * open;
-  g.save(); g.beginPath(); g.ellipse(x, y, w, h, 0, 0, Math.PI * 2); g.fillStyle = '#8d8d93'; g.fill(); g.clip();
-  g.beginPath(); g.arc(x + st.lx * w * 0.5, y + st.ly * h * 0.6, R * 0.09, 0, Math.PI * 2); g.fillStyle = '#111114'; g.fill();
-  g.beginPath(); g.arc(x + st.lx * w * 0.5 - R * 0.03, y + st.ly * h * 0.6 - R * 0.03, R * 0.025, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill();
-  g.restore();
-}
-// at home he roams his bauble's full space on his own
-function homeWander(k, now) {
-  const H = k.home, m = INK_R + 6, wd2 = k.wander;
-  if (!wd2.tx || now > wd2.until || Math.hypot(wd2.tx - k.fx, wd2.ty - k.fy) < 4) {
-    wd2.tx = H.x + m + Math.random() * Math.max(1, H.w - 2 * m); wd2.ty = H.y + m + Math.random() * Math.max(1, H.h - 2 * m);
-    wd2.until = now + 2500 + Math.random() * 3500; wd2.rest = Math.random() < 0.3 ? now + 800 + Math.random() * 1400 : 0;
-  }
-  if (wd2.rest && now < wd2.rest) return;
-  const dx = wd2.tx - k.fx, dy = wd2.ty - k.fy, d = Math.hypot(dx, dy) || 1, sp = Math.min(d, 1.1);
-  k.fx += dx / d * sp; k.fy += dy / d * sp;
-  if (!k.eye) k.eye = {};
-}
-let homeOn = false;
-function homeOpen() {
-  const el = $('home'); if (!el) return;
-  const r = el.getBoundingClientRect();
-  homeOn = true; document.body.classList.add('inkHome');
-  if (ink) { ink = null; }
-  inkStart(r.x + r.width / 2, r.y + r.height / 2, {x: r.x, y: r.y, w: r.width, h: r.height, rad: 24});
-}
-function homeClose() {
-  if (!homeOn) return; homeOn = false;
-  if (ink && ink.home) { ink.ending = true; ink.endAt = performance.now(); slime.dry(); }
-  setTimeout(() => { if (!homeOn) document.body.classList.remove('inkHome'); }, 400);
-}
+// (the ink guy is gone; these stay for the shelved desk and widget code)
+let rest = null, homeOn = false;
+const inkAway = () => false, restMount = () => {}, homeOpen = () => {}, homeClose = () => {}, restAt = () => {};
+function restClear() { rest = null; }
+try { localStorage.removeItem('stray.inkrest'); localStorage.removeItem('stray.guyink'); } catch (e) {}
 
 // Card study notes. Quoted meanings: A. E. Waite, The Pictorial Key to the Tarot (1911).
 // Image notes paraphrase Waite. Planet, sign or element and Hebrew letter follow the Golden Dawn attributions the deck was built on.
@@ -2426,11 +2208,37 @@ const R_SHAPES = [
   [[0, 0], [0, 1], [0, 0], [.45, 0], [.64, .1], [.66, .26], [.5, .42], [0, .47], [.68, 1]],
   [[0, 1], [0, 0], [.5, .02], [.68, .2], [.5, .44], [.05, .48], [.3, .62], [.7, 1]]
 ].map(t => normShape(resample(t, 48)));
-function inkGesture(path) {
-  if (path.length < 8) return;
+// R from its locked parts: an upright stem, a bowl out to the right from the stem's top back to its middle, then a leg down-right
+function runeIsR(segs) {
+  let s = segs.slice();
+  // merge straight runs that kept going the same way
+  for (let i = 1; i < s.length; i++) {
+    const p = s[i - 1], q = s[i];
+    if (p.type === 'line' && q.type === 'line') {
+      const a1 = Math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0]), a2 = Math.atan2(q.b[1] - q.a[1], q.b[0] - q.a[0]);
+      if (Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))) < 0.35) { s.splice(i - 1, 2, {type: 'line', a: p.a, b: q.b, pts: [p.a, q.b]}); i--; }
+    }
+  }
+  const up = g => g.type === 'line' && Math.abs(g.b[1] - g.a[1]) > 1.8 * Math.abs(g.b[0] - g.a[0]);
+  // stem drawn down then back up: keep the upstroke
+  if (s.length > 3 && up(s[0]) && up(s[1]) && s[0].b[1] > s[0].a[1] && s[1].b[1] < s[1].a[1]) s = s.slice(1);
+  if (s.length < 3 || !up(s[0])) return false;
+  const st = s[0], top = Math.min(st.a[1], st.b[1]), Ls = Math.abs(st.b[1] - st.a[1]), sx = (st.a[0] + st.b[0]) / 2;
+  if (Ls < 60 || st.b[1] > st.a[1] + 1) return false;   // stem must end at the top
+  const leg = s[s.length - 1]; if (leg.type !== 'line') return false;
+  const ldx = leg.b[0] - leg.a[0], ldy = leg.b[1] - leg.a[1], ang = Math.atan2(ldy, ldx);
+  if (ldx < 0.12 * Ls || ldy < 0.25 * Ls || ang < 0.35 || ang > 1.45) return false;
+  if (leg.b[1] < top + 0.7 * Ls) return false;
+  const mid = s.slice(1, -1).flatMap(g => g.pts);
+  if (!mid.length) return false;
+  const m0 = mid[0], m1 = mid[mid.length - 1], mx = Math.max(...mid.map(p => p[0]));
+  return Math.abs(m0[1] - top) < 0.3 * Ls && mx - sx > 0.2 * Ls && m1[1] > top + 0.25 * Ls && m1[1] < top + 0.8 * Ls && m1[0] - sx < 0.5 * Ls;
+}
+function inkGesture(path, segs) {
+  if (path.length < 8) return false;
   const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
   const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), size = Math.max(w, h);
-  if (size < 70) return;
+  if (size < 70) return false;
   // circle: closes on itself, round, turns all the way, and sits in the middle of the screen
   const cx = xs.reduce((a, b) => a + b) / xs.length, cy = ys.reduce((a, b) => a + b) / ys.length;
   const rs = path.map(p => Math.hypot(p[0] - cx, p[1] - cy)), rm = rs.reduce((a, b) => a + b) / rs.length;
@@ -2438,14 +2246,16 @@ function inkGesture(path) {
   let turn = 0; for (let i = 1; i < path.length; i++) { let d = Math.atan2(path[i][1] - cy, path[i][0] - cx) - Math.atan2(path[i - 1][1] - cy, path[i - 1][0] - cx); d = Math.atan2(Math.sin(d), Math.cos(d)); turn += d; }
   const closed = Math.hypot(path[0][0] - path[path.length - 1][0], path[0][1] - path[path.length - 1][1]) < size * 0.4;
   const mid = cx > innerWidth * 0.22 && cx < innerWidth * 0.78 && cy > innerHeight * 0.25 && cy < innerHeight * 0.75;
-  if (WIDGETS_ON && closed && cv < 0.28 && Math.abs(turn) > Math.PI * 1.65 && w / h > 0.55 && w / h < 1.8 && mid) { S.vibrate(25); return wPickerOpen(); }
+  if (WIDGETS_ON && closed && cv < 0.28 && Math.abs(turn) > Math.PI * 1.65 && w / h > 0.55 && w / h < 1.8 && mid) { S.vibrate(25); wPickerOpen(); return true; }
   // R: compare against the R shapes, position and size taken out but not rotation
   const s = normShape(resample(path, 48));
   let best = 9; for (const t of R_SHAPES) { let d = 0; for (let i = 0; i < 48; i++) d += Math.hypot(s[i][0] - t[i][0], s[i][1] - t[i][1]); best = Math.min(best, d / 48); }
-  if (best < 0.13 && h > w * 0.9) {
+  if ((segs && runeIsR(segs)) || (best < 0.13 && h > w * 0.9)) {
     S.vibrate(30); S.toast('Refreshing');
-    setTimeout(() => { if (S.reload) S.reload(); else location.reload(); }, 250);
+    setTimeout(() => { if (S.reload) S.reload(); else location.reload(); }, 650);
+    return true;
   }
+  return false;
 }
 
 // ---------- Widgets: glass baubles that drift, knock into each other and hold live info ----------
