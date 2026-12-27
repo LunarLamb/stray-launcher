@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;background:transparent;color:#fff;font:300 15px/1
   box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(130% 90% at 30% -10%,rgba(255,255,255,.15),rgba(255,255,255,0) 62%),radial-gradient(90% 60% at 70% 110%,rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 6px) 10px calc(var(--sab) + 10px)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 6px) 10px calc(max(var(--sab), var(--kb, 0px)) + 10px);transition:padding-bottom .18s ease-out}
 #top{flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
 #top h1{margin:0;font:200 20px/1 system-ui;letter-spacing:.32em;text-transform:uppercase}
 #clock{font:300 13px system-ui;letter-spacing:.14em;color:rgba(255,255,255,.7)}
@@ -106,7 +106,8 @@ function send() {
 $('go').addEventListener('click', send);
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
 $('q').addEventListener('input', () => { const q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; });
-window.onKeyboard = () => { $('log').scrollTop = $('log').scrollHeight; };
+// the shell reports the keyboard's height: the whole layout sits on top of it
+window.onKeyboard = h => { document.documentElement.style.setProperty('--kb', (h || 0) + 'px'); setTimeout(() => { $('log').scrollTop = $('log').scrollHeight; }, 200); };
 window.onBack = () => { if (document.activeElement === $('q')) $('q').blur(); };
 </script>
 </body>
