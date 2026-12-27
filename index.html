@@ -3896,7 +3896,7 @@ window.onBack = () => {
   if (drawerOpen && q.value) { q.value = ''; drawer.classList.remove('searching'); return renderAll(); }
   if (drawerOpen) return closeDrawer();
 };
-window.onHomePressed = () => { closeMenu(); down = null; if (fullW) wCloseFull(); wPickerClose(); studyClose(); if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
+window.onHomePressed = () => { if (reqHomeSkip()) return; closeMenu(); down = null; if (fullW) wCloseFull(); wPickerClose(); studyClose(); if (blankP) blankTo(0); if (drawerOpen || deck.classList.contains('drawerUp')) closeDrawer(); else if (zoneOpen) collapseZone(); else goto(0); };
 window.onShellResume = () => { wResume(); if (drawerOpen) { loadUsage(); renderNote(); renderTop(); if (!q.value && (sortBy === 'recent' || sortBy === 'freq')) renderAll(); } };
 
 (async () => {
@@ -4425,9 +4425,17 @@ function chatSend() {
   ucq.value = ''; ucq.blur(); collapseZone();
 }
 // back from sending: reopen the request pulldown on the page it was sent from
+// coming back through Home after a request: don't reset to the home page, go back to the pulldown instead
+let reqHold = 0;
+function reqHomeSkip() {
+  if (Date.now() - reqHold < 2500) return true;
+  try { const b = JSON.parse(localStorage.getItem('stray.reqBack') || 'null'); if (b && Date.now() - b.at < 90000) { reqReturn(); return true; } } catch (e) {}
+  return false;
+}
 function reqReturn() {
   let b = null; try { b = JSON.parse(localStorage.getItem('stray.reqBack') || 'null'); localStorage.removeItem('stray.reqBack'); } catch (e) {}
   if (!b || Date.now() - b.at > 90000) return;
+  reqHold = Date.now();
   if (pages[b.p] && cur !== b.p) goto(b.p);
   if (b.b && blankP < 0.5) blankTo(1);
   setTimeout(() => { expandZone(); logRender(); }, b.b && blankP < 0.5 ? 700 : 350);
