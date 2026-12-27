@@ -501,6 +501,19 @@ body.inkHome #slime{z-index:61}body.inkHome #ink{z-index:62}
   box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 2px rgba(120,190,255,.4),0 0 12px rgba(150,215,255,.9),0 0 30px rgba(120,190,255,.55);
   -webkit-backdrop-filter:blur(3px) saturate(1.4);backdrop-filter:blur(3px) saturate(1.4)}
 #rspot.on{opacity:1;scale:1}
+#rdim{position:fixed;inset:0;z-index:39;pointer-events:none;opacity:0;transition:opacity .45s;background-size:360px 780px,100% 100%}
+#rdim.on{opacity:1}
+#rstars{position:fixed;inset:0;z-index:43;pointer-events:none;opacity:0;transition:opacity .5s}#rstars.on{opacity:1}
+.rstar{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;scale:var(--s,1);transition:opacity .35s,left .2s,top .2s;
+  background:radial-gradient(circle,#fff 0 1.4px,rgba(215,240,255,.95) 2.4px,rgba(150,212,255,.42) 5px,rgba(140,210,255,0) 11px);
+  animation:rtw var(--d,2s) ease-in-out var(--dl,0s) infinite}
+.rstar::before,.rstar::after{content:'';position:absolute;left:50%;top:50%;width:28px;height:1.5px;margin:-.75px 0 0 -14px;border-radius:1px;
+  background:linear-gradient(90deg,rgba(200,235,255,0),#eef9ff 50%,rgba(200,235,255,0))}
+.rstar::after{transform:rotate(90deg);width:22px;margin-left:-11px}
+.rstar.pop{animation:rpop .42s cubic-bezier(.3,1.6,.5,1)}
+.rstar.out{opacity:0}
+@keyframes rtw{0%,100%{transform:scale(.72) rotate(0deg);opacity:.72}45%{transform:scale(1.12) rotate(18deg);opacity:1}60%{transform:scale(.95) rotate(24deg);opacity:.9}}
+@keyframes rpop{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.7) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 .inked{filter:brightness(.62) saturate(.7);transform:scale(.93);transition:filter .12s,transform .12s}
 .sbtns button{flex:1;height:42px;border:0;border-radius:14px;color:#fff;font:inherit;font-size:14px;font-weight:600;background:rgba(255,255,255,.12)}
 #search{display:flex;align-items:center;gap:10px;height:46px;border-radius:23px;padding:0 16px}
@@ -1127,7 +1140,31 @@ function blankTo(target) {
 // the letter's action runs (R reloads).
 const inkC = $('ink'), inkG = inkC.getContext('2d');
 let ink = null, inkRaf = 0, CUT = null;
-const INCH = 150, SPOT_R = 26, GLASS_W = 30, LOCK_MS = 300, PAUSE_MS = 150, MORE_MS = 1000, CLOUD = 64;
+const INCH = 150, SPOT_R = 26, GLASS_W = 30, LOCK_MS = 300, PAUSE_MS = 150, MORE_MS = 1000, CLOUD = 64, MERGE = 24;
+// the night drops a little while a rune is drawn, with a faint field of fixed stars in it
+const rDim = document.createElement('div'); rDim.id = 'rdim'; document.body.appendChild(rDim);
+const rStars = document.createElement('div'); rStars.id = 'rstars'; document.body.appendChild(rStars);
+let rSky = '';
+function runeSky() {
+  if (rSky) return;
+  const c = document.createElement('canvas'), w = 360, h = 780; c.width = w; c.height = h; const g = c.getContext('2d');
+  for (let i = 0; i < 170; i++) { const r = Math.random() ** 3 * 1.3 + 0.3; g.fillStyle = `rgba(${200 + Math.random() * 55 | 0},${225 + Math.random() * 30 | 0},255,${0.15 + Math.random() * 0.45})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, r, 0, 7); g.fill(); }
+  rSky = c.toDataURL(); rDim.style.backgroundImage = `url(${rSky}),radial-gradient(130% 90% at 50% 45%,rgba(2,6,18,.28),rgba(0,2,10,.5))`;
+}
+// a star: twinkles where a line begins, ends or crosses another; stars this close are the same star
+function starAt(x, y, quiet) {
+  for (const st of ink.stars) if (Math.hypot(st.x - x, st.y - y) < MERGE) return st;
+  const el = document.createElement('i'); el.className = 'rstar';
+  el.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--d:${(1.6 + Math.random() * 1.4).toFixed(2)}s;--dl:${(-Math.random() * 2).toFixed(2)}s;--s:${(0.85 + Math.random() * 0.35).toFixed(2)}`;
+  rStars.appendChild(el); const st = {x, y, el}; ink.stars.push(st);
+  if (!quiet) { el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 420); }
+  return st;
+}
+function segCross(p1, p2, q1, q2) {
+  const d = (p2[0] - p1[0]) * (q2[1] - q1[1]) - (p2[1] - p1[1]) * (q2[0] - q1[0]); if (Math.abs(d) < 1e-6) return null;
+  const t = ((q1[0] - p1[0]) * (q2[1] - q1[1]) - (q1[1] - p1[1]) * (q2[0] - q1[0])) / d, u = ((q1[0] - p1[0]) * (p2[1] - p1[1]) - (q1[1] - p1[1]) * (p2[0] - p1[0])) / d;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])] : null;
+}
 const rSpot = document.createElement('div'); rSpot.id = 'rspot'; document.body.appendChild(rSpot);
 const plen = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
 const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
@@ -1267,7 +1304,8 @@ function inkStart(x, y) {
   const dg = done.getContext('2d'); dg.setTransform(d, 0, 0, d, 0, 0);
   const now = performance.now();
   ink = {x, y, path: [[x, y]], live: [[x, y]], liveLen: 0, segs: [], start: [x, y], still: now, ax: x, ay: y, ending: false, endAt: 0,
-    done, dg, dirty: true, maskFull: false, fin: null, strokes: [[[x, y]]], si: 0, waiting: false, waitT: 0};
+    done, dg, dirty: true, maskFull: false, fin: null, strokes: [[[x, y]]], si: 0, waiting: false, waitT: 0, stars: [], dust: []};
+  runeSky(); rDim.className = 'on'; rStars.innerHTML = ''; rStars.className = 'on';
   rSpot.style.transform = `translate(${x - SPOT_R}px,${y - SPOT_R}px)`; rSpot.className = 'on';
   S.vibrate(20);
   slime.begin(x, y);
@@ -1277,7 +1315,8 @@ function inkStart(x, y) {
 function inkResume(x, y) {
   if (!ink || !ink.waiting) return false;
   clearTimeout(ink.waitT); ink.waiting = false;
-  Object.assign(ink, {x, y, start: [x, y], live: [[x, y]], liveLen: 0, still: performance.now(), ax: x, ay: y, dirty: true});
+  let s0 = [x, y]; for (const st of ink.stars) if (Math.hypot(st.x - x, st.y - y) < MERGE * 1.4) { s0 = [st.x, st.y]; break; }
+  Object.assign(ink, {x, y, start: s0, live: [[x, y]], liveLen: 0, still: performance.now(), ax: x, ay: y, dirty: true});
   ink.strokes.push([[x, y]]); ink.si++; ink.path.push([x, y]);
   rSpot.style.transform = `translate(${x - SPOT_R}px,${y - SPOT_R}px)`; rSpot.className = 'on';
   slime.paint(x, y, x, y); S.vibrate(8);
@@ -1303,23 +1342,33 @@ function inkMove(x, y) {
     }
   }
 }
-function inkLock(endAt, raw) {
+function inkLock(endAt, raw, min = 24) {
   raw = raw || ink.live;
-  const a = ink.start, b = endAt ? endAt.slice() : [ink.x, ink.y];
-  if (plen(raw) < 24) return false;
+  const a = ink.start; let b = endAt ? endAt.slice() : [ink.x, ink.y];
+  if (plen(raw) < min) return false;
+  for (const st of ink.stars) if (Math.hypot(st.x - b[0], st.y - b[1]) < MERGE && Math.hypot(st.x - a[0], st.y - a[1]) > 1) { b = [st.x, st.y]; break; }   // meant to meet that star
   const seg = fitSeg(raw, a, b);
   seg.raw = resample(raw.length > 1 ? raw : [a, b], seg.pts.length); seg.raw[0] = a.slice();
-  seg.fit = seg.pts;   // the clean fit is kept for reading the letter; what shows is the stroke as drawn, lightly smoothed
-  seg.pts = seg.raw.map((p, i, r) => i === 0 || i === r.length - 1 ? p.slice() : [(r[i - 1][0] + 2 * p[0] + r[i + 1][0]) / 4, (r[i - 1][1] + 2 * p[1] + r[i + 1][1]) / 4]);
-  seg.pts[seg.pts.length - 1] = b.slice();
-  seg.at = performance.now(); seg.si = ink.si; ink.segs.push(seg);
+  seg.raw[seg.raw.length - 1] = b.slice(); seg.fit = seg.pts;
+  seg.at = performance.now(); seg.si = ink.si;
+  starAt(a[0], a[1]); starAt(b[0], b[1]);
+  // crossings with earlier lines (not the one it carries on from)
+  const prev = ink.segs[ink.segs.length - 1];
+  for (const o of ink.segs) {
+    if (o === prev && o.si === ink.si) continue;
+    for (let i = 1; i < seg.pts.length; i++) for (let k = 1; k < o.pts.length; k++) {
+      const x = segCross(seg.pts[i - 1], seg.pts[i], o.pts[k - 1], o.pts[k]);
+      if (x && Math.hypot(x[0] - a[0], x[1] - a[1]) > MERGE && Math.hypot(x[0] - b[0], x[1] - b[1]) > MERGE) starAt(x[0], x[1]);
+    }
+  }
+  ink.segs.push(seg);
   ink.start = b; ink.live = [b.slice()]; ink.liveLen = 0; ink.maskFull = true; ink.dirty = true;
   S.vibrate(9);
   return true;
 }
 function inkEnd() {   // finger up: lock what's left, then wait a moment for another stroke
   if (!ink || ink.ending || ink.waiting) return;
-  if (ink.liveLen > 24) inkLock();
+  if (ink.liveLen > 8) inkLock(null, null, 10);
   ink.waiting = true; ink.dirty = true; rSpot.className = '';
   ink.waitT = setTimeout(inkFinish, MORE_MS);
 }
@@ -1347,6 +1396,11 @@ function inkFinish() {
     const proper = clean2.map(st => st.map(p => [n.cx + (p[0] - nb.cx) / nb.s * n.s, n.cy + (p[1] - nb.cy) / nb.s * n.s]));
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of to) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
     ink.fin = {ch: hit.ch, pairs, proper, box: {x0, y0, x1, y1}};
+    // the letter's stars: ends of its strokes and its sharp corners
+    const vs = [];
+    for (const st of proper) { vs.push(st[0], st[st.length - 1]); for (let i = 2; i < st.length - 2; i++) { const a1 = Math.atan2(st[i][1] - st[i - 2][1], st[i][0] - st[i - 2][0]), a2 = Math.atan2(st[i + 2][1] - st[i][1], st[i + 2][0] - st[i][0]); if (Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))) > 0.9) vs.push(st[i]); } }
+    setTimeout(() => { if (!ink) return; ink.stars.forEach(st => st.el.classList.add('out')); ink.stars = []; vs.forEach((v, i) => setTimeout(() => { if (ink) starAt(v[0], v[1]); }, i * 40)); }, 260);
+    for (let i = 0; i < 40; i++) { const L = proper[i % proper.length], p = L[Math.random() * L.length | 0]; ink.dust.push({x: p[0], y: p[1], vx: (Math.random() - .5) * .03, vy: -.02 - Math.random() * .05, r: .6 + Math.random() * 1.4, t0: 320 + Math.random() * 500}); }
     S.vibrate(25);
     setTimeout(() => { const f = RUNE_ACT[hit.ch]; if (f) f(); }, 900);
   }
@@ -1402,12 +1456,21 @@ function inkFrame(now) {
         const cross = Math.min(1, Math.max(0, (t - 220) / 120));   // drawn lines hand over to the proper letter's lines
         if (cross < 1) for (const L of f.pairs) glowLine(G, L.map(([p, q]) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), 3, Math.max(0, fade) * (1 - cross));
         if (cross > 0) for (const L of f.proper) glowLine(G, L, 3 + pk * 2.5, Math.max(0, fade) * cross, 14 + pk * 14);
+        for (const d of ink.dust) { const u = t - d.t0; if (u < 0) continue; const a = Math.max(0, 1 - u / 1100) * Math.max(0, fade + .3); if (a <= 0) continue;
+          G.globalAlpha = Math.min(1, a); G.fillStyle = '#dff3ff'; G.beginPath(); G.arc(d.x + d.vx * u, d.y + d.vy * u, d.r, 0, 7); G.fill(); }
+        G.globalAlpha = 1;
       } else { G.globalAlpha = Math.max(0, fade); G.drawImage(ink.done, 0, 0, innerWidth, innerHeight); G.globalAlpha = 1; }
-      if (t > life) { ink = null; G.clearRect(0, 0, innerWidth, innerHeight); }
+      if (t > (f ? 1150 : 250) && rDim.className) { rDim.className = ''; rStars.className = ''; }
+      if (t > life) { ink = null; G.clearRect(0, 0, innerWidth, innerHeight); rStars.innerHTML = ''; }
     } else if (ink.dirty || anim) {
       G.clearRect(0, 0, innerWidth, innerHeight);
       G.drawImage(ink.done, 0, 0, innerWidth, innerHeight);
-      for (const sg of ink.segs) if (!sg.cached) { const k = ease((now - sg.at) / LOCK_MS); glowLine(G, segAt(sg, k), 3 + (1 - k) * 4, 0.35 + 0.65 * k); }
+      for (const sg of ink.segs) if (!sg.cached) {
+        const k = ease((now - sg.at) / LOCK_MS), pts = segAt(sg, k); glowLine(G, pts, 3 + (1 - k) * 4, 0.35 + 0.65 * k);
+        const c = pts[Math.min(pts.length - 1, Math.floor(k * pts.length))], gr = G.createRadialGradient(c[0], c[1], 0, c[0], c[1], 12);   // a spark runs the new line
+        gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.35, 'rgba(170,225,255,.6)'); gr.addColorStop(1, 'rgba(140,210,255,0)');
+        G.fillStyle = gr; G.fillRect(c[0] - 12, c[1] - 12, 24, 24);
+      }
       ink.dirty = false;
     }
   }
