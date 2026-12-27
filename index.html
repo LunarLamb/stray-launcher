@@ -357,13 +357,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;-webkit-us
 #deck.onBlank.zoneUp #uclog{opacity:1;pointer-events:auto}
 #uclog .ucmsg{max-width:82%;padding:8px 13px;border-radius:18px 18px 6px 18px;background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8 + .12));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1);
   color:#fff;font:300 14px/1.35 system-ui;white-space:pre-wrap;word-break:break-word}
+.ucmsg.rep{align-self:flex-start;border-radius:18px 18px 18px 6px;background:rgba(255,255,255,.08)}
 #uclog .uctime{align-self:center;color:rgba(255,255,255,.5);font:400 10px system-ui;letter-spacing:.14em;text-transform:uppercase;margin:4px 0}
 #deck.onBlank .ficon{display:none}
 #deck #uchat,#deck #uchat *{touch-action:manipulation}
 #uchat textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:#fff;font:300 15px/1.35 system-ui;padding:6px 0;max-height:96px}
 #uchat textarea::placeholder{color:rgba(255,255,255,.45);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
 #uchat button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;padding:8px}#uchat button svg{width:100%;height:100%}
-#deck.onBlank.zoneUp #topdock.lg{--gt:.95}
 /* tablet: no live blur anywhere (its graphics chip is far weaker than the phone's); the glass gets a little more tint instead */
 html.tablet *,html.tablet *::before,html.tablet *::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 html.tablet .lg{background:rgba(var(--tc,0,0,0),.6) !important}
@@ -4388,10 +4388,24 @@ let reqLog = (() => { try { return JSON.parse(localStorage.getItem('stray.reqLog
 function logRender() {
   const fmt = t => { const d = new Date(t), now = new Date(); const hm = d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], {month: 'short', day: 'numeric'}) + ' ' + hm; };
   let last = 0;
-  logEl.innerHTML = reqLog.length ? reqLog.map(m => { const gap = m.at - last > 30 * 60000; last = m.at; return (gap ? `<div class="uctime">${fmt(m.at)}</div>` : '') + `<div class="ucmsg">${m.t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]))}</div>`; }).join('') : '<div class="uctime">Requests you send show up here</div>';
+  logEl.innerHTML = reqLog.length ? reqLog.map(m => { const gap = m.at - last > 30 * 60000; last = m.at; return (gap ? `<div class="uctime">${fmt(m.at)}</div>` : '') + `<div class="ucmsg${m.r ? ' rep' : ''}">${m.t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]))}</div>`; }).join('') : '<div class="uctime">Requests you send show up here</div>';
   logEl.scrollTop = logEl.scrollHeight;
 }
 logRender();
+// replies: the shell keeps the text of the chat app's notifications; merge the new ones in by time
+function logReplies() {
+  if (SV() < 28) return;
+  const got = J(() => S.getChatReplies(), []), seen = new Set(reqLog.filter(m => m.r).map(m => m.at + '|' + m.t));
+  let add = false;
+  for (const r of got) if (!seen.has(r.at + '|' + r.t)) { reqLog.push({t: r.t, at: r.at, r: 1}); add = true; }
+  if (!add) return;
+  reqLog.sort((a, b) => a.at - b.at); if (reqLog.length > 200) reqLog = reqLog.slice(-200);
+  try { localStorage.setItem('stray.reqLog', JSON.stringify(reqLog)); } catch (e) {}
+  logRender();
+}
+window.onChatReply = logReplies;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) logReplies(); });
+logReplies();
 // the shell watches for this app's notifications and checks for a new version of this page when one arrives
 try { if (SV() >= 27) S.setChatApp(localStorage.getItem('stray.chatApp') || ''); } catch (e) {}
 const ucq = chatEl.querySelector('textarea');
