@@ -75,11 +75,16 @@ body.v-home #home,body.v-chat #chat,body.v-kb #kbv{display:flex}
       <label class="set">Height<input type="range" min="220" max="380" step="4" data-k="h"></label>
       <label class="set">Word suggestions<input type="checkbox" data-k="suggest"></label>
       <label class="set">Autocorrect<input type="checkbox" data-k="autocorrect"></label>
+      <label class="set">Capital at sentence start<input type="checkbox" data-k="autocap"></label>
       <label class="set">Number row<input type="checkbox" data-k="numRow"></label>
       <label class="set">Key popups<input type="checkbox" data-k="popup"></label>
       <label class="set">Double space types a period<input type="checkbox" data-k="dotSpace"></label>
       <label class="set">Vibration<select data-k="haptic"><option value="0">Off</option><option value="1">Light</option><option value="2">Strong</option></select></label>
     </div>
+    <div class="card lg"><h3>Learning your typing</h3>
+      <label class="set">Learn how I type<input type="checkbox" data-k="learn"></label>
+      <div class="stat" id="kblearn" style="font-size:13px;color:rgba(255,255,255,.65)"></div>
+      <div class="btns"><button class="btn" id="kbReset">Forget what it learned</button></div></div>
     <div class="card lg"><h3>Customize</h3><div class="stat" style="color:rgba(255,255,255,.6);font-size:13px">Want other layouts, gestures, themes or shortcuts? Ask in Chat and it gets built in.</div></div>
   </div>
 </div>
@@ -113,7 +118,7 @@ go('home');
 window.go = go;
 
 // keyboard: status, live preview, settings (kept in this site's storage, which the keyboard reads)
-const KB_DEF = {h: 300, numRow: false, haptic: 1, popup: true, dotSpace: true, suggest: true, autocorrect: true};
+const KB_DEF = {h: 310, numRow: false, haptic: 1, popup: true, dotSpace: true, suggest: true, autocorrect: true, autocap: false, learn: true};
 let kb = Object.assign({}, KB_DEF, store.get('stray.kb', {}));
 function kbState() { return SV() >= 31 ? J(() => S.imeState(), {}) : {}; }
 function kbShow() {
@@ -122,7 +127,10 @@ function kbShow() {
   $('kbOn').style.display = s.enabled ? 'none' : ''; $('kbPick').style.display = s.current ? 'none' : '';
   document.querySelectorAll('#kbv [data-k]').forEach(i => { const v = kb[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else i.value = v; });
   $('kbprev').style.height = kb.h + 'px';
+  const m = store.get('stray.kbmodel', {}), w = store.get('stray.kbwords', {});
+  $('kblearn').textContent = `${m.taps || 0} taps studied for where you hit each key, ${m.errs || 0} slips caught and fixed, ${Object.keys(m.map || {}).length} of your own misspellings learned, ${Object.keys(w).length} of your words remembered. Stays on this phone.`;
 }
+$('kbReset').addEventListener('click', () => { if (!confirm('Forget everything the keyboard learned about your typing?')) return; try { localStorage.removeItem('stray.kbmodel'); localStorage.removeItem('stray.kbwords'); } catch (e) {} kbShow(); });
 function kbSub() { const s = kbState(); $('kbsub').textContent = SV() < 31 ? '' : s.current ? 'In use' : s.enabled ? 'On' : 'Off'; }
 kbSub();
 $('kbOn').addEventListener('click', () => { if (SV() >= 31) S.imeSettings(); });

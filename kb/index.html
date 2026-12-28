@@ -9,7 +9,7 @@
 html,body{height:100%;overflow:hidden;color:#fff;font:400 15px system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 /* the wood, with the whole keyboard as one glass bubble on it */
 body{background:#17120d url(../wp/wood_tablet.jpg) center/420px repeat}
-#kb{position:absolute;inset:6px 6px 4px;display:flex;flex-direction:column;gap:2px;padding:6px 4px 6px;border-radius:var(--dr,26px);
+#kb{position:absolute;inset:5px 5px 3px;display:flex;flex-direction:column;gap:0;padding:2px 1px 4px;border-radius:var(--dr,26px);
   background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
   -webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));
   box-shadow:inset 1px 1px 0 rgba(255,255,255,var(--spec,.28)),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.45)}
@@ -30,12 +30,12 @@ body{background:#17120d url(../wp/wood_tablet.jpg) center/420px repeat}
 .tools svg{width:22px;height:22px;opacity:.7}
 .k.lit svg path{fill:#fff}
 /* frosted bubbles: space alone; the layer switch and enter also tinted */
-.k.glass{margin:5px 3px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+.k.glass{align-self:center;height:66%;margin:0 4px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.2),inset 0 0 12px rgba(255,255,255,.08)}
 .k.tint{background:linear-gradient(rgba(212,240,255,.26),rgba(160,215,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 12px rgba(150,212,255,.25),0 0 12px rgba(140,210,255,.18);color:#fff;font-size:17px}
 .k.glass.on{background:rgba(255,255,255,.28)}
-.k.sp{flex:4.2 1 0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5)}
-.k.w15{flex:1.5 1 0}.k.w12{flex:1.25 1 0}.half{flex:.5 1 0}
+.k.sp{flex:4.8 1 0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.k.w15{flex:1.5 1 0}.k.lft{flex:1.55 1 0}.k.ent{flex:1.5 1 0}.k.cm{flex:1 1 0}.k.pd{flex:1.1 1 0}.k.w12{flex:1.25 1 0}.half{flex:.5 1 0}
 .k.sm{font-size:19px}
 .pad .k{font-size:30px}.pad .k.glass,.pad .k.fn{font-size:16px}.pad .k.side{font-size:22px;color:rgba(255,255,255,.8)}
 .vline{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.12)}
@@ -51,7 +51,7 @@ const K = window.Kb || {replace() {}, type() {}, del() {}, delWord() {}, enter()
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 let cfg, st = {action: 'enter', kind: 'text', caps: false}, layer = 'abc', shift = 0;   // shift: 0 off, 1 once, 2 lock
 function readCfg() {
-  cfg = Object.assign({h: 300, numRow: false, haptic: 1, popup: true}, get('stray.kb', {}));
+  cfg = Object.assign({h: 310, numRow: false, autocap: false, learn: true, haptic: 1, popup: true}, get('stray.kb', {}));
   const l = Object.assign({tint: 42, tintColor: '#000000', rim: 28, frost: 26, sat: 160, bright: 72, radius: 30}, get('stray.look', {}));
   const hx = (l.tintColor || '#000000').replace('#', ''), n = parseInt(hx.length === 3 ? hx.replace(/./g, c => c + c) : hx, 16) || 0, r = document.documentElement.style;
   r.setProperty('--gt', (l.tint / 100).toFixed(3)); r.setProperty('--tc', `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`); r.setProperty('--spec', (l.rim / 100).toFixed(3));
@@ -92,19 +92,19 @@ function keyHtml(c) {
     case '{half}': return '<div class="half"></div>';
     case '{shift}': return `<div class="k fn w15${shift ? ' lit' : ''}" data-f="shift">${shift === 2 ? I.lock : I.shift}</div>`;
     case '{del}': return `<div class="k fn w15" data-f="del">${I.del}</div>`;
-    case '{sym}': return `<div class="k glass tint w15" data-f="sym">?123</div>`;
+    case '{sym}': return `<div class="k glass tint lft" data-f="sym">?123</div>`;
     case '{sym2}': return `<div class="k fn w12" data-f="sym">?123</div>`;
     case '{sym3}': return `<div class="k fn sm" data-f="sym">!?#</div>`;
     case '{pad}': return `<div class="k fn sm" data-f="pad" style="font-size:13px;line-height:1.1;text-align:center">1 2<br>3 4</div>`;
     case '{more}': return `<div class="k fn w12" data-f="more">=\\&lt;</div>`;
-    case '{abc}': return `<div class="k glass tint w15" data-f="abc">ABC</div>`;
+    case '{abc}': return `<div class="k glass tint lft" data-f="abc">ABC</div>`;
     case '{space}': return `<div class="k glass sp" data-f="space">Stray</div>`;
     case '{spc}': return side(' ', 'space');
-    case '{enter}': return `<div class="k glass tint w15" data-f="enter">${I[st.action] || I.enter}</div>`;
+    case '{enter}': return `<div class="k glass tint ent" data-f="enter">${I[st.action] || I.enter}</div>`;
   }
   if (c[0] === '{' && c[1] === 's') return side(c.slice(2, -1));
   const sh = layer === 'abc' && shift && c.length === 1 ? c.toUpperCase() : c;
-  if (layer === 'abc') return lab(sh, c === ',' || c === '.' ? ' sm' : '', cfg.numRow && /[qwertyuiop]/.test(c) ? null : HINT[c]);
+  if (layer === 'abc') return lab(sh, c === ',' ? ' sm cm' : c === '.' ? ' sm pd' : '', cfg.numRow && /[qwertyuiop]/.test(c) ? null : HINT[c]);
   return lab(c);
 }
 let before = '', lastAuto = null;
@@ -123,7 +123,7 @@ function autoFix() {
   if (st.auto === false || cfg.autocorrect === false || layer !== 'abc') return;
   const w = curWord(); if (!w) return;
   const g = suggest(w);
-  if (g.auto && g.auto !== w) { K.replace(w.length, g.auto); before = before.slice(0, -w.length) + g.auto; lastAuto = {from: w, to: g.auto, at: Date.now()}; }
+  if (g.auto && g.auto !== w) { K.replace(w.length, g.auto); before = before.slice(0, -w.length) + g.auto; lastAuto = {from: w, to: g.auto, at: Date.now()}; fixLearn(w, g.auto, 1); }
 }
 const typed = t => { K.type(t); before += t; bar(); };
 function render() {
@@ -154,7 +154,7 @@ function dist(a, b, cap) {
   for (let i = 1; i <= n; i++) {
     const c = [i]; let lo = i;
     for (let j = 1; j <= m; j++) {
-      const sub = a[i - 1] === b[j - 1] ? 0 : near(a[i - 1], b[j - 1]) ? 0.75 : 1;
+      const sub = a[i - 1] === b[j - 1] ? 0 : (near(a[i - 1], b[j - 1]) ? 0.75 : 1) - confCost(a[i - 1], b[j - 1]);
       let v = Math.min(p[j] + 1, c[j - 1] + (j > 1 && b[j - 1] === b[j - 2] ? 0.35 : 1), p[j - 1] + sub);   // a missed double letter is a small slip
       if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 0.6);
       c[j] = v; if (v < lo) lo = v;
@@ -169,7 +169,8 @@ function fixCase(from, to) { return from[0] && from[0] !== from[0].toLowerCase()
 function suggest(word) {
   const w = word.toLowerCase(), out = [], add = x => { if (x && !out.some(o => o.toLowerCase() === x.toLowerCase())) out.push(fixCase(word, x)); };
   let auto = null;
-  if (FIX[w]) auto = FIX[w];
+  if (model.map[w] && !known(word)) auto = model.map[w];
+  else if (FIX[w]) auto = FIX[w];
   else if (!known(word) && w.length > 1) {
     const cap = w.length > 4 ? 2 : 1, cands = [];
     for (const c of new Set([w[0], ...Object.keys(POS).filter(k => near(k, w[0]))])) for (const x of BUCKET[c] || []) {
@@ -184,6 +185,47 @@ function suggest(word) {
   for (const m of Object.keys(mine)) if (m.length > w.length && m.startsWith(w) && mine[m] > 1) pre.unshift(m);
   add(word); pre.forEach(add);
   return {list: out.slice(0, 3), auto: auto ? fixCase(word, auto) : null};
+}
+// ---------- learning how you type ----------
+// where your finger lands on each letter (so near-misses count as the letter you meant), which letters you mix up,
+// and the fixes you pick for your own misspellings. Kept on the phone only; never in password, email or web fields.
+let model = Object.assign({off: {}, conf: {}, map: {}, taps: 0, errs: 0}, get('stray.kbmodel', {}));
+let modelT = 0; const saveModel = () => { clearTimeout(modelT); modelT = setTimeout(() => { try { localStorage.setItem('stray.kbmodel', JSON.stringify(model)); } catch (e) {} }, 700); };
+const learnOn = () => cfg.learn !== false && st.auto !== false;
+const isL = k => k && k.dataset.c && /^[a-z]$/i.test(k.dataset.c);
+// the letter a touch meant: the nearest key once each key's own landing habit is allowed for
+function meant(x, y, el) {
+  if (!learnOn() || layer !== 'abc' || !isL(el)) return el;
+  let best = el, bd = 1e9;
+  for (const k of document.querySelectorAll('.row .k[data-c]')) {
+    if (!isL(k)) continue;
+    const r = k.getBoundingClientRect(), o = model.off[k.dataset.c.toLowerCase()], on = o && o[2] > 12;
+    const dx = (x - (r.left + r.width / 2 + (on ? o[0] * r.width : 0))) / r.width, dy = (y - (r.top + r.height / 2 + (on ? o[1] * r.height : 0))) / r.height;
+    const d = dx * dx + dy * dy * 0.8; if (d < bd) { bd = d; best = k; }
+  }
+  return best;
+}
+function landed(c, x, y, el) {   // where you hit this letter, as a share of the key
+  const r = el.getBoundingClientRect(), k = c.toLowerCase(), o = model.off[k] || [0, 0, 0];
+  const dx = Math.max(-.5, Math.min(.5, (x - r.left - r.width / 2) / r.width)), dy = Math.max(-.5, Math.min(.5, (y - r.top - r.height / 2) / r.height)), a = 1 / Math.min(80, o[2] + 2);
+  o[0] += (dx - o[0]) * a; o[1] += (dy - o[1]) * a; o[2]++; model.off[k] = o; model.taps++; saveModel();
+}
+let pend = null, slip = null;   // the last letter (confirmed once you keep going); one you just erased
+function tapLetter(c, x, y, el) {
+  if (!learnOn() || layer !== 'abc' || !/^[a-z]$/i.test(c)) { pend = null; return; }
+  if (pend) landed(pend.c, pend.x, pend.y, pend.el);
+  if (slip && Date.now() - slip.t < 1800 && slip.c.toLowerCase() !== c.toLowerCase()) {   // erased one letter and typed another: that tap meant this key
+    const pr = slip.c.toLowerCase() + c.toLowerCase(); model.conf[pr] = (model.conf[pr] || 0) + 1; model.errs++;
+    landed(c, slip.x, slip.y, el); slip = null;
+  }
+  pend = {c, x, y, el, t: Date.now()};
+}
+function eraseLetter() { if (pend && Date.now() - pend.t < 1800) slip = pend; pend = null; }
+const confCost = (a, b) => Math.min(0.45, (model.conf[a + b] || 0) * 0.09);
+function fixLearn(from, to, d) {   // a fix that stuck (or was undone) shifts which letters count as easy slips
+  if (!learnOn() || from.length !== to.length) return;
+  for (let i = 0; i < from.length; i++) { const a = from[i].toLowerCase(), b = to[i].toLowerCase(); if (a !== b) { const k = a + b; model.conf[k] = Math.max(0, (model.conf[k] || 0) + d); } }
+  saveModel();
 }
 function learn(w) { const k = w.toLowerCase(); if (!/^[a-z']+$/.test(k)) return; mine[k] = (mine[k] || 0) + 1; try { localStorage.setItem('stray.kbwords', JSON.stringify(mine)); } catch (e) {} }
 
@@ -206,10 +248,10 @@ document.addEventListener('pointerdown', e => {
   const p = {el, x0: e.clientX, moved: 0}; P.set(e.pointerId, p);
   el.classList.add('on'); showPop(el);
   if (el.dataset.f === 'del' && lastAuto && Date.now() - lastAuto.at < 8000 && before.endsWith(lastAuto.to + ' ')) {   // backspace right after a fix puts back what was typed
-    K.replace(lastAuto.to.length + 1, lastAuto.from); before = before.slice(0, -(lastAuto.to.length + 1)) + lastAuto.from; learn(lastAuto.from); lastAuto = null; p.used = true; bar(); return;
+    K.replace(lastAuto.to.length + 1, lastAuto.from); before = before.slice(0, -(lastAuto.to.length + 1)) + lastAuto.from; learn(lastAuto.from); fixLearn(lastAuto.from, lastAuto.to, -1); if (model.map[lastAuto.from.toLowerCase()]) delete model.map[lastAuto.from.toLowerCase()]; lastAuto = null; p.used = true; bar(); return;
   }
   if (el.dataset.s != null) return;
-  if (el.dataset.f === 'del') { K.del(); before = before.slice(0, -1); bar(); let n = 0; repT = setTimeout(function go() { n++; n > 24 ? K.delWord() : K.del(); buzz(); rep = setTimeout(go, n > 24 ? 140 : 55); }, 420); }
+  if (el.dataset.f === 'del') { K.del(); eraseLetter(); before = before.slice(0, -1); bar(); let n = 0; repT = setTimeout(function go() { n++; n > 24 ? K.delWord() : K.del(); buzz(); rep = setTimeout(go, n > 24 ? 140 : 55); }, 420); }
   if (el.dataset.f === 'space') p.hold = setTimeout(() => { if (!p.moved) { p.used = true; K.picker(); } }, 650);
   if (el.dataset.h) p.hold = setTimeout(() => { if (p.el === el) { p.used = true; buzz(); K.type(el.dataset.h === '☺' ? '🙂' : el.dataset.h); pop.textContent = el.dataset.h; } }, 380);
 });
@@ -227,15 +269,17 @@ document.addEventListener('pointermove', e => {
 function up(e) {
   const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId);
   p.el.classList.remove('on'); hidePop(); clearTimeout(p.hold);
+  if (p.el.dataset.c && !p.used && e.type !== 'pointercancel') p.el = meant(e.clientX, e.clientY, p.el);   // allow for where you tend to land
   const f = p.el.dataset.f, c = p.el.dataset.c;
   if (f === 'del') { clearTimeout(repT); clearTimeout(rep); return; }
   if (e.type === 'pointercancel' || p.used) return;
   if (p.el.dataset.s != null) {   // a suggestion
     const w = curWord(), x = p.el.dataset.s; if (!x) return;
-    K.replace(w.length, x + ' '); before = before.slice(0, before.length - w.length) + x + ' '; learn(x); lastAuto = null; bar(); return;
+    K.replace(w.length, x + ' '); before = before.slice(0, before.length - w.length) + x + ' '; learn(x); if (learnOn() && w && !known(w) && w.toLowerCase() !== x.toLowerCase()) { model.map[w.toLowerCase()] = x; saveModel(); } lastAuto = null; bar(); return;
   }
   if (c != null) {
     if (/^[.,!?;:]$/.test(c)) autoFix();
+    tapLetter(c, e.clientX, e.clientY, p.el);
     typed(c);
     if (layer === 'abc' && shift === 1) { shift = 0; render(); }
     if (layer !== 'abc' && c === "'" ) { layer = 'abc'; render(); }
@@ -258,14 +302,14 @@ function up(e) {
 }
 document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 // the shell: a field gained focus / the cursor moved (auto capitals at sentence starts)
-window.onStart = s => { readCfg(); st = Object.assign(st, s || {}); before = (s && s.before) || ''; lastAuto = null; layer = 'abc'; if (shift !== 2) shift = st.caps ? 1 : 0; render(); };
+window.onStart = s => { readCfg(); st = Object.assign(st, s || {}); before = (s && s.before) || ''; lastAuto = null; layer = 'abc'; if (shift !== 2) shift = st.caps && cfg.autocap ? 1 : 0; render(); };
 window.onSel = (c, b) => { if (typeof b === 'string') { before = b; bar(); } onCaps(c); };
-window.onCaps = c => { if (shift === 2 || layer !== 'abc') return; const want = c ? 1 : 0; if (want !== shift) { shift = want; render(); } };
+window.onCaps = c => { if (shift === 2 || layer !== 'abc' || !cfg.autocap) return; const want = c ? 1 : 0; if (want !== shift) { shift = want; render(); } };
 addEventListener('resize', render);
 addEventListener('storage', () => { readCfg(); render(); });
 readCfg();
 try { st = Object.assign(st, JSON.parse(K.state() || '{}')); } catch (e) {}
-if (!preview) shift = st.caps ? 1 : 0;
+if (!preview) shift = st.caps && cfg.autocap ? 1 : 0;
 render();
 </script>
 </body>
