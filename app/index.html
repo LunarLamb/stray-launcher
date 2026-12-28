@@ -72,9 +72,7 @@ body.v-home #home,body.v-chat #chat,body.v-kb #kbv{display:flex}
     <div class="card lg"><h3>Status</h3><div class="stat" id="kbstat"></div><div class="btns"><button class="btn" id="kbOn">Turn it on</button><button class="btn" id="kbPick">Make it my keyboard</button></div></div>
     <div class="card lg"><h3>Preview</h3><iframe id="kbprev" src="../kb/?preview=1"></iframe></div>
     <div class="card lg"><h3>Feel</h3>
-      <label class="set">Height<input type="range" min="200" max="360" step="4" data-k="h"></label>
-      <label class="set">Key glass<input type="range" min="4" max="24" step="1" data-k="keyAlpha"></label>
-      <label class="set">Key corners<input type="range" min="2" max="20" step="1" data-k="radius"></label>
+      <label class="set">Height<input type="range" min="220" max="380" step="4" data-k="h"></label>
       <label class="set">Number row<input type="checkbox" data-k="numRow"></label>
       <label class="set">Key popups<input type="checkbox" data-k="popup"></label>
       <label class="set">Double space types a period<input type="checkbox" data-k="dotSpace"></label>
@@ -110,9 +108,10 @@ function go(v) { view = v; document.body.className = 'v-' + v; $('title').textCo
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { S.vibrate(10); go(b.dataset.go); }));
 document.querySelector('#top .back').addEventListener('click', () => go('home'));
 go('home');
+window.go = go;
 
 // keyboard: status, live preview, settings (kept in this site's storage, which the keyboard reads)
-const KB_DEF = {h: 268, numRow: true, haptic: 1, popup: true, keyAlpha: 10, radius: 9, dotSpace: true};
+const KB_DEF = {h: 300, numRow: false, haptic: 1, popup: true, dotSpace: true};
 let kb = Object.assign({}, KB_DEF, store.get('stray.kb', {}));
 function kbState() { return SV() >= 31 ? J(() => S.imeState(), {}) : {}; }
 function kbShow() {

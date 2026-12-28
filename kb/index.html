@@ -6,24 +6,38 @@
 <title>Stray keyboard</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
-html,body{height:100%;overflow:hidden;background:transparent;color:#fff;font:400 15px system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
-#kb{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gap,7px);padding:8px 4px 6px;
-  background:linear-gradient(180deg,rgba(var(--tc,0,0,0),calc(.62 + var(--gt,.42) * .3)),rgba(var(--tc,0,0,0),calc(.74 + var(--gt,.42) * .26))),#0b0d12;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--spec,.28) * .9))}
-#kb::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 70% at 30% -20%,rgba(255,255,255,.09),rgba(255,255,255,0) 60%)}
-.row{flex:1;display:flex;gap:var(--kgap,5px);min-height:0}
-.k{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:center;border-radius:var(--kr,9px);
-  background:rgba(255,255,255,var(--ka,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--spec,.28) * .8)),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.35);
-  font:300 calc(var(--fs,21px)) system-ui;transition:background .12s}
-.k.fn{background:rgba(255,255,255,calc(var(--ka,.1) * .55));font-size:13px;letter-spacing:.06em}
-.k.on{background:rgba(255,255,255,.3);transition:none}
-.k.lit{background:rgba(212,240,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px rgba(140,210,255,.35)}
-.k svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.k.sp{flex:4.6 1 0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.45)}
-.k.w15{flex:1.45 1 0}.k.w12{flex:1.2 1 0}.half{flex:.5 1 0}
-#pop{position:absolute;pointer-events:none;display:none;align-items:flex-start;justify-content:center;padding-top:6px;border-radius:12px;
-  background:rgba(40,46,58,.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.5);font:300 30px system-ui;z-index:5}
-.num .k{font-size:24px}
+html,body{height:100%;overflow:hidden;color:#fff;font:400 15px system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+/* the wood, with the whole keyboard as one glass bubble on it */
+body{background:#17120d url(../wp/wood_tablet.jpg) center/420px repeat}
+#kb{position:absolute;inset:6px 6px 4px;display:flex;flex-direction:column;gap:2px;padding:6px 4px 6px;border-radius:var(--dr,26px);
+  background:rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8));
+  -webkit-backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));backdrop-filter:blur(var(--gb,26px)) saturate(var(--gs,160%)) brightness(var(--gbr,.72));
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,var(--spec,.28)),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.45)}
+#kb::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(130% 90% at 30% -10%,rgba(255,255,255,.15),rgba(255,255,255,0) 62%),radial-gradient(90% 60% at 70% 110%,rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
+.tools{flex:.72;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.tools .k{flex:none;width:44px;height:100%}
+.row{flex:1;display:flex;min-height:0;position:relative;z-index:1}
+/* letters float on the bubble; no key caps */
+.k{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:center;border-radius:14px;font:300 var(--fs,26px)/1 system-ui;text-shadow:0 0 8px rgba(255,255,255,.18)}
+.k i{position:absolute;top:14%;right:16%;font:400 11px/1 system-ui;font-style:normal;color:rgba(255,255,255,.55);text-shadow:none}
+.k.on{background:radial-gradient(circle,rgba(255,255,255,.2),rgba(255,255,255,0) 70%)}
+.k.fn{font-size:15px;color:rgba(255,255,255,.75)}
+.k svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tools svg{width:22px;height:22px;opacity:.7}
+.k.lit svg path{fill:#fff}
+/* frosted bubbles: space alone; the layer switch and enter also tinted */
+.k.glass{margin:5px 3px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.2),inset 0 0 12px rgba(255,255,255,.08)}
+.k.tint{background:linear-gradient(rgba(212,240,255,.26),rgba(160,215,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 12px rgba(150,212,255,.25),0 0 12px rgba(140,210,255,.18);color:#fff;font-size:17px}
+.k.glass.on{background:rgba(255,255,255,.28)}
+.k.sp{flex:4.2 1 0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.k.w15{flex:1.5 1 0}.k.w12{flex:1.25 1 0}.half{flex:.5 1 0}
+.k.sm{font-size:19px}
+.pad .k{font-size:30px}.pad .k.glass,.pad .k.fn{font-size:16px}.pad .k.side{font-size:22px;color:rgba(255,255,255,.8)}
+.vline{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.12)}
+#pop{position:absolute;pointer-events:none;display:none;align-items:flex-start;justify-content:center;padding-top:6px;border-radius:14px;
+  background:rgba(30,34,44,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.5);font:300 30px system-ui;z-index:5}
 </style>
 </head>
 <body>
@@ -34,15 +48,14 @@ const K = window.Kb || {type() {}, del() {}, delWord() {}, enter() {}, cursor() 
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 let cfg, st = {action: 'enter', kind: 'text', caps: false}, layer = 'abc', shift = 0;   // shift: 0 off, 1 once, 2 lock
 function readCfg() {
-  cfg = Object.assign({h: 268, numRow: true, haptic: 1, popup: true, keyAlpha: 10, radius: 9}, get('stray.kb', {}));
-  const l = Object.assign({tint: 42, tintColor: '#000000', rim: 28}, get('stray.look', {}));
+  cfg = Object.assign({h: 300, numRow: false, haptic: 1, popup: true}, get('stray.kb', {}));
+  const l = Object.assign({tint: 42, tintColor: '#000000', rim: 28, frost: 26, sat: 160, bright: 72, radius: 30}, get('stray.look', {}));
   const hx = (l.tintColor || '#000000').replace('#', ''), n = parseInt(hx.length === 3 ? hx.replace(/./g, c => c + c) : hx, 16) || 0, r = document.documentElement.style;
   r.setProperty('--gt', (l.tint / 100).toFixed(3)); r.setProperty('--tc', `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`); r.setProperty('--spec', (l.rim / 100).toFixed(3));
-  r.setProperty('--ka', (cfg.keyAlpha / 100).toFixed(3)); r.setProperty('--kr', cfg.radius + 'px');
+  r.setProperty('--gb', l.frost + 'px'); r.setProperty('--gs', l.sat + '%'); r.setProperty('--gbr', (l.bright / 100).toFixed(3)); r.setProperty('--dr', Math.min(34, l.radius) + 'px');
 }
 const I = {
   shift: '<svg viewBox="0 0 24 24"><path d="M12 4 4 12h4v7h8v-7h4z"/></svg>',
-  shiftOn: '<svg viewBox="0 0 24 24"><path d="M12 4 4 12h4v7h8v-7h4z" fill="#fff"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><path d="M12 3 4 11h4v5h8v-5h4z" fill="#fff"/><path d="M8 20h8"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="m12 9 5 6m0-6-5 6"/></svg>',
   enter: '<svg viewBox="0 0 24 24"><path d="M19 5v7H6m4-4-4 4 4 4"/></svg>',
@@ -50,41 +63,57 @@ const I = {
   send: '<svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg>',
   go: '<svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>',
   next: '<svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>',
-  done: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'
+  done: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  spc: '<svg viewBox="0 0 24 24"><path d="M5 10v4h14v-4"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-2.9 1.8-1.6V11L4.2 9.4l1.7-2.9 2.3.8 1.6-.9z"/></svg>',
+  globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
 };
 // rows as lists of keys; words in braces are the special keys
 const T = str => str.split(' ');
 const L = {
   abc: [T('q w e r t y u i o p'), T('{half} a s d f g h j k l {half}'), T('{shift} z x c v b n m {del}'), T('{sym} , {space} . {enter}')],
-  sym: [T('1 2 3 4 5 6 7 8 9 0'), T('@ # $ _ & - + ( ) /'), T('{more} * " \' : ; ! ? {del}'), T('{abc} , {space} . {enter}')],
-  more: [T('~ ` | • √ π ÷ × ¶ ∆'), T('£ ¢ € ¥ ^ ° = { } \\'), T('{sym2} % © ® ™ ✓ [ ] {del}'), T('{abc} < {space} > {enter}')],
-  num: [T('1 2 3 -'), T('4 5 6 ,'), T('7 8 9 {del}'), T('* 0 . {enter}')]
+  sym: [T('1 2 3 4 5 6 7 8 9 0'), T('@ # $ _ & - + ( ) /'), T('{more} * " \' : ; ! ? {del}'), T('{abc} , {pad} {space} . {enter}')],
+  more: [T('~ ` | • √ π ÷ × § ∆'), T('£ ¢ € ¥ ^ ° = { } \\'), T('{sym2} % © ® ™ ✓ [ ] {del}'), T('{abc} < {pad} {space} > {enter}')],
+  pad: [T('{s+} 1 2 3 {s%}'), T('{s-} 4 5 6 {spc}'), T('{s*} 7 8 9 {del}'), T('{abc} , {sym3} 0 = . {enter}')],
+  num: [T('{s+} 1 2 3 {s%}'), T('{s-} 4 5 6 {spc}'), T('{s*} 7 8 9 {del}'), T('{s/} , 0 . {enter}')]
 };
+// long-press hints, as on his current keyboard
+const HINT = {q: '1', w: '2', e: '3', r: '4', t: '5', y: '6', u: '7', i: '8', o: '9', p: '0', a: '@', s: '#', d: '$', f: '_', g: '&', h: '-', j: '+', k: '(', l: ')', z: '*', x: '"', c: "'", v: ':', b: ';', n: '!', m: '?', ',': '☺'};
 const NUMROW = T('1 2 3 4 5 6 7 8 9 0');
 function keyHtml(c) {
-  const lab = (t, cls = '') => `<div class="k${cls}" data-c="${t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`;
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const lab = (t, cls = '', hint) => `<div class="k${cls}" data-c="${esc(t)}"${hint ? ` data-h="${esc(hint)}"` : ''}>${esc(t)}${hint && hint !== '☺' ? `<i>${esc(hint)}</i>` : ''}</div>`;
+  const side = (t, f) => `<div class="k side"${f ? ` data-f="${f}"` : ` data-c="${esc(t)}"`}>${f === 'space' ? I.spc : esc(t)}</div>`;
   switch (c) {
     case '{half}': return '<div class="half"></div>';
-    case '{shift}': return `<div class="k fn w15${shift ? ' lit' : ''}" data-f="shift">${shift === 2 ? I.lock : shift ? I.shiftOn : I.shift}</div>`;
+    case '{shift}': return `<div class="k fn w15${shift ? ' lit' : ''}" data-f="shift">${shift === 2 ? I.lock : I.shift}</div>`;
     case '{del}': return `<div class="k fn w15" data-f="del">${I.del}</div>`;
-    case '{sym}': return `<div class="k fn w15" data-f="sym">?123</div>`;
-    case '{sym2}': return `<div class="k fn w12" data-f="sym">123</div>`;
+    case '{sym}': return `<div class="k glass tint w15" data-f="sym">?123</div>`;
+    case '{sym2}': return `<div class="k fn w12" data-f="sym">?123</div>`;
+    case '{sym3}': return `<div class="k fn sm" data-f="sym">!?#</div>`;
+    case '{pad}': return `<div class="k fn sm" data-f="pad" style="font-size:13px;line-height:1.1;text-align:center">1 2<br>3 4</div>`;
     case '{more}': return `<div class="k fn w12" data-f="more">=\\&lt;</div>`;
-    case '{abc}': return `<div class="k fn w15" data-f="abc">ABC</div>`;
-    case '{space}': return `<div class="k sp" data-f="space">Stray</div>`;
-    case '{enter}': return `<div class="k fn w15" data-f="enter">${I[st.action] || I.enter}</div>`;
+    case '{abc}': return `<div class="k glass tint w15" data-f="abc">ABC</div>`;
+    case '{space}': return `<div class="k glass sp" data-f="space">Stray</div>`;
+    case '{spc}': return side(' ', 'space');
+    case '{enter}': return `<div class="k glass tint w15" data-f="enter">${I[st.action] || I.enter}</div>`;
   }
-  if (layer === 'abc' && (c === ',' || c === '.')) return lab(c, ' fn');
-  return lab(layer === 'abc' && shift ? c.toUpperCase() : c);
+  if (c[0] === '{' && c[1] === 's') return side(c.slice(2, -1));
+  const sh = layer === 'abc' && shift && c.length === 1 ? c.toUpperCase() : c;
+  if (layer === 'abc') return lab(sh, c === ',' || c === '.' ? ' sm' : '', cfg.numRow && /[qwertyuiop]/.test(c) ? null : HINT[c]);
+  return lab(c);
 }
 function render() {
   const kb = document.getElementById('kb'), lay = st.kind === 'num' ? 'num' : layer;
   const rows = L[lay].slice(); if (lay === 'abc' && cfg.numRow) rows.unshift(NUMROW);
-  kb.className = lay === 'num' ? 'num' : '';
+  kb.className = lay === 'num' || lay === 'pad' ? 'pad' : '';
   const keep = layer; layer = lay;
-  kb.innerHTML = rows.map(r => `<div class="row">${r.map(keyHtml).join('')}</div>`).join('');
+  const tools = `<div class="tools"><div class="k" data-f="settings">${I.gear}</div><div class="k" data-f="switch">${I.globe}</div><div class="k" data-f="hide">${I.down}</div></div>`;
+  kb.innerHTML = tools + rows.map(r => `<div class="row">${r.map(keyHtml).join('')}</div>`).join('');
+  if (lay === 'num' || lay === 'pad') kb.insertAdjacentHTML('beforeend', '');
   layer = keep;
-  document.documentElement.style.setProperty('--fs', Math.max(17, Math.min(24, innerHeight / (rows.length * 2.6))) + 'px');
+  document.documentElement.style.setProperty('--fs', Math.max(19, Math.min(28, innerHeight / (rows.length * 2.3))) + 'px');
 }
 const buzz = () => { if (cfg.haptic) K.buzz(cfg.haptic === 1 ? 8 : 18); };
 // key popup
@@ -106,6 +135,7 @@ document.addEventListener('pointerdown', e => {
   el.classList.add('on'); showPop(el);
   if (el.dataset.f === 'del') { K.del(); let n = 0; repT = setTimeout(function go() { n++; n > 24 ? K.delWord() : K.del(); buzz(); rep = setTimeout(go, n > 24 ? 140 : 55); }, 420); }
   if (el.dataset.f === 'space') p.hold = setTimeout(() => { if (!p.moved) { p.used = true; K.picker(); } }, 650);
+  if (el.dataset.h) p.hold = setTimeout(() => { if (p.el === el) { p.used = true; buzz(); K.type(el.dataset.h === '☺' ? '🙂' : el.dataset.h); pop.textContent = el.dataset.h; } }, 380);
 });
 document.addEventListener('pointermove', e => {
   const p = P.get(e.pointerId); if (!p) return;
@@ -140,6 +170,10 @@ function up(e) {
   else if (f === 'sym') { layer = 'sym'; render(); }
   else if (f === 'more') { layer = 'more'; render(); }
   else if (f === 'abc') { layer = 'abc'; render(); }
+  else if (f === 'pad') { layer = 'pad'; render(); }
+  else if (f === 'settings') K.settings && K.settings();
+  else if (f === 'switch') K.picker();
+  else if (f === 'hide') K.hide();
 }
 document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 // the shell: a field gained focus / the cursor moved (auto capitals at sentence starts)
