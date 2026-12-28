@@ -123,7 +123,7 @@ let kb = Object.assign({}, KB_DEF, store.get('stray.kb', {}));
 function kbState() { return SV() >= 31 ? J(() => S.imeState(), {}) : {}; }
 function kbShow() {
   const s = kbState();
-  $('kbstat').textContent = SV() < 31 ? 'Needs the newest app install.' : s.current ? 'Stray keyboard is your keyboard.' : s.enabled ? 'Turned on, but not your current keyboard yet.' : 'Not turned on yet.';
+  $('kbstat').textContent = (SV() ? `App version ${SV()}. ` : '') + (SV() < 31 ? 'Needs the newest app install.' : s.current ? 'Stray keyboard is your keyboard.' : s.enabled ? 'Turned on, but not your current keyboard yet.' : 'Not turned on yet.');
   $('kbOn').style.display = s.enabled ? 'none' : ''; $('kbPick').style.display = s.current ? 'none' : '';
   document.querySelectorAll('#kbv [data-k]').forEach(i => { const v = kb[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else i.value = v; });
   $('kbprev').style.height = kb.h + 'px';
