@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;background:transparent;color:#fff;font:300 15px/1
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(130% 90% at 30% -10%,rgba(255,255,255,.15),rgba(255,255,255,0) 62%),radial-gradient(90% 60% at 70% 110%,rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 6px) 10px calc(max(var(--sab), var(--kb, 0px)) + 10px);transition:padding-bottom .18s ease-out}
-#top{flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+#top{flex:none;min-height:54px;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
 #top h1{margin:0;font:200 20px/1 system-ui;letter-spacing:.32em;text-transform:uppercase}
 #clock{font:300 13px system-ui;letter-spacing:.14em;color:rgba(255,255,255,.7)}
 #top .back{display:none;width:30px;height:30px;margin-right:6px;border:0;background:none;padding:4px;color:#fff}
@@ -56,11 +56,11 @@ body.v-home #home,body.v-chat #chat,body.v-kb #kbv{display:flex}
 #go svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 #go:active{background:rgba(255,255,255,.12)}
 /* texts: yours float free, theirs sit in glass bubbles tinted their color */
-body.v-txt #txt,body.v-thr #thr,body.v-new #newt{display:flex}
+body.v-txt #txt,body.v-thr #thr,body.v-new #newt,body.v-info #info,body.v-tset #tset,body.v-find #find{display:flex}
 #act{display:none;align-items:center;gap:6px}
 #act button{width:36px;height:36px;border:0;background:none;color:#fff;padding:7px}
 #act svg,.fab svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#act i{display:block;width:20px;height:20px;border-radius:50%;margin:1px;background:rgb(var(--c));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 10px rgba(var(--c),.6)}
+
 body.v-thr #act{display:flex}body.v-thr #clock{display:none}
 body.v-thr #top{padding:0 12px 0 16px}body.v-thr #top .l{min-width:0;flex:1}
 body.v-thr #title{letter-spacing:.02em;text-transform:none;font:300 19px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -84,8 +84,8 @@ body.v-thr #title{letter-spacing:.02em;text-transform:none;font:300 19px/1.25 sy
 .tx .av{width:32px;height:32px;font-size:13px}.tx .av.gone{visibility:hidden}
 .tx .w{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .tx .sn{margin:0 0 3px 12px;font:400 11px system-ui;color:rgb(var(--c));filter:brightness(1.4);text-shadow:0 1px 3px #000}
-.bb{padding:9px 14px;border-radius:20px;font:300 15.5px/1.36 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;
-  background:radial-gradient(130% 120% at 25% -20%,rgba(255,255,255,.2),rgba(255,255,255,0) 65%),linear-gradient(rgba(var(--c),.44),rgba(var(--c),.3)),rgba(24,26,32,.5);
+.bb{padding:9px 14px;border-radius:20px;font:300 var(--fs,15.5px)/1.36 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;
+  background:radial-gradient(130% 120% at 25% -20%,rgba(255,255,255,.2),rgba(255,255,255,0) 65%),linear-gradient(rgba(var(--c),var(--tn,.44)),rgba(var(--c),calc(var(--tn,.44) * .68))),rgba(24,26,32,.5);
   box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28) + .06)),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .2)),0 4px 12px rgba(0,0,0,.28)}
 .tx.last .bb:last-child{border-bottom-left-radius:7px}
 .tx.me{align-self:flex-end;max-width:80%}.tx.me .w{align-items:flex-end}
@@ -103,30 +103,50 @@ body.v-thr #title{letter-spacing:.02em;text-transform:none;font:300 19px/1.25 sy
 #nq{width:100%;background:none;border:0;outline:0;color:#fff;font:300 16px system-ui;padding:15px 20px;user-select:text}
 .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(0,0,0,.45);padding:10px 10px calc(var(--sab) + 10px)}.sheet.on{display:flex}
 .sheet .card{width:100%;background:rgba(20,22,28,.94)}
-.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;justify-items:center}.sw button{width:40px;height:40px;border-radius:50%;border:0;background:rgb(var(--c));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}.sw button.on{box-shadow:inset 0 0 0 3px #fff}
-#hue{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:9px;background:linear-gradient(90deg,#f55,#fa4,#fe5,#5d6,#4dd,#58f,#a6f,#f5b,#f55)}
-#hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:rgb(var(--c));border:3px solid #fff}
 #view{position:fixed;inset:0;z-index:30;display:none;background:rgba(0,0,0,.94);align-items:center;justify-content:center}#view.on{display:flex}#view img,#view video{max-width:100%;max-height:100%}
+#tgear{display:none;width:38px;height:38px;border:0;background:none;color:#fff;padding:8px;margin-right:-8px}#tgear svg,#tadd svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}body.v-txt #tgear{display:block}body.v-txt #clock{display:none}
+.ic{display:inline-flex}.ic svg{width:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.av .ic{width:55%}.th .n .ic{flex:none;width:14px;color:rgba(255,255,255,.5);align-self:center;margin-left:-4px}.th .n b{flex:0 1 auto}.th .n time{margin-left:auto}.th.mu{opacity:.55}
+.nof .tx .av{display:none}
+#mlw{flex:1;min-height:0;position:relative;display:flex}#tnow{position:absolute;left:50%;bottom:10px;transform:translate(-50%,70px);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s;border:0;color:#fff;border-radius:18px;padding:8px 16px;font:400 12px system-ui;background:rgba(20,22,28,.86)}#tnow.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#tadd{flex:none;width:34px;height:38px;border:0;background:none;color:#fff;padding:6px 3px;margin-left:-8px}#tray{display:flex;gap:8px;padding:0 8px}#tray div{position:relative;width:74px;height:74px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:12px}#tray img{width:100%;height:100%;object-fit:cover}#tray button{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font:400 15px/1 system-ui;padding:0}
+.nw{display:flex;align-items:center;gap:10px;margin:12px 6px 4px;font:600 10px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#ff7d86}.nw::before,.nw::after{content:"";flex:1;height:1px;background:rgba(255,110,120,.55)}
+.tx{transition:background .5s;border-radius:22px}.tx.hit{background:rgba(255,255,255,.22)}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin:3px 4px 0}.rx button{border:0;border-radius:12px;padding:3px 9px;font:500 13px/1.3 system-ui;color:#fff;background:rgba(30,33,41,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.rx .mine{background:rgba(var(--c),.4);box-shadow:inset 0 0 0 1px rgba(var(--c),.95)}
+.sheet h3,.card h3{margin:0;font:400 10px system-ui;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.55)}#mbody{display:flex;flex-direction:column;gap:12px}
+.qk{display:flex;gap:6px;justify-content:space-between}.qk button,.qk input{flex:1 1 0;min-width:0;height:46px;border:0;border-radius:23px;background:rgba(255,255,255,.09);color:#fff;font:400 23px/46px system-ui;text-align:center;padding:0;outline:0;user-select:text}.qk .on{background:rgba(255,255,255,.3)}
+.acts{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.06)}.acts button{border:0;border-bottom:1px solid rgba(255,255,255,.08);background:none;color:#fff;text-align:left;padding:14px 16px;font:300 15px system-ui}.acts button:active{background:rgba(255,255,255,.1)}.red{color:#ff9a92 !important}.dts{text-align:center;font:300 12px system-ui;color:rgba(255,255,255,.55)}
+.view.scr{flex-direction:column;gap:10px;padding-bottom:10px}.view.scr>*{flex:none}
+.hero{display:flex;flex-direction:column;align-items:center;gap:5px;padding:24px 14px 16px;background:linear-gradient(rgba(var(--c),.42),rgba(var(--c),.06) 62%),rgba(var(--tc,0,0,0),calc(var(--gt,.42) * .8))}.hero .av{width:92px;height:92px;font-size:36px;margin-bottom:8px}.iname{font:300 24px/1.2 system-ui;text-align:center}.isub{font:300 13px system-ui;color:rgba(255,255,255,.72)}
+.iacts{display:flex;gap:10px;margin-top:12px;align-self:stretch;justify-content:center}.iacts button{flex:1 1 0;max-width:84px;border:0;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font:300 11.5px system-ui}.iacts .ic{width:22px}.iacts button:active{background:rgba(255,255,255,.22)}
+.fld{width:100%;border:0;outline:0;resize:none;border-radius:13px;background:rgba(255,255,255,.08);color:#fff;font:300 15px/1.4 system-ui;padding:10px 13px;user-select:text}.fld::placeholder,#fq::placeholder{color:rgba(255,255,255,.45)}
+button.set{width:100%;border:0;background:none;color:#fff;padding:3px 0;text-align:left}.val{color:rgba(255,255,255,.7);text-align:right;overflow-wrap:anywhere}.set{color:#fff}.dim{color:rgba(255,255,255,.6);font-size:13px}.card .th{padding:7px 0}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;justify-items:center}.sw button{width:38px;height:38px;border-radius:50%;border:0;background:rgb(var(--c));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}.sw button.on{box-shadow:inset 0 0 0 3px #fff}
+.hue{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:4px 0;border-radius:9px;background:linear-gradient(90deg,#f55,#fa4,#fe5,#5d6,#4dd,#58f,#a6f,#f5b,#f55)}.hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:rgb(var(--c));border:3px solid #fff}
+.pads{padding:12px;min-height:240px}.tabs{display:flex;gap:6px}.tabs button,.chips button{border:0;border-radius:15px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);font:400 13px system-ui}.tabs button{flex:1}.tabs .on,.chips .on{background:rgba(var(--c,160,205,255),.55);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:14px;overflow:hidden}.grid button{position:relative;aspect-ratio:1;border:0;padding:0;background:rgba(255,255,255,.06)}.grid img{width:100%;height:100%;object-fit:cover;display:block}.grid .vid::after{content:"▶";position:absolute;right:7px;bottom:5px;color:#fff;font-size:13px;text-shadow:0 0 5px #000}
+.cnt{padding:4px 6px 8px;font:300 12px system-ui;color:rgba(255,255,255,.6)}.chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 6px}.chips .go{background:#fff;color:#111}
+#fq{width:100%;background:none;border:0;outline:0;color:#fff;font:300 16px system-ui;padding:15px 20px;user-select:text}#find{--c:160,205,255}
+.th.res{align-items:flex-start;padding:10px 8px}.th.res .av{width:36px;height:36px;font-size:14px}.av.you{font-size:11px !important;--c:120,130,145}.th.res p{white-space:normal;overflow:visible;overflow-wrap:anywhere}.th mark{background:rgba(255,214,90,.9);color:#111;border-radius:3px}.thumb{flex:none;width:52px;height:52px;border-radius:10px;object-fit:cover}.lnk{display:inline-block;margin:-4px 0 8px 57px;color:#a9d4ff;font:400 13px system-ui}
+.plus{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font:300 22px/1 system-ui}.smp{display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="top" class="lg"><div class="l"><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1 id="title">Stray</h1></div><span id="clock"></span><div id="act"><button id="tcall" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.5 3.5 9.5 4l1.2 4-2 1.6c1.2 2.5 3.2 4.5 5.7 5.7l1.6-2 4 1.200.5 3c0 1.2-1 2.2-2.2 2.2C10.8 19.7 4.3 13.2 4.3 5.7c0-1.2 1-2.2 2.2-2.2z"/></svg></button><button id="tcol" aria-label="Color"><i></i></button></div></div>
+  <div id="top" class="lg"><div class="l"><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1 id="title">Stray</h1></div><span id="clock"></span><div id="act"><button id="tfind" aria-label="Search this chat"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button><button id="tcall" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.5 3.5 9.5 4l1.2 4-2 1.6c1.2 2.5 3.2 4.5 5.7 5.7l1.6-2 4 1.200.5 3c0 1.2-1 2.2-2.2 2.2C10.8 19.7 4.3 13.2 4.3 5.7c0-1.2 1-2.2 2.2-2.2z"/></svg></button></div><button id="tgear" aria-label="Text settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 3h3.4l.5 2.4 1.600.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.600.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.300.8-1.7-2.9 1.8-1.6V11L4.2 9.4l1.7-2.9 2.300.8 1.6-.9z"/></svg></button></div>
   <div id="home" class="view">
-    <button class="tile lg" data-go="chat"><svg viewBox="0 0 24 24"><path d="M4 6.5C4 5 5.2 4 6.6 4h10.8C18.8 4 20 5 20 6.5v7c0 1.5-1.2 2.5-2.6 2.5H11l-4.5 4v-4h0C5.1 16 4 15 4 13.5z"/><path d="M8.5 9.2h7M8.5 12h4.5"/></svg>Chat</button>
     <button class="tile lg" data-go="txt"><svg viewBox="0 0 24 24"><path d="M3.5 6.5C3.5 5.1 4.6 4 6 4h8.5C15.9 4 17 5.1 17 6.5v4c0 1.4-1.1 2.5-2.5 2.5H9l-3.5 3v-3C4.4 12.8 3.5 11.8 3.5 10.5z"/><path d="M19.5 8.8c.7.4 1 1 1 1.9v4c0 1.2-.8 2.1-1.9 2.3v2.8L15.2 17h-3.7c-.8 0-1.4-.3-1.9-.8"/></svg>Texts<span class="sub" id="txsub"></span></button>
     <button class="tile lg" data-go="kb"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M9 9.5h.01M12 9.5h.01M15 9.5h.01M18 9.5h.01M6 12.2h.01M9 12.2h.01M12 12.2h.01M15 12.2h.01M18 12.2h.01M8 15h8"/></svg>Keyboard<span class="sub" id="kbsub"></span></button>
   </div>
   <div id="txt" class="view"><div id="tl" class="scr lg"></div><button class="fab lg" id="tnew" aria-label="New text"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg></button></div>
   <div id="newt" class="view"><div class="lg" style="flex:none;border-radius:24px"><input id="nq" placeholder="Name or number" autocomplete="off"></div><div id="nl" class="scr"></div></div>
   <div id="thr" class="view">
-    <div id="ml" class="scr"></div>
-    <div id="tbar" class="lg"><textarea id="tq" rows="1" placeholder="Text"></textarea><button id="tgo" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg></button></div>
+    <div id="mlw"><div id="ml" class="scr"></div><button id="tnow" class="lg">Jump to present</button></div>
+    <div id="tray" style="display:none"></div>
+    <div id="tbar" class="lg"><button id="tadd" aria-label="Add a picture"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="tfile" accept="image/*,video/*" hidden><textarea id="tq" rows="1" placeholder="Text"></textarea><button id="tgo" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg></button></div>
   </div>
-  <div id="chat" class="view">
-    <div id="logw" class="lg"><h2>Requests</h2><div id="log"></div></div>
-    <div id="bar" class="lg"><textarea id="q" rows="1" placeholder="Ask for anything"></textarea><button id="go" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg></button></div>
-  </div>
+  <div id="info" class="view scr"></div>
+  <div id="tset" class="view scr"></div>
+  <div id="find" class="view"><div class="lg" style="flex:none;border-radius:24px"><input id="fq" type="text" autocomplete="off"></div><div id="fchips" class="chips"></div><div id="fl" class="scr"></div></div>
   <div id="kbv" class="view">
     <div class="card lg"><h3>Status</h3><div class="stat" id="kbstat"></div><div class="btns"><button class="btn" id="kbOn">Turn it on</button><button class="btn" id="kbPick">Make it my keyboard</button></div></div>
     <div class="card lg"><h3>Preview</h3><iframe id="kbprev" src="../kb/?preview=1"></iframe></div>
@@ -144,11 +164,10 @@ body.v-thr #title{letter-spacing:.02em;text-transform:none;font:300 19px/1.25 sy
       <label class="set">Learn how I type<input type="checkbox" data-k="learn"></label>
       <div class="stat" id="kblearn" style="font-size:13px;color:rgba(255,255,255,.65)"></div>
       <div class="btns"><button class="btn" id="kbReset">Forget what it learned</button></div></div>
-    <div class="card lg"><h3>Customize</h3><div class="stat" style="color:rgba(255,255,255,.6);font-size:13px">Want other layouts, gestures, themes or shortcuts? Ask in Chat and it gets built in.</div></div>
+    <div class="card lg"><h3>Customize</h3><div class="stat" style="color:rgba(255,255,255,.6);font-size:13px">Want other layouts, gestures, themes or shortcuts? Ask in Chat, at the top of Texts, and it gets built in.</div></div>
   </div>
 </div>
-<div class="sheet" id="csheet"><div class="card lg"><h3 id="cname">Color</h3><div class="sw" id="csw"></div><input type="range" id="hue" min="0" max="359"><div class="btns"><button class="btn" id="cdone">Done</button></div></div></div>
-<div class="sheet" id="msheet"><div class="card lg"><div class="btns" id="mbtns"></div></div></div>
+<div class="sheet" id="msheet"><div class="card lg"><div id="mbody"></div></div></div>
 <div id="view"></div>
 <script>
 const S = window.Shell || {version: () => 0, vibrate() {}, toast() {}, startIntent() {}};
@@ -171,13 +190,13 @@ function tick() { $('clock').textContent = new Date().toLocaleTimeString([], {ho
 tick(); setInterval(tick, 15000);
 
 // views: home (bubbles), chat, keyboard
-const TITLES = {txt: 'Texts', thr: '', new: 'New text', home: 'Stray', chat: 'Chat', kb: 'Keyboard'};
+const TITLES = {txt: 'Texts', thr: '', new: 'New text', home: 'Stray', kb: 'Keyboard', info: 'Info', find: 'Search', tset: 'Text settings'};
 let view = 'home';
-function go(v) { view = v; document.body.className = 'v-' + v; $('title').textContent = TITLES[v]; if (v === 'chat') setTimeout(() => { $('log').scrollTop = $('log').scrollHeight; }, 30); if (v === 'kb') kbShow(); if (v === 'txt') txShow(); }
+function go(v) { if (v === 'chat') return openThread(reqT()); view = v; document.body.className = 'v-' + v; $('title').textContent = TITLES[v]; if (v === 'kb') kbShow(); if (v === 'txt') txShow(); }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { S.vibrate(10); go(b.dataset.go); }));
 document.querySelector('#top .back').addEventListener('click', () => back());
 go('home');
-function back() { if (view === 'thr' || view === 'new') { txLeave(); go('txt'); } else go('home'); }
+function back() { if (!txUp()) go('home'); }
 window.go = go;
 
 // keyboard: status, live preview, settings (kept in this site's storage, which the keyboard reads)
@@ -209,11 +228,7 @@ document.querySelectorAll('#kbv [data-k]').forEach(i => i.addEventListener('inpu
 let reqLog = store.get('stray.reqLog', []);
 const esc = t => t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
 function fmt(t) { const d = new Date(t), now = new Date(); const hm = d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], {month: 'short', day: 'numeric'}) + ' ' + hm; }
-function render() {
-  let last = 0;
-  $('log').innerHTML = reqLog.length ? reqLog.map(m => { const gap = m.at - last > 30 * 60000; last = m.at; return (gap ? `<div class="time">${fmt(m.at)}</div>` : '') + `<div class="msg${m.r ? ' rep' : ''}">${esc(m.t)}</div>`; }).join('') : '<div class="time">Requests you send show up here</div>';
-  $('log').scrollTop = $('log').scrollHeight;
-}
+function render() { if (view === 'txt') drawThreads(); else if (cur && cur.req && view === 'thr') { markSeen(reqT()); loadMsgs(); } txSub(); }
 function replies() {
   if (SV() < 28) return;
   const got = J(() => S.getChatReplies(), []), seen = new Set(reqLog.filter(m => m.r).map(m => m.at + '|' + m.t));
@@ -225,11 +240,10 @@ function replies() {
 }
 window.onChatReply = replies;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { reqLog = store.get('stray.reqLog', reqLog); replies(); render(); } });
-render(); replies();
+setTimeout(replies, 0);
 
 // sending: into the chat app, sent there without another tap, then back here
-function send() {
-  const t = $('q').value.trim(); if (!t) return;
+function reqSend(t) {
   const app = store.get('stray.chatApp', null) || (() => { try { return localStorage.getItem('stray.chatApp') || ''; } catch (e) { return ''; } })();
   const msg = '[Stray app] ' + t;
   S.vibrate(10);
@@ -237,180 +251,353 @@ function send() {
   if (app && SV() >= 29) auto = J(() => S.sendRequest(app, msg, true), false);
   if (!auto) { const o = {action: 'android.intent.action.SEND', type: 'text/plain', extras: {'android.intent.extra.TEXT': msg}}; if (app) o.pkg = app; S.startIntent(JSON.stringify(o)); }
   reqLog.push({t, at: Date.now()}); if (reqLog.length > 200) reqLog = reqLog.slice(-200);
-  store.set('stray.reqLog', reqLog); render();
-  $('q').value = ''; $('q').style.height = 'auto'; $('q').blur();
+  store.set('stray.reqLog', reqLog); txSub();
 }
-$('go').addEventListener('click', send);
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-$('q').addEventListener('input', () => { const q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; });
 // the shell reports the keyboard's height: the whole layout sits on top of it
-window.onKeyboard = h => { document.documentElement.style.setProperty('--kb', (h || 0) + 'px'); setTimeout(() => { $('log').scrollTop = $('log').scrollHeight; }, 200); txKb(); };
-window.onBack = () => { if (document.activeElement === $('q')) $('q').blur(); else if (!txBack() && view !== 'home') back(); };
+window.onKeyboard = h => { document.documentElement.style.setProperty('--kb', (h || 0) + 'px'); txKb(); };
+window.onBack = () => { if (!txBack() && view !== 'home') back(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { kbSub(); if (view === 'kb') kbShow(); } });
 
 // ---------- texts ----------
-// Runs beside the default texting app: reads the phone's messages and sends through Android. All message text goes in as
-// plain text, never as markup.
-const TX_PERMS = ['READ_SMS', 'SEND_SMS', 'READ_CONTACTS'].map(p => 'android.permission.' + p);
+// Conversations from the phone's own message store. Works beside another texting app; as the default app it also receives,
+// notifies, marks read and deletes. Chat (requests) is the first conversation. Message text only ever goes in as plain text.
+const TX_PERMS = ['READ_SMS', 'SEND_SMS', 'READ_CONTACTS', 'READ_PHONE_NUMBERS', 'POST_NOTIFICATIONS'].map(p => 'android.permission.' + p), PKG = 'com.thestrayguide.launcher';
 let txId = 0; const txWait = new Map();
 window.onTxt = (id, r) => { const f = txWait.get(id); txWait.delete(id); if (f) f(r); };
-const tx = (op, o) => new Promise(ok => { const id = ++txId; txWait.set(id, ok); S.texts(id, op, JSON.stringify(o || {})); });
-const txOk = () => SV() >= 37 && S.hasPerm(TX_PERMS[0]) && S.hasPerm(TX_PERMS[1]);
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const tx = (op, o) => new Promise(ok => { if (!S.texts) return ok({err: 'not here'}); const id = ++txId; txWait.set(id, ok); S.texts(id, op, JSON.stringify(o || {})); });
+const txOk = () => SV() >= 38 && S.hasPerm(TX_PERMS[0]) && S.hasPerm(TX_PERMS[1]), isDef = () => SV() >= 38 && S.isTextApp();
+function el(tag, cls, text, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; e.append(...kids); return e; }
+const svg = d => { const s = el('span', 'ic'); s.innerHTML = `<svg viewBox="0 0 24 24">${d}</svg>`; return s; };   // only ever given the fixed drawings below
+const D = {pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>', mute: '<path d="M6 16h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4zM10.5 19h3M4 4l16 16"/>', bell: '<path d="M6 16h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4zM10.5 19h3"/>', call: '<path d="M6.5 3.5 9.5 4l1.2 4-2 1.6c1.2 2.5 3.2 4.5 5.7 5.7l1.6-2 4 1.200.5 3c0 1.2-1 2.2-2.2 2.2C10.8 19.7 4.3 13.2 4.3 5.7c0-1.2 1-2.2 2.2-2.2z"/>', find: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>', card: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10.5" r="2"/><path d="M5.8 16c.4-1.8 1.7-2.7 3.2-2.7s2.800.9 3.2 2.7M14.5 10h3M14.5 13.5h3"/>', person: '<circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20c0-4.3 3.2-6.5 7.2-6.5s7.2 2.2 7.2 6.5"/>', group: '<circle cx="9" cy="9" r="3.2"/><path d="M3 19c0-3.6 2.6-5.5 6-5.5s6 1.9 6 5.5M15.5 6.2a3 3 0 0 1 0 5.6M17 14c2.400.6 4 2.3 4 5"/>', chat: '<path d="M4 6.5C4 5 5.2 4 6.6 4h10.8C18.8 4 20 5 20 6.5v7c0 1.5-1.2 2.5-2.6 2.5H11l-4.5 4v-4C5.1 16 4 15 4 13.5z"/>'};
 
-// a color per person, kept by number so it survives a contact being renamed
+// what he set: for all texts, and for each person (kept by number, so it survives a contact being renamed)
+const SET_DEF = {size: 15.5, tint: 44, photos: true, enter: false, notif: true, preview: true, report: false, mynum: '', quick: ['👍', '❤️', '😂', '‼️', '❓', '👎']};
+let ts = Object.assign({}, SET_DEF, store.get('stray.txtSet', {})), ppl = store.get('stray.txtPeople', {}), cols = store.get('stray.txtColors', {}), pins = store.get('stray.txtPins', {}), info = {};
 const PAL = ['#5aa9ff', '#ff6b7a', '#4fd1a5', '#b88cff', '#ffb052', '#ff7fc4', '#4ccfe6', '#a5d64f', '#7d8bff', '#ff8a5c', '#e6cf4a', '#a9b4c4'];
-let cols = store.get('stray.txtColors', {});
-const colOf = k => cols[k] || PAL[[...String(k)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % PAL.length];
+const colOf = k => cols[k] || (k === 'req' ? '#a9b4c4' : PAL[[...String(k)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % PAL.length]);
 const rgb = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
 const paint = (e, k) => { e.style.setProperty('--c', rgb(colOf(k))); return e; };
+const pof = k => ppl[k] || {}, muted = k => { const m = pof(k).mute; return m < 0 || m > Date.now(); };
+let cfgT = 0; function pushCfg() {   // the phone's side needs these for notifications
+  clearTimeout(cfgT); cfgT = setTimeout(() => { if (SV() < 38) return; const people = {}; for (const k of new Set([...Object.keys(ppl), ...Object.keys(cols)])) { const p = pof(k); people[k] = {nick: p.nick || '', mute: p.mute || 0, sound: !!p.sound, color: colOf(k)}; } threads.forEach(t => { const k = tkey(t); people[k] = people[k] || {color: colOf(k)}; }); tx('cfg', {notif: ts.notif, preview: ts.preview, report: ts.report, mynum: ts.mynum, people}); }, 300);
+}
+function setP(k, o) { ppl[k] = Object.assign({}, ppl[k], o); store.set('stray.txtPeople', ppl); pushCfg(); }
+function setT(o) { Object.assign(ts, o); store.set('stray.txtSet', ts); styleT(); pushCfg(); }
+function styleT() { const r = document.documentElement.style; r.setProperty('--fs', ts.size + 'px'); r.setProperty('--tn', ts.tint / 100); document.body.classList.toggle('nof', !ts.photos); }
+
 const pretty = n => { const d = n.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 && !/[a-z@]/i.test(n) ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : n; };
-const nameOf = p => p.name || pretty(p.num), first = p => p.name ? p.name.split(' ')[0] : pretty(p.num);
-const title = t => t.who.length > 1 ? t.who.map(first).join(', ') : nameOf(t.who[0]);
-const tkey = t => t.who.length > 1 ? 'g' + t.tid : t.who[0].key;
-function avatar(p, key) {
-  const a = paint(el('div', 'av'), key || p.key);
-  if (p && p.name) a.textContent = [...p.name.trim()][0].toUpperCase(); else a.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20c0-4.3 3.2-6.5 7.2-6.500s7.2 2.2 7.2 6.5"/></svg>';
-  if (p && p.face != null) { const i = el('img'); i.src = '__face/?id=' + encodeURIComponent(p.face); i.onerror = () => i.remove(); a.append(i); }
+const nameOf = p => pof(p.key).nick || p.name || pretty(p.num), first = p => pof(p.key).nick || (p.name ? p.name.split(' ')[0] : pretty(p.num));
+const tkey = t => t.req ? 'req' : t.who.length > 1 ? 'g' + t.tid : t.who[0].key, isGroup = t => t.who.length > 1;
+const title = t => pof(tkey(t)).nick || (isGroup(t) ? t.who.map(first).join(', ') : nameOf(t.who[0]));
+function avatar(p, key, big) {
+  const a = paint(el('div', 'av'), key || p.key), n = p && (pof(p.key).nick || p.name);
+  if (key === 'req' || p && p.key === 'req') a.append(svg(D.chat)); else if (!p) a.append(svg(D.group)); else if (n) a.textContent = [...n.trim()][0].toUpperCase(); else a.append(svg(D.person));
+  if (p && p.face != null) { const i = el('img'); i.src = '__face/?id=' + encodeURIComponent(p.face) + (big ? '&big=1' : ''); i.onerror = () => i.remove(); a.append(i); }
   return a;
 }
+const tav = (t, big) => isGroup(t) ? avatar(null, tkey(t)) : avatar(t.who[0], tkey(t), big);
 const when = at => { const d = new Date(at), n = new Date(), days = (new Date(n.toDateString()) - new Date(d.toDateString())) / 864e5; return days < 1 ? d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : days < 7 ? d.toLocaleDateString([], {weekday: 'short'}) : d.toLocaleDateString([], d.getFullYear() === n.getFullYear() ? {month: 'short', day: 'numeric'} : {year: '2-digit', month: 'numeric', day: 'numeric'}); };
 
-// the list. Android only lets the default app mark texts read, so what you've opened here is remembered here
-let threads = [], cur = null, seen = store.get('stray.txtSeen', {}), pend = store.get('stray.txtPend', []).filter(p => Date.now() - p.at < 7 * 864e5);
-const unread = t => !t.read && !(seen[t.tid] >= t.at);
-const markSeen = t => { if (!(seen[t.tid] >= t.at)) { seen[t.tid] = t.at; store.set('stray.txtSeen', seen); } };
-function txSub() { $('txsub').textContent = !txOk() ? '' : (n => n ? n + ' new' : '')(threads.filter(unread).length); }
-let thrSig = '';
+// ----- the list -----
+let threads = [], cur = null, seen = store.get('stray.txtSeen', {}), pend = store.get('stray.txtPend', []).filter(p => Date.now() - p.at < 7 * 864e5), kept = new Map();
+const REQ = {tid: 'req', req: true, who: [{num: '', key: 'req', name: 'Chat'}], read: true};
+function reqT() { const l = reqLog[reqLog.length - 1]; const lr = reqLog.filter(m => m.r).pop(); return Object.assign(REQ, {at: l ? l.at : 0, sn: l ? l.t : 'Ask for anything', rep: lr ? lr.at : 0}); }
+const unread = t => t.req ? t.rep > (seen.req || 0) : !t.read && !(seen[t.tid] >= t.at);
+const markSeen = t => { const at = t.req ? t.rep : t.at; if (!(seen[t.tid] >= at)) { seen[t.tid] = at; store.set('stray.txtSeen', seen); } };
+const ordered = () => [reqT(), ...threads.filter(t => pof(tkey(t)).pin), ...threads.filter(t => !pof(tkey(t)).pin)];
+function txSub() { const n = [reqT(), ...threads].filter(t => unread(t) && !muted(tkey(t))).length; $('txsub').textContent = n ? n + ' new' : ''; }
+let thrSig = '', note = null, asked = false;
 async function loadThreads() {
-  if (!txOk()) return; const r = await tx('threads'); if (!Array.isArray(r)) return txNote("Couldn't read your texts: " + (r && r.err));
-  threads = r; txSub(); drawThreads();
+  if (!txOk()) { drawThreads(); return; }
+  const r = await tx('threads'); if (!Array.isArray(r)) { note = [el('div', '', "Couldn't read your texts: " + (r && r.err))]; return drawThreads(); }
+  threads = r; note = null; drawThreads();
 }
-function txNote(msg, btns = []) { thrSig = ''; const b = el('div', 'empty', msg); if (btns.length) { const w = el('div', 'btns'); btns.forEach(([t, f]) => { const x = el('button', 'btn', t); x.onclick = f; w.append(x); }); b.append(w); } $('tl').replaceChildren(b); $('tnew').style.display = txOk() ? '' : 'none'; }
+const btn = (t, f) => { const b = el('button', 'btn', t); b.onclick = f; return b; }, btns = (...l) => el('div', 'btns', null, ...l);
+function notice() {
+  if (SV() < 38) return [el('div', '', 'Texts need app version 38. It installs through Check for app update in the launcher settings.')];
+  if (txOk()) return note || (isDef() || ts.later ? null : [el('div', '', 'Texts work beside your other app right now. Make Stray your texting app to get notifications, mark things read and delete.'), btns(btn('Switch to Stray', askRole), btn('Not now', () => { setT({later: true}); drawThreads(); }))]);
+  if (!asked) return [el('div', '', 'Stray needs permission to read and send your texts.'), btns(btn('Allow', () => { asked = true; S.requestPerms(TX_PERMS.join(',')); }))];
+  return [el('div', '', 'Android is blocking it. Open App info, tap the three dots at the top right, choose "Allow restricted settings", then come back and tap Try again. If there are no three dots, open Permissions there and allow SMS.'), btns(btn('App info', () => S.appInfo(PKG)), btn('Try again', () => S.requestPerms(TX_PERMS.join(','))))];
+}
+let roleTry = 0; function askRole() { roleTry = Date.now(); S.askTextRole(); }
 function drawThreads() {
-  if (!threads.length) return txNote('No texts on this device yet.');
-  const sig = JSON.stringify([threads, threads.map(unread), cols, new Date().toDateString()]); if (sig === thrSig) return; thrSig = sig;
-  $('tnew').style.display = ''; const top = $('tl').scrollTop;
-  $('tl').replaceChildren(...threads.map(t => {
-    const b = paint(el('button', 'th' + (unread(t) ? ' un' : '')), tkey(t)), m = el('div', 'm'), n = el('div', 'n');
-    n.append(el('b', '', title(t)), el('time', '', when(t.at))); m.append(n, el('p', '', t.sn));
-    b.append(t.who.length > 1 ? avatar(null, tkey(t)) : avatar(t.who[0]), m); b.onclick = () => openThread(t); return b;
-  })); $('tl').scrollTop = top;
+  txSub(); const n = notice(), l = ordered(), sig = JSON.stringify([l, l.map(unread), cols, ppl, n && n.map(x => x.textContent), new Date().toDateString()]); if (sig === thrSig) return; thrSig = sig;
+  $('tnew').style.display = txOk() ? '' : 'none'; const top = $('tl').scrollTop, out = l.map(t => {
+    const k = tkey(t), b = paint(el('button', 'th' + (unread(t) ? ' un' : '') + (muted(k) ? ' mu' : '')), k), nm = el('div', 'n', null, el('b', '', title(t)));
+    if (muted(k)) nm.append(svg(D.mute)); if (t.req || pof(k).pin) nm.append(svg(D.pin)); nm.append(el('time', '', t.at ? when(t.at) : ''));
+    b.append(tav(t), el('div', 'm', null, nm, el('p', '', t.sn))); b.onclick = () => openThread(t); return b;
+  });
+  if (n) out.splice(1, 0, el('div', 'empty', null, ...n)); else if (!threads.length) out.push(el('div', 'empty', 'No texts on this device yet.'));
+  $('tl').replaceChildren(...out); $('tl').scrollTop = top;
 }
-let asked = false;
-function txShow() {
-  if (SV() < 37) return txNote('Texts need app version 37. It installs through Check for app update in the launcher settings.');
-  if (txOk()) { if (threads.length) drawThreads(); return loadThreads(); }
-  if (!asked) txNote('Stray needs permission to read and send your texts. Your current texting app stays your default.', [['Allow', () => { asked = true; S.requestPerms(TX_PERMS.join(',')); }]]);
-  else txNote('Android is blocking it. Open App info, tap the three dots at the top right, choose "Allow restricted settings", then come back and tap Try again. If there are no three dots, open Permissions there and allow SMS.', [['App info', () => S.appInfo('com.thestrayguide.launcher')], ['Try again', () => S.requestPerms(TX_PERMS.join(','))]]);
-}
-window.onPerms = () => { if (view === 'txt') txShow(); };
+function txShow() { drawThreads(); loadThreads(); if (SV() >= 38) tx('info').then(r => { if (r && !r.err) info = r; }); }
+window.onPerms = () => {
+  if (view === 'txt') txShow(); if (view === 'tset') drawSet(); pushCfg();
+  if (roleTry && Date.now() - roleTry < 120000) { roleTry = 0; if (isDef()) { S.toast('Stray is your texting app now'); if (!S.hasPerm(TX_PERMS[4])) S.requestPerms(TX_PERMS[4]); } else roleHelp = true; if (view === 'tset') drawSet(); }
+};
+let roleHelp = false;
 
-// one conversation
-let msgs = [], more = false, loading = false, gen = 0;
+// ----- one conversation -----
+let msgs = [], more = false, newer = false, loading = false, gen = 0, newId = null, files = [];
 const drafts = store.get('stray.txtDrafts', {});
-function openThread(t) {
-  S.vibrate(8); cur = t; msgs = []; more = false; gen++; loading = false; $('ml').replaceChildren(); go('thr'); $('title').textContent = title(t); paint($('thr'), tkey(t)); paint($('act'), tkey(t));
-  const group = t.who.length > 1; $('tcall').style.display = group ? 'none' : '';
-  $('tq').value = drafts[t.tid] || ''; $('tq').disabled = group; $('tq').placeholder = group ? 'Group replies come with the picture update' : 'Text ' + first(t.who[0]); grow(); markSeen(t); loadMsgs();
+function openThread(t, text) {
+  S.vibrate(8); cur = t; msgs = []; more = newer = loading = false; gen++; newId = null; setFiles([]); $('ml').replaceChildren(); go('thr'); $('title').textContent = title(t); paint($('thr'), tkey(t));
+  $('tcall').style.display = t.req || isGroup(t) ? 'none' : ''; $('tadd').style.display = t.req ? 'none' : ''; $('tq').value = text || drafts[t.tid] || ''; $('tq').placeholder = t.req ? 'Ask for anything' : isGroup(t) ? 'Text the group' : 'Text ' + first(t.who[0]); $('tq').enterKeyHint = ts.enter ? 'send' : 'enter'; grow();
+  if (SV() >= 38) tx('view', {tid: t.req ? 0 : t.tid}); loadMsgs(null, seen[t.tid] || 0); markSeen(t);
 }
-function txLeave() { gen++; cur = null; $('tq').blur(); $('nq').blur(); }
-async function loadMsgs(older) {
-  if (!cur || (older && (loading || !more))) return; const g = gen, tid = cur.tid; if (older) loading = true;
-  const r = await tx('messages', older ? {tid, before: msgs[0].at, n: 40} : {tid, n: Math.min(400, Math.max(40, msgs.length))});
-  if (older) loading = false; if (g !== gen || !cur) return; if (!r || !r.list) return S.toast("Couldn't load: " + (r && r.err));
-  const ids = new Set(msgs.map(m => m.id));
-  if (older) msgs = [...r.list.filter(m => !ids.has(m.id)), ...msgs]; else msgs = r.list;
-  more = r.more; settle(); drawMsgs(older);
+function txLeave() { gen++; cur = null; files = []; $('tq').blur(); $('nq').blur(); if (SV() >= 38) tx('view', {tid: 0}); }
+async function loadMsgs(dir, since) {
+  if (!cur || (dir === 'old' && (loading || !more)) || (dir === 'new' && (loading || !newer))) return; if (!dir && newer) return;   // reading back in time: don't pull the view away
+  const g = gen, tid = cur.tid;
+  if (cur.req) { msgs = reqLog.map((m, i) => ({id: 'r' + m.at + '_' + i, at: m.at, t: m.t, me: !m.r, key: 'req'})); if (since != null) { const n = msgs.find(m => !m.me && m.at > since); newId = since && n ? n.id : null; } return drawMsgs(); }
+  if (dir) loading = true;
+  const r = await tx('messages', dir === 'old' ? {tid, before: msgs[0].at, n: 40} : dir === 'new' ? {tid, after: msgs[msgs.length - 1].at, n: 40} : {tid, n: Math.min(500, Math.max(40, msgs.length))});
+  if (dir) loading = false; if (g !== gen || !cur) return; if (!r || !r.list) return S.toast("Couldn't load: " + (r && r.err));
+  const ids = new Set(msgs.map(m => m.id)), add = r.list.filter(m => !ids.has(m.id));
+  if (dir === 'old') { msgs = [...add, ...msgs]; more = r.more; } else if (dir === 'new') { msgs = [...msgs, ...add]; newer = r.more && add.length > 0; } else { msgs = r.list; more = r.more; }
+  if (since != null) { const n = msgs.find(m => !m.me && m.r === false && m.at > since); newId = n ? n.id : null; }
+  settle(); drawMsgs(dir);
 }
+/** opens the conversation at one message, wherever it is */
+async function jump(m) {
+  if (view !== 'thr') go('thr'); $('title').textContent = title(cur); const at = () => [...$('ml').children].find(x => x.dataset.id === m.id);
+  if (!at() && !cur.req) {
+    const g = ++gen, tid = cur.tid, [a, b] = await Promise.all([tx('messages', {tid, before: m.at + 1, n: 30}), tx('messages', {tid, after: m.at, n: 30})]); if (g !== gen || !a.list || !b.list) return;
+    const ids = new Set(a.list.map(x => x.id)); msgs = [...a.list, ...b.list.filter(x => !ids.has(x.id))]; more = a.more; newer = b.more; loading = false; $('ml').replaceChildren(); drawMsgs('jump');
+  }
+  const e = at(); if (!e) return S.toast("Couldn't find that message"); e.scrollIntoView({block: 'center'}); e.classList.add('hit'); setTimeout(() => e.classList.remove('hit'), 1600); nowBtn();
+}
+function present() { if (newer) { gen++; newer = loading = false; msgs = []; $('ml').replaceChildren(); loadMsgs(); } else $('ml').scrollTo({top: $('ml').scrollHeight, behavior: 'smooth'}); }
+const nowBtn = () => { const b = $('ml'); $('tnow').classList.toggle('on', newer || b.scrollHeight - b.scrollTop - b.clientHeight > 700); };
 // a text you just sent shows right away; once the phone's own record of it appears, that takes over
 function settle() {
-  const used = new Set(), before = pend.length;
-  pend = pend.filter(p => { if (p.tid !== cur.tid || p.st === 'fail') return true; const m = msgs.find(m => m.me && !used.has(m.id) && m.t === p.t && m.at > p.at - 15000 && !(p.had || []).includes(m.id)); if (m) used.add(m.id); return !m; });
+  const used = new Set(), before = pend.length, d = isDef();
+  pend = pend.filter(p => { if (p.tid !== cur.tid || p.st === 'fail' && !d) return true; const m = msgs.find(m => m.me && !used.has(m.id) && m.t === p.t && !!m.parts === !!p.pic && m.at > p.at - 15000 && !(p.had || []).includes(m.id)); if (m) { used.add(m.id); kept.delete(p.k); } return !m; });
   if (pend.length !== before) savePend();
 }
 const savePend = () => store.set('stray.txtPend', pend);
-const LINK = /https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g, BIG = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\s])+$/u;
-function bubble(t) {
-  const b = el('div', 'bb' + (BIG.test(t) && [...new Intl.Segmenter().segment(t.replace(/\s/g, ''))].length < 4 ? ' big' : '')); let i = 0;
-  for (const m of t.matchAll(LINK)) { b.append(t.slice(i, m.index)); const a = el('a', '', m[0]); a.href = m[0]; b.append(a); i = m.index + m[0].length; }
-  b.append(t.slice(i)); return b;
+
+// reactions travel as ordinary texts ("Liked “see you at 8”"), the way iPhones, Google Messages and Textra send them to
+// phones that can't take the real thing. Here they become a pill on the message they're about.
+const TAP = [['👍', 'Liked', 'like'], ['❤️', 'Loved', 'heart'], ['👎', 'Disliked', 'dislike'], ['😂', 'Laughed at', 'laugh'], ['‼️', 'Emphasized', 'exclamation'], ['❓', 'Questioned', 'question mark']], IMG = 'images?|pictures?|photos?|movies?|videos?|attachments?';
+const TARGET = `(?:[“"]([\\s\\S]*)[”"]|(?:an?|\\d+) (?:${IMG}))$`, EMO1 = '((?:\\p{Extended_Pictographic}|\\p{Emoji_Modifier}|\\p{Regional_Indicator}|[\\u200d\\ufe0f\\u20e3#*0-9])+)';
+const RX = {tap: new RegExp(`^(${TAP.map(t => t[1]).join('|')}) ${TARGET}`), off: new RegExp(`^Removed an? (${TAP.map(t => t[2]).join('|')}) from ${TARGET}`), any: new RegExp(`^Reacted ${EMO1} to ${TARGET}`, 'u'), to: new RegExp(`^${EMO1} to ${TARGET}`, 'u'), gone: new RegExp(`^Removed (?:an? )?${EMO1} from ${TARGET}`, 'u')};
+function reaction(t) {
+  if (!t || t.length > 2500 || !/^(Lik|Lov|Dis|Lau|Emp|Que|Rem|Rea|[^\x00-\x7f])/.test(t)) return null; t = t.replace(/[\u200a\u200b\u200c\u2060\ufeff]/g, '').trim(); let m;
+  if ((m = RX.tap.exec(t))) return {e: TAP.find(x => x[1] === m[1])[0], q: m[2]}; if ((m = RX.off.exec(t))) return {e: TAP.find(x => x[2] === m[1])[0], q: m[2], off: true};
+  if ((m = RX.any.exec(t)) || (m = RX.to.exec(t))) return {e: m[1], q: m[2]}; if ((m = RX.gone.exec(t))) return {e: m[1], q: m[2], off: true}; return null;
 }
-function drawMsgs(older) {
-  const box = $('ml'), h0 = box.scrollHeight, atEnd = h0 - box.scrollTop - box.clientHeight < 80, y0 = box.scrollTop, empty = !box.firstChild, group = cur.who.length > 1;
-  const all = [...msgs, ...pend.filter(p => p.tid === cur.tid).map(p => ({id: p.k, at: p.at, t: p.t, me: true, st: p.st, p}))].sort((a, b) => a.at - b.at), out = [];
+function reacts(all) {   // -> what to hide, and each message's pills
+  const hide = new Set(), on = new Map(), norm = s => s.replace(/\s+/g, ' ').trim();
   all.forEach((m, i) => {
-    const a = all[i - 1], z = all[i + 1], new1 = !a || m.at - a.at > 30 * 60000, who = x => x.me ? 'me' : x.key || '';
-    const fst = new1 || who(a) !== who(m), lst = !z || z.at - m.at > 30 * 60000 || who(z) !== who(m);
-    if (new1) out.push(el('div', 'dt', fmt(m.at)));
-    const p = m.me ? null : cur.who.find(w => w.key === m.key) || (group ? {num: m.key || '?', key: m.key || '?'} : cur.who[0]);
-    const row = el('div', 'tx' + (m.me ? ' me' : '') + (fst ? ' first' : '') + (lst ? ' last' : '')), w = el('div', 'w');
-    if (p) { paint(row, p.key); const av = avatar(p); if (!lst) av.classList.add('gone'); row.append(av); if (group && fst) w.append(el('div', 'sn', nameOf(p))); }
-    for (const q of m.parts || []) w.append(partEl(q));
-    if (m.t) w.append(bubble(m.t)); if (m.wait) w.append(bubble('Picture message, not downloaded yet'));
-    if (m.st === 'sending') w.append(el('div', 'st', 'Sending')); else if (m.st === 'fail') w.append(el('div', 'st bad', m.p ? 'Not sent. Tap to try again' : 'Not sent')); else if (m.me && i === all.length - 1) w.append(el('div', 'st', 'Sent'));
-    if (m.st === 'fail' && m.p) w.onclick = () => { pend = pend.filter(x => x.k !== m.p.k); fire(m.p.t); };
-    else if (m.t) { let h; w.onpointerdown = () => { h = setTimeout(() => menu(m), 450); }; w.onpointerup = w.onpointercancel = w.onpointermove = e => { if (e.type !== 'pointermove' || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(h); }; }
-    row.append(w); out.push(row);
+    const r = reaction(m.t); if (!r || m.parts) return; const q = r.q == null ? null : norm(r.q), cut = q && /(…|\.\.\.)$/.test(q) ? q.replace(/(…|\.\.\.)$/, '').trim() : null; let hit = null;
+    for (let j = i - 1; j >= 0 && !hit; j--) { const x = all[j]; if (hide.has(x.id)) continue; if (q == null ? x.parts : x.t && (norm(x.t) === q || cut && cut.length > 3 && norm(x.t).startsWith(cut))) hit = x; }
+    if (!hit) return; hide.add(m.id); const who = m.me ? 'me' : m.key || '', l = (on.get(hit.id) || []).filter(x => x.who !== who); if (!r.off) l.push({who, e: r.e}); on.set(hit.id, l);
   });
-  box.replaceChildren(...out); box.scrollTop = older ? y0 + box.scrollHeight - h0 : empty || atEnd ? box.scrollHeight : y0;
+  return {hide, on};
+}
+let onNow = new Map();
+function react(m, e) {
+  if (!e || !cur) return; const mine = (onNow.get(m.id) || []).find(x => x.who === 'me'), off = mine && mine.e === e, t = TAP.find(x => x[0].replace('\ufe0f', '') === e.replace('\ufe0f', '')), what = m.t ? `“${m.t}”` : m.parts && m.parts[0].ct.startsWith('video/') ? 'a movie' : 'an image';
+  fire(off ? t ? `Removed a${/^[aeiou]/.test(t[2]) ? 'n' : ''} ${t[2]} from ${what}` : `Removed ${e} from ${what}` : t ? `${t[1]} ${what}` : `Reacted ${e} to ${what}`);
+}
+
+const LINK = /https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g, BIG = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\s])+$/u;
+function linked(b, t) { let i = 0; for (const m of t.matchAll(LINK)) { b.append(t.slice(i, m.index)); const a = el('a', '', m[0]); a.href = m[0]; b.append(a); i = m.index + m[0].length; } b.append(t.slice(i)); return b; }
+const bubble = t => linked(el('div', 'bb' + (BIG.test(t) && [...new Intl.Segmenter().segment(t.replace(/\s/g, ''))].length < 4 ? ' big' : '')), t);
+const whoOf = m => cur.req ? cur.who[0] : cur.who.find(w => w.key === m.key) || (isGroup(cur) ? {num: m.key || '?', key: m.key || '?'} : cur.who[0]);
+const ERR = {4: 'no service', 2: 'airplane mode is on', 1: 'the carrier refused it', 102: 'no signal for picture messages', 105: 'no mobile data', 108: 'mobile data is off'};
+function drawMsgs(dir) {
+  if (!cur.req && !isGroup(cur)) $('tq').placeholder = 'Text ' + first(cur.who[0]);
+  const box = $('ml'), h0 = box.scrollHeight, atEnd = h0 - box.scrollTop - box.clientHeight < 80, y0 = box.scrollTop, empty = !box.firstChild, group = isGroup(cur);
+  let all = [...msgs, ...(newer ? [] : pend.filter(p => p.tid === cur.tid).map(p => ({id: p.k, at: p.at, t: p.t, me: true, st: p.st, p, local: kept.get(p.k)})))].sort((a, b) => a.at - b.at); const out = [], rx = cur.req ? {hide: new Set(), on: new Map()} : reacts(all); onNow = rx.on;
+  const newAll = all; all = all.filter(m => !rx.hide.has(m.id) || m.st === 'fail'); let bar = newId && newAll.findIndex(m => m.id === newId);
+  all.forEach((m, i) => {
+    const a = all[i - 1], z = all[i + 1], gap = !a || m.at - a.at > 30 * 60000, who = x => x.me ? 'me' : x.key || '', isNew = newId && bar >= 0 && newAll.indexOf(m) >= bar; if (isNew) { out.push(el('div', 'nw', 'New')); bar = -1; }
+    const fst = gap || isNew || who(a) !== who(m), lst = !z || z.at - m.at > 30 * 60000 || who(z) !== who(m); if (gap) out.push(el('div', 'dt', fmt(m.at)));
+    const p = m.me ? null : whoOf(m), row = el('div', 'tx' + (m.me ? ' me' : '') + (fst ? ' first' : '') + (lst ? ' last' : '')), w = el('div', 'w'); row.dataset.id = m.id;
+    if (p) { paint(row, group ? p.key : tkey(cur)); const av = avatar(p, group ? null : tkey(cur)); if (!lst) av.classList.add('gone'); else if (!cur.req) av.onclick = () => openInfo(p); row.append(av); if (group && fst) w.append(el('div', 'sn', nameOf(p))); }
+    for (const q of m.parts || m.local || []) w.append(partEl(q));
+    if (m.p && m.p.pic && !m.local) w.append(el('div', 'bb', 'Picture')); if (m.t) w.append(bubble(m.t));
+    if (m.wait) { const b = bubble('Picture message. Tap to download'); if (isDef()) b.onclick = async () => { b.textContent = 'Downloading'; const r = await tx('download', {id: m.id}); if (r && r.err) { S.toast("Couldn't download: " + r.err); drawMsgs(); } }; w.append(b); }
+    const rs = rx.on.get(m.id); if (rs && rs.length) { const pill = el('div', 'rx'); [...new Set(rs.map(x => x.e))].forEach(e => { const n = rs.filter(x => x.e === e), b = el('button', n.some(x => x.who === 'me') ? 'mine' : '', e + (n.length > 1 ? ' ' + n.length : '')); b.onclick = () => react(m, e); pill.append(b); }); w.append(pill); }
+    if (m.st === 'sending') w.append(el('div', 'st', 'Sending')); else if (m.st === 'fail') w.append(el('div', 'st bad', 'Not sent' + (m.p && m.p.err ? ': ' + m.p.err : '') + '. Tap to try again')); else if (m.me && i === all.length - 1 && !newer) w.append(el('div', 'st', m.dl ? 'Delivered' : 'Sent'));
+    if (m.st === 'fail') w.onclick = () => retry(m); hold(w, () => menu(m)); row.append(w); out.push(row);
+  });
+  if (!all.length) out.push(el('div', 'dt', cur.req ? 'Requests you send show up here' : 'No messages yet'));
+  box.replaceChildren(...out); box.scrollTop = dir === 'old' ? y0 + box.scrollHeight - h0 : dir === 'new' || dir === 'jump' ? y0 : empty || atEnd ? box.scrollHeight : y0;
+  if (empty && !dir) { const n = box.querySelector('.nw'); if (n && box.scrollHeight - n.offsetTop > box.clientHeight) box.scrollTop = n.offsetTop - box.offsetTop - 60; } nowBtn();
+}
+// lifting the finger after a hold must not also tap whatever just opened under it
+let held = false, liftAt = 0;
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { if (held) { held = false; liftAt = Date.now(); } }, true);
+document.addEventListener('click', e => { if (held || Date.now() - liftAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+function hold(e, f) { let t, x, y; e.addEventListener('pointerdown', v => { x = v.clientX; y = v.clientY; t = setTimeout(() => { held = true; f(); }, 420); }); const c = v => { if (v.type !== 'pointermove' || Math.hypot(v.clientX - x, v.clientY - y) > 9) clearTimeout(t); }; for (const n of ['pointerup', 'pointercancel', 'pointermove']) e.addEventListener(n, c); }
+const urlOf = (q, w) => q.url || '__part/?id=' + encodeURIComponent(q.id) + (w ? '&w=' + w : '');
+function openPart(q) {
+  if (q.ct.startsWith('image/')) { const v = el('img'); v.src = urlOf(q, 2400); return showView(v); }
+  (async () => { try { const v = el('video'); v.controls = v.autoplay = true; v.src = q.url || URL.createObjectURL(await (await fetch(urlOf(q))).blob()); showView(v); } catch (e) { S.toast("Can't play this one"); } })();
 }
 function partEl(q) {
-  const u = '__part/?id=' + encodeURIComponent(q.id), b = el('div', 'bb');
-  if (q.ct.startsWith('image/')) { b.classList.add('pic'); const i = el('img'); const end = $('ml'), stick = () => { if (end.scrollHeight - end.scrollTop - end.clientHeight < i.offsetHeight + 90) end.scrollTop = end.scrollHeight; }; i.onload = stick; i.onerror = () => { b.classList.remove('pic'); b.textContent = 'Picture'; }; i.src = u + '&w=900'; b.append(i); b.onclick = () => { const v = el('img'); v.src = u + '&w=2400'; showView(v); }; }
-  else if (q.ct.startsWith('video/') || q.ct.startsWith('audio/')) { b.textContent = q.ct[0] === 'v' ? '▶ Video' : '▶ Audio'; b.onclick = async () => { try { const d = await (await fetch(u)).blob(), v = el('video'); v.controls = v.autoplay = true; v.src = URL.createObjectURL(d); showView(v); } catch (e) { S.toast("Can't play this one"); } }; }
+  const b = el('div', 'bb');
+  if (q.ct.startsWith('image/')) { b.classList.add('pic'); const i = el('img'), box = $('ml'); i.onload = () => { if (!newer && box.scrollHeight - box.scrollTop - box.clientHeight < i.offsetHeight + 90) box.scrollTop = box.scrollHeight; }; i.onerror = () => { b.classList.remove('pic'); b.textContent = 'Picture'; }; i.src = urlOf(q, 900); b.append(i); b.onclick = () => openPart(q); }
+  else if (/^(video|audio)\//.test(q.ct)) { b.textContent = q.ct[0] === 'v' ? '▶ Video' : '▶ Audio'; b.onclick = () => openPart(q); }
   else b.textContent = /vcard/i.test(q.ct) ? 'Contact card' : 'Attachment';
   return b;
 }
 function showView(x) { $('view').replaceChildren(x); $('view').classList.add('on'); }
-const hideView = () => { const v = $('view').firstChild; if (v && v.tagName === 'VIDEO') { v.pause(); URL.revokeObjectURL(v.src); } $('view').replaceChildren(); $('view').classList.remove('on'); };
+const hideView = () => { const v = $('view').firstChild; if (v && v.tagName === 'VIDEO') v.pause(); $('view').replaceChildren(); $('view').classList.remove('on'); };
 $('view').addEventListener('click', e => { if (e.target.tagName !== 'VIDEO') hideView(); });
-let topT = 0; $('ml').addEventListener('scroll', () => { if ($('ml').scrollTop < 300 && more && !loading && !topT) topT = setTimeout(() => { topT = 0; loadMsgs(true); }, 60); }, {passive: true});
+let topT = 0; $('ml').addEventListener('scroll', () => { nowBtn(); const b = $('ml'); if (topT || loading) return; const d = b.scrollTop < 300 && more ? 'old' : newer && b.scrollHeight - b.scrollTop - b.clientHeight < 300 ? 'new' : null; if (d) topT = setTimeout(() => { topT = 0; loadMsgs(d); }, 60); }, {passive: true});
+$('tnow').addEventListener('click', present);
 
-// writing
-function grow() { const q = $('tq'); q.style.height = 'auto'; q.style.height = Math.min(130, q.scrollHeight) + 'px'; $('tgo').disabled = !q.value.trim() || q.disabled; }
+// ----- writing -----
+function grow() { const q = $('tq'); q.style.height = 'auto'; q.style.height = Math.min(130, q.scrollHeight) + 'px'; $('tgo').disabled = !q.value.trim() && !files.length; }
 $('tq').addEventListener('input', () => { grow(); if (cur) { if ($('tq').value) drafts[cur.tid] = $('tq').value; else delete drafts[cur.tid]; store.set('stray.txtDrafts', drafts); } });
-async function fire(t) {
-  const p = {k: 't' + Date.now().toString(36) + (++txId), tid: cur.tid, to: cur.who[0].num, t, at: Date.now(), st: 'sending', had: msgs.filter(m => m.me && m.t === t).map(m => m.id)};
-  pend.push(p); savePend(); drawMsgs(); $('ml').scrollTop = $('ml').scrollHeight;
-  const r = await tx('send', {to: p.to, t, k: p.k}); if (!r || r.err) { S.toast("Couldn't send: " + (r && r.err)); sentState(p.k, 'fail'); }
+$('tq').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && (ts.enter || cur && cur.req)) { e.preventDefault(); sendBox(); } });
+async function fire(t, pics = []) {
+  if (cur.req) { reqSend(t); loadMsgs(); $('ml').scrollTop = $('ml').scrollHeight; return; }
+  const p = {k: 't' + Date.now().toString(36) + (++txId), tid: cur.tid, to: cur.who.map(w => w.num), t, at: Date.now(), st: 'sending', pic: pics.length > 0, had: msgs.filter(m => m.me && m.t === t).map(m => m.id)};
+  if (pics.length) kept.set(p.k, pics); if (newer) present(); pend.push(p); savePend(); newId = null; drawMsgs(); $('ml').scrollTop = $('ml').scrollHeight;
+  const r = await tx('send', {to: p.to, t, k: p.k, files: pics.map(f => ({ct: f.ct, b64: f.b64}))}); if (r && r.err) sentState(p.k, 'fail', r.err);
 }
-function sentState(k, st) { const p = pend.find(x => x.k === k); if (!p) return; p.st = st; savePend(); if (cur && cur.tid === p.tid) { settle(); drawMsgs(); } }
-window.onTextSent = (k, err) => { sentState(k, err ? 'fail' : 'sent'); if (err) S.toast(err === 4 ? 'Not sent: no service' : err === 2 ? 'Not sent: airplane mode is on' : 'Not sent (error ' + err + ')'); };
-$('tgo').addEventListener('pointerdown', e => e.preventDefault());   // the keyboard stays up between texts
-$('tgo').addEventListener('click', () => { const t = $('tq').value.trim(); if (!t || !cur || cur.who.length > 1) return; S.vibrate(10); $('tq').value = ''; delete drafts[cur.tid]; store.set('stray.txtDrafts', drafts); grow(); fire(t); });
-// anything sending when the app was last closed: the phone's record says how it went, so don't claim it's still going
-pend.forEach(p => { if (p.st === 'sending') p.st = 'sent'; });
+async function retry(m) {
+  if (m.p) { const pics = kept.get(m.p.k) || []; if (m.p.pic && !pics.length) { S.toast('Attach the picture again to resend it'); pend = pend.filter(x => x.k !== m.p.k); savePend(); $('tq').value = m.t; grow(); return drawMsgs(); } pend = pend.filter(x => x.k !== m.p.k); return fire(m.t, pics); }
+  const r = await tx('resend', {id: m.id, k: 'x' + Date.now()}); if (r && r.err) S.toast("Couldn't send: " + r.err); loadMsgs();
+}
+function sentState(k, st, err) { const p = pend.find(x => x.k === k); if (p) { p.st = st; p.err = err; savePend(); } if (cur && !cur.req && (!p || cur.tid === p.tid)) { settle(); drawMsgs(); } }
+window.onTextSent = (k, err) => { if (err) S.toast('Not sent: ' + (ERR[err] || 'error ' + err)); sentState(k, err ? 'fail' : 'sent', err ? ERR[err] || 'error ' + err : ''); };
+window.onTextFail = t => S.toast(t);
+function sendBox() { const t = $('tq').value.trim(), f = files; if (!cur || !t && !f.length) return; S.vibrate(10); $('tq').value = ''; delete drafts[cur.tid]; store.set('stray.txtDrafts', drafts); setFiles([]); fire(t, f); }
+for (const id of ['tgo', 'tadd']) $(id).addEventListener('pointerdown', e => e.preventDefault());   // the keyboard stays up between texts
+$('tgo').addEventListener('click', sendBox);
+pend.forEach(p => { if (p.st === 'sending') p.st = 'sent'; });   // sending when the app last closed: the phone's record says how it went
 
-window.onTexts = async () => { if (document.hidden || !['home', 'txt', 'thr'].includes(view)) return; await loadThreads(); if (cur) { const t = threads.find(t => t.tid === cur.tid); if (t) { cur = t; markSeen(t); } loadMsgs(); } };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && SV() >= 37) { if (view === 'txt') txShow(); else window.onTexts(); } });
-function txKb() { const b = $('ml'); if (view === 'thr') setTimeout(() => { b.scrollTop = b.scrollHeight; }, 200); }
-$('tcall').addEventListener('click', () => S.startIntent(JSON.stringify({action: 'android.intent.action.DIAL', data: 'tel:' + encodeURIComponent(cur.who[0].num)})));
+// pictures: shrunk to what the carrier takes
+const room = () => Math.max(120000, (info.max || 300 * 1024) - 25000 - files.reduce((n, f) => n + f.size, 0)), mb = n => n > 1e6 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+async function shrink(f, max) {
+  if (f.type === 'image/gif' || !f.type.startsWith('image/')) { if (f.size > max) throw new Error(`Too big. Your carrier takes up to ${mb(info.max || 300 * 1024)}`); return f; }
+  const bm = await createImageBitmap(f);
+  for (const s of [2048, 1600, 1280, 1024, 800, 640]) { const k = Math.min(1, s / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height); for (const q of [.88, .75, .6]) { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); if (b.size <= max) return b; } }
+  throw new Error('Could not make it small enough');
+}
+const b64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = no; r.readAsDataURL(b); });
+function setFiles(l) { files = l; $('tray').replaceChildren(...l.map(f => { const d = el('div', ''), x = el('button', '', '×'); if (f.ct.startsWith('image/')) { const i = el('img'); i.src = f.url; d.append(i); } else d.append(el('span', '', 'Video')); x.onclick = () => setFiles(files.filter(y => y !== f)); d.append(x); return d; })); $('tray').style.display = l.length ? '' : 'none'; grow(); }
+$('tadd').addEventListener('click', () => $('tfile').click());
+$('tfile').addEventListener('change', async () => { const l = [...$('tfile').files]; $('tfile').value = ''; for (const f of l) try { const b = await shrink(f, room()), t = cur; const o = {ct: b.type || f.type, size: b.size, b64: await b64(b), url: URL.createObjectURL(b)}; if (t && cur === t) setFiles([...files, o]); } catch (e) { S.toast(e.message || "Can't use that file"); } });
 
-// new text: find a contact or type a number
-$('tnew').addEventListener('click', () => { S.vibrate(8); go('new'); $('nq').value = ''; find(); $('nq').focus(); });
+window.onTexts = async () => { if (document.hidden) return; await loadThreads(); if (cur && !cur.req) { const t = threads.find(t => t.tid === cur.tid); if (t) { cur = t; if (view === 'thr') markSeen(t); } loadMsgs(); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden || SV() < 38) return; if (cur && !cur.req) tx('view', {tid: cur.tid}); if (view === 'txt') txShow(); else window.onTexts(); if (view === 'tset') drawSet(); });
+function txKb() { const b = $('ml'); if (view === 'thr' && !newer) setTimeout(() => { b.scrollTop = b.scrollHeight; }, 200); }
+$('tcall').addEventListener('click', () => dial(cur.who[0].num)); $('tfind').addEventListener('click', () => openFind()); $('top').querySelector('.l').addEventListener('click', e => { if (view === 'thr' && !e.target.closest('.back')) openInfo(); });
+const dial = n => S.startIntent(JSON.stringify({action: 'android.intent.action.DIAL', data: 'tel:' + encodeURIComponent(n)}));
+
+// new text: contacts or typed numbers, one or several
+let picked = [];
+$('tnew').addEventListener('click', () => { S.vibrate(8); picked = []; go('new'); $('nq').value = ''; find(); $('nq').focus(); });
 function find() {
-  const q = $('nq').value.trim(), l = q ? J(() => S.searchContacts(q), []) : [], rows = l.map(p => [p.name, p.number]);
-  if (/^[\d\s()+.-]{3,}$/.test(q)) rows.push(['Text ' + pretty(q), q]);
-  $('nl').replaceChildren(...rows.map(([n, num]) => { const b = el('button', 'th'), m = el('div', 'm'); const w = el('div', 'n'); w.append(el('b', '', n)); m.append(w, el('p', '', pretty(num))); b.append(avatar({name: /^Text /.test(n) && num === q ? '' : n, num, key: num.replace(/\D/g, '').slice(-10)}), m);
-    b.onclick = async () => { const t = await tx('open', {to: num.replace(/[^\d+]/g, '')}); if (!t || t.err) return S.toast("Couldn't start it: " + (t && t.err)); openThread(threads.find(x => x.tid === t.tid) || t); setTimeout(() => $('tq').focus(), 60); }; return b; }));
+  const q = $('nq').value.trim(), l = q ? J(() => S.searchContacts(q), []) || [] : [], rows = l.map(p => ({name: p.name, num: p.number})); if (/^[\d\s()+.-]{3,}$/.test(q)) rows.push({num: q, raw: true});
+  const start = async to => { const t = await tx('open', {to}); if (!t || t.err) return S.toast("Couldn't start it: " + (t && t.err)); openThread(threads.find(x => x.tid === t.tid) || t); setTimeout(() => $('tq').focus(), 60); }, clean = n => n.replace(/[^\d+]/g, '');
+  const top = picked.length ? [el('div', 'chips', null, ...picked.map(p => { const b = el('button', 'on', (p.name || pretty(p.num)) + ' ×'); b.onclick = () => { picked = picked.filter(x => x !== p); find(); }; return b; }), Object.assign(el('button', 'go', picked.length > 1 ? 'Start group' : 'Start'), {onclick: () => start(picked.map(p => clean(p.num)))}))] : [];
+  $('nl').replaceChildren(...top, ...rows.map(p => { const b = el('button', 'th'), plus = el('span', 'plus', '+'); b.append(avatar({name: p.name, num: p.num, key: p.num.replace(/\D/g, '').slice(-10)}), el('div', 'm', null, el('div', 'n', null, el('b', '', p.raw ? 'Text ' + pretty(p.num) : p.name)), el('p', '', pretty(p.num))), plus); plus.onclick = e => { e.stopPropagation(); if (!picked.some(x => x.num === p.num)) picked.push(p); $('nq').value = ''; find(); }; b.onclick = () => picked.length ? plus.onclick(new Event('x')) : start([clean(p.num)]); return b; }), ...(rows.length || picked.length ? [] : [el('div', 'empty', 'Type a name or number. Tap + to add more people for a group.')]));
 }
 let findT = 0; $('nq').addEventListener('input', () => { clearTimeout(findT); findT = setTimeout(find, 120); });
 
-// color sheet, message menu
-const hsl = h => { const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (.66 - .34 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
-function setCol(c) { cols[tkey(cur)] = c; store.set('stray.txtColors', cols); [$('thr'), $('act'), $('csheet')].forEach(e => paint(e, tkey(cur))); drawSw(); drawMsgs(); }
-function drawSw() { $('csw').replaceChildren(...PAL.map(c => { const b = el('button', colOf(tkey(cur)) === c ? 'on' : ''); b.style.setProperty('--c', rgb(c)); b.onclick = () => setCol(c); return b; })); }
-$('tcol').addEventListener('click', () => { $('cname').textContent = 'Color for ' + title(cur); paint($('csheet'), tkey(cur)); drawSw(); $('csheet').classList.add('on'); });
-$('hue').addEventListener('input', () => setCol(hsl(+$('hue').value)));
-$('cdone').addEventListener('click', () => $('csheet').classList.remove('on'));
-document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('on'); }));
+// hold a message: quick reactions on top, then what you can do with it
+const shut = () => $('msheet').classList.remove('on');
 function menu(m) {
-  S.vibrate(14); const mk = (t, f) => { const b = el('button', 'btn', t); b.onclick = () => { $('msheet').classList.remove('on'); f(); }; return b; };
-  $('mbtns').replaceChildren(mk('Copy', () => navigator.clipboard.writeText(m.t).then(() => S.toast('Copied'), () => S.toast("Couldn't copy"))), mk(new Date(m.at).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}), () => {})); $('msheet').classList.add('on');
+  S.vibrate(14); const b = $('mbody'), pin = (pins[cur.tid] || []).some(p => p.id === m.id), kids = [];
+  if (!cur.req && !m.st && !m.wait) { const r = el('div', 'qk'); ts.quick.forEach(e => r.append(Object.assign(el('button', (onNow.get(m.id) || []).some(x => x.who === 'me' && x.e === e) ? 'on' : '', e), {onclick: () => { shut(); react(m, e); }}))); const i = el('input'); i.placeholder = '+'; i.setAttribute('aria-label', 'Any emoji'); i.oninput = () => { const g = [...new Intl.Segmenter().segment(i.value.trim())].map(x => x.segment).find(x => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(x)); if (g) { shut(); i.blur(); react(m, g); } else i.value = ''; }; r.append(i); kids.push(r); }
+  const l = el('div', 'acts'), add = (t, f, c) => l.append(Object.assign(el('button', c || '', t), {onclick: f}));
+  if (m.t) add('Copy text', () => { shut(); navigator.clipboard.writeText(m.t).then(() => S.toast('Copied'), () => S.toast("Couldn't copy")); });
+  if (!m.p) add(pin ? 'Unpin message' : 'Pin message', () => { shut(); const x = pins[cur.tid] || []; pins[cur.tid] = pin ? x.filter(p => p.id !== m.id) : [...x, {id: m.id, at: m.at, t: m.t || 'Picture', me: m.me, key: m.key}]; store.set('stray.txtPins', pins); S.toast(pin ? 'Unpinned' : 'Pinned. Find it under their name'); });
+  if (m.st === 'fail') add('Try again', () => { shut(); retry(m); });
+  if (m.p && m.st === 'fail') add('Discard', () => { shut(); pend = pend.filter(x => x.k !== m.p.k); savePend(); drawMsgs(); }, 'red'); else if (!cur.req && isDef() && !m.p) add('Delete message', e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to delete. This can't be undone"; return; } shut(); tx('del', {id: m.id}).then(r => { if (r && r.err) S.toast("Couldn't delete: " + r.err); loadMsgs(); }); }, 'red');
+  kids.push(l, el('div', 'dts', new Date(m.at).toLocaleString([], {dateStyle: 'full', timeStyle: 'short'}))); b.replaceChildren(...kids); $('msheet').classList.add('on');
 }
-function txBack() { if ($('view').classList.contains('on')) { hideView(); return true; } const s = document.querySelector('.sheet.on'); if (s) { s.classList.remove('on'); return true; } if (document.activeElement === $('tq')) { $('tq').blur(); return true; } return false; }
-if (txOk()) loadThreads();
+document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('on'); }));
+
+// ----- search in the chat -----
+let fq = {q: '', has: '', from: ''}, fgen = 0, ffrom = 'thr';
+function openFind(o) { ffrom = view; fq = Object.assign({q: '', has: '', from: ''}, o); go('find'); $('fq').value = fq.q; $('fq').placeholder = 'Search ' + title(cur); runFind(); if (!o) $('fq').focus(); }
+let fT = 0; $('fq').addEventListener('input', () => { fq.q = $('fq').value; clearTimeout(fT); fT = setTimeout(runFind, 180); });
+function marked(t, q) { const p = el('p', ''), lo = t.toLowerCase(), s = q.trim().toLowerCase(); let i = s ? lo.indexOf(s) : -1; if (i < 0) { p.textContent = t.slice(0, 220); return p; } const a = Math.max(0, i - 50); p.append(a ? '…' : '', t.slice(a, i), el('mark', '', t.slice(i, i + s.length)), t.slice(i + s.length, i + 170)); return p; }
+function resRow(m, q) { const p = m.me ? null : whoOf(m), b = el('button', 'th res'); b.append(m.me ? el('div', 'av you', 'You') : avatar(p, isGroup(cur) ? null : tkey(cur)), el('div', 'm', null, el('div', 'n', null, el('b', '', m.me ? 'You' : nameOf(p)), el('time', '', fmt(m.at))), marked(m.t || (m.parts ? 'Picture' : ''), q || ''))); const pic = (m.parts || []).find(x => x.ct.startsWith('image/')); if (pic) { const i = el('img', 'thumb'); i.loading = 'lazy'; i.src = urlOf(pic, 200); b.append(i); } b.onclick = () => { $('fq').blur(); jump(m); }; return b; }
+async function runFind() {
+  const g = ++fgen, chip = (t, k, v) => Object.assign(el('button', fq[k] === v ? 'on' : '', t), {onclick: () => { fq[k] = fq[k] === v ? '' : v; runFind(); }});
+  $('fchips').replaceChildren(chip('From you', 'from', 'me'), ...(cur.req ? [chip('Replies', 'from', 'req')] : cur.who.map(p => chip('From ' + first(p), 'from', p.key))), ...(cur.req ? [] : [chip('Has picture', 'has', 'pic')]), chip('Has link', 'has', 'link'));
+  const s = fq.q.trim().toLowerCase(); if (!s && !fq.has && !fq.from) return $('fl').replaceChildren(el('div', 'empty', 'Type a word, or tap a filter. You can combine them.'));
+  let r = cur.req ? reqLog.map((m, i) => ({id: 'r' + m.at + '_' + i, at: m.at, t: m.t, me: !m.r, key: 'req'})).filter(m => m.t.toLowerCase().includes(s) && (!fq.has || /https?:/.test(m.t)) && (!fq.from || (fq.from === 'me') === m.me)).reverse() : await tx('search', {tid: cur.tid, ...fq}); if (g !== fgen || !cur) return;
+  if (!Array.isArray(r)) return $('fl').replaceChildren(el('div', 'empty', "Couldn't search: " + (r && r.err)));
+  $('fl').replaceChildren(el('div', 'cnt', r.length ? `${r.length}${r.length >= 300 ? '+' : ''} result${r.length === 1 ? '' : 's'}` : 'Nothing found'), ...r.map(m => resRow(m, fq.q)));
+}
+
+// ----- a person (or group): who they are, how they look here, notifications, media, links, pins -----
+let ip = null, itab = 'media', igen = 0;
+const hsl = h => { const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (.66 - .34 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+const row = (t, x, tag = 'label') => { const e = el(tag, 'set', t); if (x) e.append(x); return e; }, check = (v, f) => { const i = el('input'); i.type = 'checkbox'; i.checked = v; i.onchange = () => f(i.checked); return i; }, cardOf = (h, ...k) => el('div', 'card lg', null, ...(h ? [el('h3', '', h)] : []), ...k);
+const range = (min, max, step, v, f) => { const i = el('input'); i.type = 'range'; Object.assign(i, {min, max, step, value: v}); i.oninput = () => f(+i.value); return i; };
+const MUTES = [['15 minutes', 9e5], ['1 hour', 36e5], ['8 hours', 288e5], ['24 hours', 864e5], ['Until I turn it back on', -1]];
+/** who: someone in a group opened on their own; otherwise the conversation itself */
+function openInfo(who) { $('tq').blur(); ip = who && isGroup(cur) ? who : null; itab = 'media'; go('info'); drawInfo(); }
+async function drawInfo() {
+  const g = ++igen, t = cur, one = ip || (isGroup(t) ? null : t.who[0]), key = ip ? ip.key : tkey(t), v = $('info'), P = pof(key), top = v.scrollTop, again = () => { drawInfo(); }; paint(v, key); $('title').textContent = 'Info';
+  const act = (n, d, f) => { const b = el('button', '', null, svg(d), el('span', '', n)); b.onclick = f; return b; }, acts = el('div', 'iacts');
+  if (one && !t.req) acts.append(act('Call', D.call, () => dial(one.num))); if (ip) acts.append(act('Text', D.chat, async () => { const r = await tx('open', {to: [ip.num]}); if (r && !r.err) { ip = null; openThread(threads.find(x => x.tid === r.tid) || r); } })); else acts.append(act('Search', D.find, () => openFind()));
+  if (!t.req) acts.append(act(muted(key) ? 'Unmute' : 'Mute', muted(key) ? D.mute : D.bell, () => { if (muted(key)) { setP(key, {mute: 0}); return again(); } $('mbody').replaceChildren(el('h3', '', 'Mute notifications for'), el('div', 'acts', null, ...MUTES.map(([n, ms]) => Object.assign(el('button', '', n), {onclick: () => { shut(); setP(key, {mute: ms < 0 ? -1 : Date.now() + ms}); again(); }})))); $('msheet').classList.add('on'); }));
+  if (one && !t.req) acts.append(act('Contact', D.card, () => tx('contact', {num: one.num})));
+  const nm = el('div', 'iname', ip ? nameOf(ip) : title(t)), sub = el('div', 'isub', t.req ? 'Your requests, and the replies' : one ? [P.nick && one.name, pretty(one.num)].filter(Boolean).join(' · ') : t.who.length + ' people'), hero = el('div', 'hero lg', null, one ? avatar(one, key, true) : avatar(null, key), nm, sub, acts);
+  if (muted(key)) hero.append(el('div', 'isub', P.mute < 0 ? 'Muted' : 'Muted until ' + fmt(P.mute)));
+  const nick = el('input', 'fld'); nick.placeholder = one ? one.name || pretty(one.num) : 'Group name'; nick.value = P.nick || ''; nick.oninput = () => { setP(key, {nick: nick.value.trim()}); nm.textContent = ip ? nameOf(ip) : title(t); };
+  const memo = el('textarea', 'fld'); memo.rows = 2; memo.placeholder = 'A note only you can see'; memo.value = P.note || ''; memo.oninput = () => setP(key, {note: memo.value});
+  const sw = el('div', 'sw'), setC = c => { cols[key] = c; store.set('stray.txtColors', cols); paint(v, key); v.querySelectorAll('.hero .av').forEach(x => paint(x, key)); fill(); pushCfg(); }, fill = () => sw.replaceChildren(...PAL.map(c => { const b = el('button', colOf(key) === c ? 'on' : ''); b.style.setProperty('--c', rgb(c)); b.onclick = () => setC(c); return b; })); fill(); const hue = range(0, 359, 1, 180, h => setC(hsl(h))); hue.className = 'hue';
+  const facts = cardOf('Contact'), look = cardOf('Color', sw, hue), names = cardOf(one ? 'Nickname' : 'Group name', nick, el('h3', '', 'Note'), memo), opts = cardOf('Conversation');
+  if (!ip && !t.req) opts.append(row('Pin to the top', check(!!P.pin, x => setP(key, {pin: x})))); if (!t.req && !ip) opts.append(row('Its own sound', check(!!P.sound, x => { setP(key, {sound: x}); if (x) tx('sound', {key, name: title(t)}); again(); }))); if (P.sound && !ip) opts.append(btns(btn('Choose sound and vibration', () => tx('sound', {key, name: title(t)}))));
+  const kids = [hero, ...(one && !t.req ? [facts] : []), ...(isGroup(t) && !ip ? [cardOf('Members', ...t.who.map(p => { const b = el('button', 'th'); b.append(avatar(p), el('div', 'm', null, el('div', 'n', null, el('b', '', nameOf(p))), el('p', '', pretty(p.num)))); b.onclick = () => openInfo(p); return b; }))] : []), look, names, ...(opts.children.length > 1 ? [opts] : [])];
+  if (!ip) { const tabs = el('div', 'tabs'), body = el('div', 'tbody'), T = [['media', 'Media'], ['links', 'Links'], ['pins', 'Pins']].filter(x => !(t.req && x[0] === 'media')); if (t.req && itab === 'media') itab = 'links'; const show = async () => {
+    tabs.replaceChildren(...T.map(([k, n]) => Object.assign(el('button', itab === k ? 'on' : '', n), {onclick: () => { itab = k; show(); }}))); const k = itab; let l;
+    if (k === 'media') { l = await tx('media', {tid: t.tid}); if (g !== igen || itab !== k) return; if (!Array.isArray(l)) l = []; const gr = el('div', 'grid'); let i = 0; const add = () => { l.slice(i, i += 60).forEach(q => { const d = el('button', q.ct[0] === 'v' ? 'vid' : ''), im = el('img'); im.loading = 'lazy'; im.src = urlOf(q, 300); d.append(im); d.onclick = () => openPart(q); hold(d, () => jump({id: q.mid, at: q.at})); gr.append(d); }); if (i < l.length) { const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { o.disconnect(); add(); } }, {rootMargin: '600px'}); o.observe(gr.lastChild); } }; add(); body.replaceChildren(...(l.length ? [el('div', 'cnt', l.length + ' picture' + (l.length === 1 ? '' : 's') + '. Hold one to see it in the chat'), gr] : [el('div', 'empty', 'No pictures in this chat yet')])); return; }
+    if (k === 'links') { l = t.req ? reqLog.map((m, i) => ({id: 'r' + m.at + '_' + i, at: m.at, t: m.t, me: !m.r, key: 'req'})).filter(m => /https?:/.test(m.t)).reverse() : await tx('search', {tid: t.tid, q: '', has: 'link', from: ''}); if (g !== igen || itab !== k) return; if (!Array.isArray(l)) l = []; body.replaceChildren(...(l.length ? l.map(m => { const r = resRow(m, 'http'), u = (m.t.match(LINK) || [])[0]; if (u) { const a = el('a', 'lnk', 'Open ' + (() => { try { return new URL(u).hostname; } catch (e) { return 'link'; } })()); a.href = u; return el('div', '', null, r, a); } return r; }) : [el('div', 'empty', 'No links in this chat yet')])); return; }
+    l = (pins[t.tid] || []).slice().reverse(); body.replaceChildren(...(l.length ? l.map(m => resRow(m)) : [el('div', 'empty', 'Hold a message and tap Pin to keep it here')]));
+  }; kids.push(el('div', 'card lg pads', null, tabs, body)); show(); }
+  const danger = cardOf(''); kids.push(danger); danger.style.display = 'none';
+  v.replaceChildren(...kids); v.scrollTop = top;
+  if (one && !t.req) { const r = await tx('card', {num: one.num}); if (g !== igen || !r || r.err) return; const l = r.rows.length ? r.rows : [{k: 'Phone', v: one.num}]; facts.append(...l.map(x => { const e = el('button', 'set', x.k); e.append(el('span', 'val', x.k === 'Phone' ? pretty(x.v) : x.v)); e.onclick = () => navigator.clipboard.writeText(x.v).then(() => S.toast('Copied')); return e; })); if (!r.saved) facts.append(btns(btn('Add to contacts', () => tx('contact', {num: one.num}))));
+    if (isDef()) { danger.style.display = ''; danger.append(btns(btn(r.blocked ? 'Unblock' : 'Block', e => { const b = e.currentTarget; if (!r.blocked && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to block'; return; } tx('block', {num: one.num, on: !r.blocked}).then(x => { if (x && x.err) S.toast("Couldn't: " + x.err); drawInfo(); }); }))); } }
+  if (isDef() && !t.req && !ip) { danger.style.display = ''; const b = btn('Delete conversation', () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again. This can't be undone"; return; } tx('delThread', {tid: t.tid}).then(r => { if (r && r.err) return S.toast("Couldn't delete: " + r.err); threads = threads.filter(x => x.tid !== t.tid); txLeave(); go('txt'); }); }); b.classList.add('red'); danger.append(btns(b)); }
+}
+
+// ----- settings for all texts -----
+$('tgear').addEventListener('click', () => { S.vibrate(8); go('tset'); drawSet(); });
+async function drawSet() {
+  const v = $('tset'), d = isDef(), top = v.scrollTop; if (SV() >= 38) { const r = await tx('info'); if (r && !r.err) info = r; } if (view !== 'tset') return;
+  const app = cardOf('Texting app', el('div', 'stat', d ? 'Stray is your texting app. Texts and picture messages arrive here.' : 'Another app is your texting app. Stray reads and sends beside it, but notifications, marking read and deleting need the switch. You can switch back anytime, and your messages stay on the phone.'), btns(d ? btn('Change texting app', () => S.defaultApps && S.defaultApps()) : btn('Switch to Stray', askRole)));
+  if (!d && roleHelp) app.append(el('div', 'stat dim', 'If Android said no: open App info, tap the three dots, choose "Allow restricted settings", then try again.'), btns(btn('App info', () => S.appInfo(PKG))));
+  const num = el('input', 'fld'); num.type = 'tel'; num.placeholder = info.num ? pretty(info.num) : 'Your number'; num.value = ts.mynum; num.onchange = () => setT({mynum: num.value.trim()});
+  const smp = paint(el('div', 'smp', null, el('div', 'tx last', null, el('div', 'w', null, el('div', 'bb', 'This is how theirs look'))), el('div', 'tx me', null, el('div', 'w', null, el('div', 'bb', 'and yours float free')))), 'x1');
+  const quick = el('div', 'qk', null, ...ts.quick.map((e, i) => { const n = el('input'); n.value = e; n.onfocus = () => n.select(); n.oninput = () => { const g = [...new Intl.Segmenter().segment(n.value)].map(x => x.segment).filter(x => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(x)).pop(); if (g) { const q = ts.quick.slice(); q[i] = g; n.value = g; n.blur(); setT({quick: q}); } }; n.onblur = () => { n.value = ts.quick[i]; }; return n; }));
+  const nt = cardOf('Notifications', row('Notify me', check(ts.notif, x => setT({notif: x}))), row('Show the message', check(ts.preview, x => setT({preview: x}))), btns(btn('Sound and vibration', () => tx('sound', {key: '', name: 'Texts'})))); if (!d) nt.append(el('div', 'stat dim', 'These start once Stray is your texting app.')); else if (info.notif === false) nt.append(btns(btn('Notifications are off. Allow them', () => { S.requestPerms(TX_PERMS[4]); setTimeout(() => { if (!S.hasPerm(TX_PERMS[4])) S.appInfo(PKG); }, 1500); })));
+  v.replaceChildren(app, cardOf('Look', smp, row('Text size', range(12, 24, .5, ts.size, x => setT({size: x}))), row('Bubble tint', range(10, 90, 1, ts.tint, x => setT({tint: x}))), row('Contact pictures', check(ts.photos, x => setT({photos: x})))), nt,
+    cardOf('Quick reactions', quick, el('div', 'stat dim', 'Tap one to change it. These show when you hold a message.')), cardOf('Sending', row('Enter sends', check(ts.enter, x => setT({enter: x}))), row('Ask for delivery reports', check(ts.report, x => setT({report: x}))), el('h3', '', 'Your number'), num, el('div', 'stat dim', `Used to leave you out of group texts. Your carrier takes pictures up to ${mb(info.max || 300 * 1024)}.`))); v.scrollTop = top;
+}
+
+function txBack() {
+  if ($('view').classList.contains('on')) { hideView(); return true; } const s = document.querySelector('.sheet.on'); if (s) { s.classList.remove('on'); return true; }
+  if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.documentElement.style.getPropertyValue('--kb') > '0px') { document.activeElement.blur(); return true; } return false;
+}
+function txUp() {   // one level back; false when there's nothing of ours to leave
+  if (view === 'find') { fgen++; if (ffrom === 'info') { go('info'); drawInfo(); } else { go('thr'); $('title').textContent = title(cur); } return true; }
+  if (view === 'info') { if (ip) { ip = null; drawInfo(); return true; } igen++; go('thr'); $('title').textContent = title(cur); paint($('thr'), tkey(cur)); drawMsgs(); return true; }
+  if (view === 'thr' || view === 'new') { txLeave(); go('txt'); return true; } if (view === 'tset') { go('txt'); return true; } return false;
+}
+// opened from a notification, or by another app that wants to text someone (fills the box; never sends by itself)
+async function takeOpen() {
+  if (SV() < 38) return; const o = J(() => S.takeOpen(), null); if (!o) return; if (!txOk()) return go('txt'); if (!threads.length) await loadThreads();
+  let t = o.tid ? threads.find(x => x.tid === o.tid) : null; if (!t && o.to) { t = await tx('open', {to: o.to.split(/[,;]/).map(s => decodeURIComponent(s).trim()).filter(Boolean)}); if (t && t.err) return S.toast(t.err); t = t && threads.find(x => x.tid === t.tid) || t; }
+  if (t) openThread(t, o.t); else go('txt');
+}
+window.onOpenText = takeOpen;
+styleT(); txSub(); if (txOk()) loadThreads().then(pushCfg); if (SV() >= 38) { tx('info').then(r => { if (r && !r.err) info = r; }); takeOpen(); }
 </script>
 </body>
 </html>
