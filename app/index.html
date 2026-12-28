@@ -73,6 +73,8 @@ body.v-home #home,body.v-chat #chat,body.v-kb #kbv{display:flex}
     <div class="card lg"><h3>Preview</h3><iframe id="kbprev" src="../kb/?preview=1"></iframe></div>
     <div class="card lg"><h3>Feel</h3>
       <label class="set">Height<input type="range" min="220" max="380" step="4" data-k="h"></label>
+      <label class="set">Word suggestions<input type="checkbox" data-k="suggest"></label>
+      <label class="set">Autocorrect<input type="checkbox" data-k="autocorrect"></label>
       <label class="set">Number row<input type="checkbox" data-k="numRow"></label>
       <label class="set">Key popups<input type="checkbox" data-k="popup"></label>
       <label class="set">Double space types a period<input type="checkbox" data-k="dotSpace"></label>
@@ -111,7 +113,7 @@ go('home');
 window.go = go;
 
 // keyboard: status, live preview, settings (kept in this site's storage, which the keyboard reads)
-const KB_DEF = {h: 300, numRow: false, haptic: 1, popup: true, dotSpace: true};
+const KB_DEF = {h: 300, numRow: false, haptic: 1, popup: true, dotSpace: true, suggest: true, autocorrect: true};
 let kb = Object.assign({}, KB_DEF, store.get('stray.kb', {}));
 function kbState() { return SV() >= 31 ? J(() => S.imeState(), {}) : {}; }
 function kbShow() {
