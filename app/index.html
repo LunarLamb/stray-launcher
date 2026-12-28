@@ -55,14 +55,73 @@ body.v-home #home,body.v-chat #chat,body.v-kb #kbv{display:flex}
 #go{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;padding:9px;color:#fff}
 #go svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 #go:active{background:rgba(255,255,255,.12)}
+/* texts: yours float free, theirs sit in glass bubbles tinted their color */
+body.v-txt #txt,body.v-thr #thr,body.v-new #newt{display:flex}
+#act{display:none;align-items:center;gap:6px}
+#act button{width:36px;height:36px;border:0;background:none;color:#fff;padding:7px}
+#act svg,.fab svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#act i{display:block;width:20px;height:20px;border-radius:50%;margin:1px;background:rgb(var(--c));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 10px rgba(var(--c),.6)}
+body.v-thr #act{display:flex}body.v-thr #clock{display:none}
+body.v-thr #top{padding:0 12px 0 16px}body.v-thr #top .l{min-width:0;flex:1}
+body.v-thr #title{letter-spacing:.02em;text-transform:none;font:300 19px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+#txt{position:relative}#tl{padding:6px 0 84px}
+.th{display:flex;align-items:center;gap:13px;width:100%;padding:10px 16px;border:0;background:none;color:#fff;text-align:left;font:300 15px/1.3 system-ui}
+.th:active{background:rgba(255,255,255,.08)}
+.th .m{flex:1;min-width:0}.th .n{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.th b{font-weight:400;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.th time{flex:none;font-size:11px;color:rgba(255,255,255,.55)}
+.th p{margin:2px 0 0;font-size:13.5px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th.un b{font-weight:600}.th.un p{color:#fff;font-weight:400}.th.un time{color:rgb(var(--c));filter:brightness(1.35)}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:300 18px system-ui;overflow:hidden;position:relative;
+  background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(var(--c),.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 12px rgba(var(--c),.28)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.av svg{width:55%;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}
+.fab{position:absolute;right:16px;bottom:16px;width:56px;height:56px;padding:16px;border:0;color:#fff;border-radius:50%}.fab:active{transform:scale(.93)}
+.empty{padding:26px 24px;display:flex;flex-direction:column;gap:14px;text-align:center;font:300 14px/1.45 system-ui;color:rgba(255,255,255,.8)}
+#ml{display:flex;flex-direction:column;padding:12px 6px;-webkit-mask:linear-gradient(transparent,#000 18px);mask:linear-gradient(transparent,#000 18px)}
+#ml>:first-child{margin-top:auto}
+.dt{align-self:center;margin:14px 0 6px;font:400 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);text-shadow:0 1px 4px #000}
+.tx{display:flex;gap:8px;align-items:flex-end;max-width:86%;margin-top:3px;align-self:flex-start}.tx.first{margin-top:10px}
+.tx .av{width:32px;height:32px;font-size:13px}.tx .av.gone{visibility:hidden}
+.tx .w{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.tx .sn{margin:0 0 3px 12px;font:400 11px system-ui;color:rgb(var(--c));filter:brightness(1.4);text-shadow:0 1px 3px #000}
+.bb{padding:9px 14px;border-radius:20px;font:300 15.5px/1.36 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;
+  background:radial-gradient(130% 120% at 25% -20%,rgba(255,255,255,.2),rgba(255,255,255,0) 65%),linear-gradient(rgba(var(--c),.44),rgba(var(--c),.3)),rgba(24,26,32,.5);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28) + .06)),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .2)),0 4px 12px rgba(0,0,0,.28)}
+.tx.last .bb:last-child{border-bottom-left-radius:7px}
+.tx.me{align-self:flex-end;max-width:80%}.tx.me .w{align-items:flex-end}
+.tx.me .bb{padding:4px 8px;background:none;box-shadow:none;border-radius:0;text-align:left;font-weight:400;text-shadow:0 0 2px rgba(0,0,0,.8),0 1px 6px rgba(0,0,0,.75)}
+.tx .big{font-size:38px;line-height:1.2;background:none;box-shadow:none;padding:2px 6px}
+.bb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.bb.pic{padding:0;overflow:hidden;border-radius:18px;text-shadow:none}.tx.me .bb.pic{padding:0;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.bb.pic img{display:block;max-width:min(62vw,300px);max-height:320px;min-width:70px;min-height:60px}
+.st{margin:3px 8px 0;font:400 10.5px system-ui;color:rgba(255,255,255,.7);text-shadow:0 1px 4px #000}.st.bad{color:#ffb0a8}
+#tbar{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:24px}
+#tq{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;color:#fff;font:300 15.5px/1.35 system-ui;padding:7px 0;max-height:130px;user-select:text}
+#tq::placeholder,#nq::placeholder{color:rgba(255,255,255,.5)}
+#tgo{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(var(--c),.45);padding:9px;color:#fff}#tgo svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#tgo:disabled{opacity:.35;background:none}
+#nq{width:100%;background:none;border:0;outline:0;color:#fff;font:300 16px system-ui;padding:15px 20px;user-select:text}
+.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(0,0,0,.45);padding:10px 10px calc(var(--sab) + 10px)}.sheet.on{display:flex}
+.sheet .card{width:100%;background:rgba(20,22,28,.94)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;justify-items:center}.sw button{width:40px;height:40px;border-radius:50%;border:0;background:rgb(var(--c));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}.sw button.on{box-shadow:inset 0 0 0 3px #fff}
+#hue{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:9px;background:linear-gradient(90deg,#f55,#fa4,#fe5,#5d6,#4dd,#58f,#a6f,#f5b,#f55)}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:rgb(var(--c));border:3px solid #fff}
+#view{position:fixed;inset:0;z-index:30;display:none;background:rgba(0,0,0,.94);align-items:center;justify-content:center}#view.on{display:flex}#view img,#view video{max-width:100%;max-height:100%}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="top" class="lg"><div class="l"><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1 id="title">Stray</h1></div><span id="clock"></span></div>
+  <div id="top" class="lg"><div class="l"><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1 id="title">Stray</h1></div><span id="clock"></span><div id="act"><button id="tcall" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.5 3.5 9.5 4l1.2 4-2 1.6c1.2 2.5 3.2 4.5 5.7 5.7l1.6-2 4 1.200.5 3c0 1.2-1 2.2-2.2 2.2C10.8 19.7 4.3 13.2 4.3 5.7c0-1.2 1-2.2 2.2-2.2z"/></svg></button><button id="tcol" aria-label="Color"><i></i></button></div></div>
   <div id="home" class="view">
     <button class="tile lg" data-go="chat"><svg viewBox="0 0 24 24"><path d="M4 6.5C4 5 5.2 4 6.6 4h10.8C18.8 4 20 5 20 6.5v7c0 1.5-1.2 2.5-2.6 2.5H11l-4.5 4v-4h0C5.1 16 4 15 4 13.5z"/><path d="M8.5 9.2h7M8.5 12h4.5"/></svg>Chat</button>
+    <button class="tile lg" data-go="txt"><svg viewBox="0 0 24 24"><path d="M3.5 6.5C3.5 5.1 4.6 4 6 4h8.5C15.9 4 17 5.1 17 6.5v4c0 1.4-1.1 2.5-2.5 2.5H9l-3.5 3v-3C4.4 12.8 3.5 11.8 3.5 10.5z"/><path d="M19.5 8.8c.7.4 1 1 1 1.9v4c0 1.2-.8 2.1-1.9 2.3v2.8L15.2 17h-3.7c-.8 0-1.4-.3-1.9-.8"/></svg>Texts<span class="sub" id="txsub"></span></button>
     <button class="tile lg" data-go="kb"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M9 9.5h.01M12 9.5h.01M15 9.5h.01M18 9.5h.01M6 12.2h.01M9 12.2h.01M12 12.2h.01M15 12.2h.01M18 12.2h.01M8 15h8"/></svg>Keyboard<span class="sub" id="kbsub"></span></button>
+  </div>
+  <div id="txt" class="view"><div id="tl" class="scr lg"></div><button class="fab lg" id="tnew" aria-label="New text"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg></button></div>
+  <div id="newt" class="view"><div class="lg" style="flex:none;border-radius:24px"><input id="nq" placeholder="Name or number" autocomplete="off"></div><div id="nl" class="scr"></div></div>
+  <div id="thr" class="view">
+    <div id="ml" class="scr"></div>
+    <div id="tbar" class="lg"><textarea id="tq" rows="1" placeholder="Text"></textarea><button id="tgo" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg></button></div>
   </div>
   <div id="chat" class="view">
     <div id="logw" class="lg"><h2>Requests</h2><div id="log"></div></div>
@@ -88,6 +147,9 @@ body.v-home #home,body.v-chat #chat,body.v-kb #kbv{display:flex}
     <div class="card lg"><h3>Customize</h3><div class="stat" style="color:rgba(255,255,255,.6);font-size:13px">Want other layouts, gestures, themes or shortcuts? Ask in Chat and it gets built in.</div></div>
   </div>
 </div>
+<div class="sheet" id="csheet"><div class="card lg"><h3 id="cname">Color</h3><div class="sw" id="csw"></div><input type="range" id="hue" min="0" max="359"><div class="btns"><button class="btn" id="cdone">Done</button></div></div></div>
+<div class="sheet" id="msheet"><div class="card lg"><div class="btns" id="mbtns"></div></div></div>
+<div id="view"></div>
 <script>
 const S = window.Shell || {version: () => 0, vibrate() {}, toast() {}, startIntent() {}};
 const SV = () => (S.version ? S.version() : 0);
@@ -109,12 +171,13 @@ function tick() { $('clock').textContent = new Date().toLocaleTimeString([], {ho
 tick(); setInterval(tick, 15000);
 
 // views: home (bubbles), chat, keyboard
-const TITLES = {home: 'Stray', chat: 'Chat', kb: 'Keyboard'};
+const TITLES = {txt: 'Texts', thr: '', new: 'New text', home: 'Stray', chat: 'Chat', kb: 'Keyboard'};
 let view = 'home';
-function go(v) { view = v; document.body.className = 'v-' + v; $('title').textContent = TITLES[v]; if (v === 'chat') setTimeout(() => { $('log').scrollTop = $('log').scrollHeight; }, 30); if (v === 'kb') kbShow(); }
+function go(v) { view = v; document.body.className = 'v-' + v; $('title').textContent = TITLES[v]; if (v === 'chat') setTimeout(() => { $('log').scrollTop = $('log').scrollHeight; }, 30); if (v === 'kb') kbShow(); if (v === 'txt') txShow(); }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { S.vibrate(10); go(b.dataset.go); }));
-document.querySelector('#top .back').addEventListener('click', () => go('home'));
+document.querySelector('#top .back').addEventListener('click', () => back());
 go('home');
+function back() { if (view === 'thr' || view === 'new') { txLeave(); go('txt'); } else go('home'); }
 window.go = go;
 
 // keyboard: status, live preview, settings (kept in this site's storage, which the keyboard reads)
@@ -181,9 +244,173 @@ $('go').addEventListener('click', send);
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
 $('q').addEventListener('input', () => { const q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; });
 // the shell reports the keyboard's height: the whole layout sits on top of it
-window.onKeyboard = h => { document.documentElement.style.setProperty('--kb', (h || 0) + 'px'); setTimeout(() => { $('log').scrollTop = $('log').scrollHeight; }, 200); };
-window.onBack = () => { if (document.activeElement === $('q')) $('q').blur(); else if (view !== 'home') go('home'); };
+window.onKeyboard = h => { document.documentElement.style.setProperty('--kb', (h || 0) + 'px'); setTimeout(() => { $('log').scrollTop = $('log').scrollHeight; }, 200); txKb(); };
+window.onBack = () => { if (document.activeElement === $('q')) $('q').blur(); else if (!txBack() && view !== 'home') back(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { kbSub(); if (view === 'kb') kbShow(); } });
+
+// ---------- texts ----------
+// Runs beside the default texting app: reads the phone's messages and sends through Android. All message text goes in as
+// plain text, never as markup.
+const TX_PERMS = ['READ_SMS', 'SEND_SMS', 'READ_CONTACTS'].map(p => 'android.permission.' + p);
+let txId = 0; const txWait = new Map();
+window.onTxt = (id, r) => { const f = txWait.get(id); txWait.delete(id); if (f) f(r); };
+const tx = (op, o) => new Promise(ok => { const id = ++txId; txWait.set(id, ok); S.texts(id, op, JSON.stringify(o || {})); });
+const txOk = () => SV() >= 37 && S.hasPerm(TX_PERMS[0]) && S.hasPerm(TX_PERMS[1]);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+// a color per person, kept by number so it survives a contact being renamed
+const PAL = ['#5aa9ff', '#ff6b7a', '#4fd1a5', '#b88cff', '#ffb052', '#ff7fc4', '#4ccfe6', '#a5d64f', '#7d8bff', '#ff8a5c', '#e6cf4a', '#a9b4c4'];
+let cols = store.get('stray.txtColors', {});
+const colOf = k => cols[k] || PAL[[...String(k)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % PAL.length];
+const rgb = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
+const paint = (e, k) => { e.style.setProperty('--c', rgb(colOf(k))); return e; };
+const pretty = n => { const d = n.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 && !/[a-z@]/i.test(n) ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : n; };
+const nameOf = p => p.name || pretty(p.num), first = p => p.name ? p.name.split(' ')[0] : pretty(p.num);
+const title = t => t.who.length > 1 ? t.who.map(first).join(', ') : nameOf(t.who[0]);
+const tkey = t => t.who.length > 1 ? 'g' + t.tid : t.who[0].key;
+function avatar(p, key) {
+  const a = paint(el('div', 'av'), key || p.key);
+  if (p && p.name) a.textContent = [...p.name.trim()][0].toUpperCase(); else a.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20c0-4.3 3.2-6.5 7.2-6.500s7.2 2.2 7.2 6.5"/></svg>';
+  if (p && p.face != null) { const i = el('img'); i.src = '__face/?id=' + encodeURIComponent(p.face); i.onerror = () => i.remove(); a.append(i); }
+  return a;
+}
+const when = at => { const d = new Date(at), n = new Date(), days = (new Date(n.toDateString()) - new Date(d.toDateString())) / 864e5; return days < 1 ? d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : days < 7 ? d.toLocaleDateString([], {weekday: 'short'}) : d.toLocaleDateString([], d.getFullYear() === n.getFullYear() ? {month: 'short', day: 'numeric'} : {year: '2-digit', month: 'numeric', day: 'numeric'}); };
+
+// the list. Android only lets the default app mark texts read, so what you've opened here is remembered here
+let threads = [], cur = null, seen = store.get('stray.txtSeen', {}), pend = store.get('stray.txtPend', []).filter(p => Date.now() - p.at < 7 * 864e5);
+const unread = t => !t.read && !(seen[t.tid] >= t.at);
+const markSeen = t => { if (!(seen[t.tid] >= t.at)) { seen[t.tid] = t.at; store.set('stray.txtSeen', seen); } };
+function txSub() { $('txsub').textContent = !txOk() ? '' : (n => n ? n + ' new' : '')(threads.filter(unread).length); }
+let thrSig = '';
+async function loadThreads() {
+  if (!txOk()) return; const r = await tx('threads'); if (!Array.isArray(r)) return txNote("Couldn't read your texts: " + (r && r.err));
+  threads = r; txSub(); drawThreads();
+}
+function txNote(msg, btns = []) { thrSig = ''; const b = el('div', 'empty', msg); if (btns.length) { const w = el('div', 'btns'); btns.forEach(([t, f]) => { const x = el('button', 'btn', t); x.onclick = f; w.append(x); }); b.append(w); } $('tl').replaceChildren(b); $('tnew').style.display = txOk() ? '' : 'none'; }
+function drawThreads() {
+  if (!threads.length) return txNote('No texts on this device yet.');
+  const sig = JSON.stringify([threads, threads.map(unread), cols, new Date().toDateString()]); if (sig === thrSig) return; thrSig = sig;
+  $('tnew').style.display = ''; const top = $('tl').scrollTop;
+  $('tl').replaceChildren(...threads.map(t => {
+    const b = paint(el('button', 'th' + (unread(t) ? ' un' : '')), tkey(t)), m = el('div', 'm'), n = el('div', 'n');
+    n.append(el('b', '', title(t)), el('time', '', when(t.at))); m.append(n, el('p', '', t.sn));
+    b.append(t.who.length > 1 ? avatar(null, tkey(t)) : avatar(t.who[0]), m); b.onclick = () => openThread(t); return b;
+  })); $('tl').scrollTop = top;
+}
+let asked = false;
+function txShow() {
+  if (SV() < 37) return txNote('Texts need app version 37. It installs through Check for app update in the launcher settings.');
+  if (txOk()) { if (threads.length) drawThreads(); return loadThreads(); }
+  if (!asked) txNote('Stray needs permission to read and send your texts. Your current texting app stays your default.', [['Allow', () => { asked = true; S.requestPerms(TX_PERMS.join(',')); }]]);
+  else txNote('Android is blocking it. Open App info, tap the three dots at the top right, choose "Allow restricted settings", then come back and tap Try again. If there are no three dots, open Permissions there and allow SMS.', [['App info', () => S.appInfo('com.thestrayguide.launcher')], ['Try again', () => S.requestPerms(TX_PERMS.join(','))]]);
+}
+window.onPerms = () => { if (view === 'txt') txShow(); };
+
+// one conversation
+let msgs = [], more = false, loading = false, gen = 0;
+const drafts = store.get('stray.txtDrafts', {});
+function openThread(t) {
+  S.vibrate(8); cur = t; msgs = []; more = false; gen++; loading = false; $('ml').replaceChildren(); go('thr'); $('title').textContent = title(t); paint($('thr'), tkey(t)); paint($('act'), tkey(t));
+  const group = t.who.length > 1; $('tcall').style.display = group ? 'none' : '';
+  $('tq').value = drafts[t.tid] || ''; $('tq').disabled = group; $('tq').placeholder = group ? 'Group replies come with the picture update' : 'Text ' + first(t.who[0]); grow(); markSeen(t); loadMsgs();
+}
+function txLeave() { gen++; cur = null; $('tq').blur(); $('nq').blur(); }
+async function loadMsgs(older) {
+  if (!cur || (older && (loading || !more))) return; const g = gen, tid = cur.tid; if (older) loading = true;
+  const r = await tx('messages', older ? {tid, before: msgs[0].at, n: 40} : {tid, n: Math.min(400, Math.max(40, msgs.length))});
+  if (older) loading = false; if (g !== gen || !cur) return; if (!r || !r.list) return S.toast("Couldn't load: " + (r && r.err));
+  const ids = new Set(msgs.map(m => m.id));
+  if (older) msgs = [...r.list.filter(m => !ids.has(m.id)), ...msgs]; else msgs = r.list;
+  more = r.more; settle(); drawMsgs(older);
+}
+// a text you just sent shows right away; once the phone's own record of it appears, that takes over
+function settle() {
+  const used = new Set(), before = pend.length;
+  pend = pend.filter(p => { if (p.tid !== cur.tid || p.st === 'fail') return true; const m = msgs.find(m => m.me && !used.has(m.id) && m.t === p.t && m.at > p.at - 15000 && !(p.had || []).includes(m.id)); if (m) used.add(m.id); return !m; });
+  if (pend.length !== before) savePend();
+}
+const savePend = () => store.set('stray.txtPend', pend);
+const LINK = /https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g, BIG = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\s])+$/u;
+function bubble(t) {
+  const b = el('div', 'bb' + (BIG.test(t) && [...new Intl.Segmenter().segment(t.replace(/\s/g, ''))].length < 4 ? ' big' : '')); let i = 0;
+  for (const m of t.matchAll(LINK)) { b.append(t.slice(i, m.index)); const a = el('a', '', m[0]); a.href = m[0]; b.append(a); i = m.index + m[0].length; }
+  b.append(t.slice(i)); return b;
+}
+function drawMsgs(older) {
+  const box = $('ml'), h0 = box.scrollHeight, atEnd = h0 - box.scrollTop - box.clientHeight < 80, y0 = box.scrollTop, empty = !box.firstChild, group = cur.who.length > 1;
+  const all = [...msgs, ...pend.filter(p => p.tid === cur.tid).map(p => ({id: p.k, at: p.at, t: p.t, me: true, st: p.st, p}))].sort((a, b) => a.at - b.at), out = [];
+  all.forEach((m, i) => {
+    const a = all[i - 1], z = all[i + 1], new1 = !a || m.at - a.at > 30 * 60000, who = x => x.me ? 'me' : x.key || '';
+    const fst = new1 || who(a) !== who(m), lst = !z || z.at - m.at > 30 * 60000 || who(z) !== who(m);
+    if (new1) out.push(el('div', 'dt', fmt(m.at)));
+    const p = m.me ? null : cur.who.find(w => w.key === m.key) || (group ? {num: m.key || '?', key: m.key || '?'} : cur.who[0]);
+    const row = el('div', 'tx' + (m.me ? ' me' : '') + (fst ? ' first' : '') + (lst ? ' last' : '')), w = el('div', 'w');
+    if (p) { paint(row, p.key); const av = avatar(p); if (!lst) av.classList.add('gone'); row.append(av); if (group && fst) w.append(el('div', 'sn', nameOf(p))); }
+    for (const q of m.parts || []) w.append(partEl(q));
+    if (m.t) w.append(bubble(m.t)); if (m.wait) w.append(bubble('Picture message, not downloaded yet'));
+    if (m.st === 'sending') w.append(el('div', 'st', 'Sending')); else if (m.st === 'fail') w.append(el('div', 'st bad', m.p ? 'Not sent. Tap to try again' : 'Not sent')); else if (m.me && i === all.length - 1) w.append(el('div', 'st', 'Sent'));
+    if (m.st === 'fail' && m.p) w.onclick = () => { pend = pend.filter(x => x.k !== m.p.k); fire(m.p.t); };
+    else if (m.t) { let h; w.onpointerdown = () => { h = setTimeout(() => menu(m), 450); }; w.onpointerup = w.onpointercancel = w.onpointermove = e => { if (e.type !== 'pointermove' || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(h); }; }
+    row.append(w); out.push(row);
+  });
+  box.replaceChildren(...out); box.scrollTop = older ? y0 + box.scrollHeight - h0 : empty || atEnd ? box.scrollHeight : y0;
+}
+function partEl(q) {
+  const u = '__part/?id=' + encodeURIComponent(q.id), b = el('div', 'bb');
+  if (q.ct.startsWith('image/')) { b.classList.add('pic'); const i = el('img'); const end = $('ml'), stick = () => { if (end.scrollHeight - end.scrollTop - end.clientHeight < i.offsetHeight + 90) end.scrollTop = end.scrollHeight; }; i.onload = stick; i.onerror = () => { b.classList.remove('pic'); b.textContent = 'Picture'; }; i.src = u + '&w=900'; b.append(i); b.onclick = () => { const v = el('img'); v.src = u + '&w=2400'; showView(v); }; }
+  else if (q.ct.startsWith('video/') || q.ct.startsWith('audio/')) { b.textContent = q.ct[0] === 'v' ? '▶ Video' : '▶ Audio'; b.onclick = async () => { try { const d = await (await fetch(u)).blob(), v = el('video'); v.controls = v.autoplay = true; v.src = URL.createObjectURL(d); showView(v); } catch (e) { S.toast("Can't play this one"); } }; }
+  else b.textContent = /vcard/i.test(q.ct) ? 'Contact card' : 'Attachment';
+  return b;
+}
+function showView(x) { $('view').replaceChildren(x); $('view').classList.add('on'); }
+const hideView = () => { const v = $('view').firstChild; if (v && v.tagName === 'VIDEO') { v.pause(); URL.revokeObjectURL(v.src); } $('view').replaceChildren(); $('view').classList.remove('on'); };
+$('view').addEventListener('click', e => { if (e.target.tagName !== 'VIDEO') hideView(); });
+let topT = 0; $('ml').addEventListener('scroll', () => { if ($('ml').scrollTop < 300 && more && !loading && !topT) topT = setTimeout(() => { topT = 0; loadMsgs(true); }, 60); }, {passive: true});
+
+// writing
+function grow() { const q = $('tq'); q.style.height = 'auto'; q.style.height = Math.min(130, q.scrollHeight) + 'px'; $('tgo').disabled = !q.value.trim() || q.disabled; }
+$('tq').addEventListener('input', () => { grow(); if (cur) { if ($('tq').value) drafts[cur.tid] = $('tq').value; else delete drafts[cur.tid]; store.set('stray.txtDrafts', drafts); } });
+async function fire(t) {
+  const p = {k: 't' + Date.now().toString(36) + (++txId), tid: cur.tid, to: cur.who[0].num, t, at: Date.now(), st: 'sending', had: msgs.filter(m => m.me && m.t === t).map(m => m.id)};
+  pend.push(p); savePend(); drawMsgs(); $('ml').scrollTop = $('ml').scrollHeight;
+  const r = await tx('send', {to: p.to, t, k: p.k}); if (!r || r.err) { S.toast("Couldn't send: " + (r && r.err)); sentState(p.k, 'fail'); }
+}
+function sentState(k, st) { const p = pend.find(x => x.k === k); if (!p) return; p.st = st; savePend(); if (cur && cur.tid === p.tid) { settle(); drawMsgs(); } }
+window.onTextSent = (k, err) => { sentState(k, err ? 'fail' : 'sent'); if (err) S.toast(err === 4 ? 'Not sent: no service' : err === 2 ? 'Not sent: airplane mode is on' : 'Not sent (error ' + err + ')'); };
+$('tgo').addEventListener('pointerdown', e => e.preventDefault());   // the keyboard stays up between texts
+$('tgo').addEventListener('click', () => { const t = $('tq').value.trim(); if (!t || !cur || cur.who.length > 1) return; S.vibrate(10); $('tq').value = ''; delete drafts[cur.tid]; store.set('stray.txtDrafts', drafts); grow(); fire(t); });
+// anything sending when the app was last closed: the phone's record says how it went, so don't claim it's still going
+pend.forEach(p => { if (p.st === 'sending') p.st = 'sent'; });
+
+window.onTexts = async () => { if (document.hidden || !['home', 'txt', 'thr'].includes(view)) return; await loadThreads(); if (cur) { const t = threads.find(t => t.tid === cur.tid); if (t) { cur = t; markSeen(t); } loadMsgs(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SV() >= 37) { if (view === 'txt') txShow(); else window.onTexts(); } });
+function txKb() { const b = $('ml'); if (view === 'thr') setTimeout(() => { b.scrollTop = b.scrollHeight; }, 200); }
+$('tcall').addEventListener('click', () => S.startIntent(JSON.stringify({action: 'android.intent.action.DIAL', data: 'tel:' + encodeURIComponent(cur.who[0].num)})));
+
+// new text: find a contact or type a number
+$('tnew').addEventListener('click', () => { S.vibrate(8); go('new'); $('nq').value = ''; find(); $('nq').focus(); });
+function find() {
+  const q = $('nq').value.trim(), l = q ? J(() => S.searchContacts(q), []) : [], rows = l.map(p => [p.name, p.number]);
+  if (/^[\d\s()+.-]{3,}$/.test(q)) rows.push(['Text ' + pretty(q), q]);
+  $('nl').replaceChildren(...rows.map(([n, num]) => { const b = el('button', 'th'), m = el('div', 'm'); const w = el('div', 'n'); w.append(el('b', '', n)); m.append(w, el('p', '', pretty(num))); b.append(avatar({name: /^Text /.test(n) && num === q ? '' : n, num, key: num.replace(/\D/g, '').slice(-10)}), m);
+    b.onclick = async () => { const t = await tx('open', {to: num.replace(/[^\d+]/g, '')}); if (!t || t.err) return S.toast("Couldn't start it: " + (t && t.err)); openThread(threads.find(x => x.tid === t.tid) || t); setTimeout(() => $('tq').focus(), 60); }; return b; }));
+}
+let findT = 0; $('nq').addEventListener('input', () => { clearTimeout(findT); findT = setTimeout(find, 120); });
+
+// color sheet, message menu
+const hsl = h => { const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (.66 - .34 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+function setCol(c) { cols[tkey(cur)] = c; store.set('stray.txtColors', cols); [$('thr'), $('act'), $('csheet')].forEach(e => paint(e, tkey(cur))); drawSw(); drawMsgs(); }
+function drawSw() { $('csw').replaceChildren(...PAL.map(c => { const b = el('button', colOf(tkey(cur)) === c ? 'on' : ''); b.style.setProperty('--c', rgb(c)); b.onclick = () => setCol(c); return b; })); }
+$('tcol').addEventListener('click', () => { $('cname').textContent = 'Color for ' + title(cur); paint($('csheet'), tkey(cur)); drawSw(); $('csheet').classList.add('on'); });
+$('hue').addEventListener('input', () => setCol(hsl(+$('hue').value)));
+$('cdone').addEventListener('click', () => $('csheet').classList.remove('on'));
+document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('on'); }));
+function menu(m) {
+  S.vibrate(14); const mk = (t, f) => { const b = el('button', 'btn', t); b.onclick = () => { $('msheet').classList.remove('on'); f(); }; return b; };
+  $('mbtns').replaceChildren(mk('Copy', () => navigator.clipboard.writeText(m.t).then(() => S.toast('Copied'), () => S.toast("Couldn't copy"))), mk(new Date(m.at).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}), () => {})); $('msheet').classList.add('on');
+}
+function txBack() { if ($('view').classList.contains('on')) { hideView(); return true; } const s = document.querySelector('.sheet.on'); if (s) { s.classList.remove('on'); return true; } if (document.activeElement === $('tq')) { $('tq').blur(); return true; } return false; }
+if (txOk()) loadThreads();
 </script>
 </body>
 </html>
