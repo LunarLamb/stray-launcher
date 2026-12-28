@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Stray keyboard</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{height:100%;overflow:hidden;background:transparent;color:#fff;font:400 15px system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#kb{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gap,7px);padding:8px 4px 6px;
+  background:linear-gradient(180deg,rgba(var(--tc,0,0,0),calc(.62 + var(--gt,.42) * .3)),rgba(var(--tc,0,0,0),calc(.74 + var(--gt,.42) * .26))),#0b0d12;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--spec,.28) * .9))}
+#kb::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 70% at 30% -20%,rgba(255,255,255,.09),rgba(255,255,255,0) 60%)}
+.row{flex:1;display:flex;gap:var(--kgap,5px);min-height:0}
+.k{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:center;border-radius:var(--kr,9px);
+  background:rgba(255,255,255,var(--ka,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--spec,.28) * .8)),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.35);
+  font:300 calc(var(--fs,21px)) system-ui;transition:background .12s}
+.k.fn{background:rgba(255,255,255,calc(var(--ka,.1) * .55));font-size:13px;letter-spacing:.06em}
+.k.on{background:rgba(255,255,255,.3);transition:none}
+.k.lit{background:rgba(212,240,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 10px rgba(140,210,255,.35)}
+.k svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.k.sp{flex:4.6 1 0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.k.w15{flex:1.45 1 0}.k.w12{flex:1.2 1 0}.half{flex:.5 1 0}
+#pop{position:absolute;pointer-events:none;display:none;align-items:flex-start;justify-content:center;padding-top:6px;border-radius:12px;
+  background:rgba(40,46,58,.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.5);font:300 30px system-ui;z-index:5}
+.num .k{font-size:24px}
+</style>
+</head>
+<body>
+<div id="kb"></div><div id="pop"></div>
+<script>
+const preview = /preview/.test(location.search);
+const K = window.Kb || {type() {}, del() {}, delWord() {}, enter() {}, cursor() {}, caps: () => false, state: () => '{}', buzz() {}, hide() {}, picker() {}, setHeight() {}};
+const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+let cfg, st = {action: 'enter', kind: 'text', caps: false}, layer = 'abc', shift = 0;   // shift: 0 off, 1 once, 2 lock
+function readCfg() {
+  cfg = Object.assign({h: 268, numRow: true, haptic: 1, popup: true, keyAlpha: 10, radius: 9}, get('stray.kb', {}));
+  const l = Object.assign({tint: 42, tintColor: '#000000', rim: 28}, get('stray.look', {}));
+  const hx = (l.tintColor || '#000000').replace('#', ''), n = parseInt(hx.length === 3 ? hx.replace(/./g, c => c + c) : hx, 16) || 0, r = document.documentElement.style;
+  r.setProperty('--gt', (l.tint / 100).toFixed(3)); r.setProperty('--tc', `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`); r.setProperty('--spec', (l.rim / 100).toFixed(3));
+  r.setProperty('--ka', (cfg.keyAlpha / 100).toFixed(3)); r.setProperty('--kr', cfg.radius + 'px');
+}
+const I = {
+  shift: '<svg viewBox="0 0 24 24"><path d="M12 4 4 12h4v7h8v-7h4z"/></svg>',
+  shiftOn: '<svg viewBox="0 0 24 24"><path d="M12 4 4 12h4v7h8v-7h4z" fill="#fff"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><path d="M12 3 4 11h4v5h8v-5h4z" fill="#fff"/><path d="M8 20h8"/></svg>',
+  del: '<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z"/><path d="m12 9 5 6m0-6-5 6"/></svg>',
+  enter: '<svg viewBox="0 0 24 24"><path d="M19 5v7H6m4-4-4 4 4 4"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/></svg>',
+  go: '<svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>',
+  done: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'
+};
+// rows as lists of keys; words in braces are the special keys
+const T = str => str.split(' ');
+const L = {
+  abc: [T('q w e r t y u i o p'), T('{half} a s d f g h j k l {half}'), T('{shift} z x c v b n m {del}'), T('{sym} , {space} . {enter}')],
+  sym: [T('1 2 3 4 5 6 7 8 9 0'), T('@ # $ _ & - + ( ) /'), T('{more} * " \' : ; ! ? {del}'), T('{abc} , {space} . {enter}')],
+  more: [T('~ ` | • √ π ÷ × ¶ ∆'), T('£ ¢ € ¥ ^ ° = { } \\'), T('{sym2} % © ® ™ ✓ [ ] {del}'), T('{abc} < {space} > {enter}')],
+  num: [T('1 2 3 -'), T('4 5 6 ,'), T('7 8 9 {del}'), T('* 0 . {enter}')]
+};
+const NUMROW = T('1 2 3 4 5 6 7 8 9 0');
+function keyHtml(c) {
+  const lab = (t, cls = '') => `<div class="k${cls}" data-c="${t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`;
+  switch (c) {
+    case '{half}': return '<div class="half"></div>';
+    case '{shift}': return `<div class="k fn w15${shift ? ' lit' : ''}" data-f="shift">${shift === 2 ? I.lock : shift ? I.shiftOn : I.shift}</div>`;
+    case '{del}': return `<div class="k fn w15" data-f="del">${I.del}</div>`;
+    case '{sym}': return `<div class="k fn w15" data-f="sym">?123</div>`;
+    case '{sym2}': return `<div class="k fn w12" data-f="sym">123</div>`;
+    case '{more}': return `<div class="k fn w12" data-f="more">=\\&lt;</div>`;
+    case '{abc}': return `<div class="k fn w15" data-f="abc">ABC</div>`;
+    case '{space}': return `<div class="k sp" data-f="space">Stray</div>`;
+    case '{enter}': return `<div class="k fn w15" data-f="enter">${I[st.action] || I.enter}</div>`;
+  }
+  if (layer === 'abc' && (c === ',' || c === '.')) return lab(c, ' fn');
+  return lab(layer === 'abc' && shift ? c.toUpperCase() : c);
+}
+function render() {
+  const kb = document.getElementById('kb'), lay = st.kind === 'num' ? 'num' : layer;
+  const rows = L[lay].slice(); if (lay === 'abc' && cfg.numRow) rows.unshift(NUMROW);
+  kb.className = lay === 'num' ? 'num' : '';
+  const keep = layer; layer = lay;
+  kb.innerHTML = rows.map(r => `<div class="row">${r.map(keyHtml).join('')}</div>`).join('');
+  layer = keep;
+  document.documentElement.style.setProperty('--fs', Math.max(17, Math.min(24, innerHeight / (rows.length * 2.6))) + 'px');
+}
+const buzz = () => { if (cfg.haptic) K.buzz(cfg.haptic === 1 ? 8 : 18); };
+// key popup
+const pop = document.getElementById('pop');
+function showPop(el) {
+  if (!cfg.popup || !el.dataset.c || el.classList.contains('fn')) return;
+  const r = el.getBoundingClientRect();
+  pop.textContent = el.dataset.c; pop.style.display = 'flex';
+  pop.style.left = (r.left - 4) + 'px'; pop.style.width = (r.width + 8) + 'px'; pop.style.top = Math.max(0, r.top - r.height * 1.15) + 'px'; pop.style.height = (r.height * 1.15 + 6) + 'px';
+}
+const hidePop = () => { pop.style.display = 'none'; };
+// touches: each finger types the key it lifts off; backspace repeats; dragging on space moves the cursor
+const P = new Map(); let lastShiftAt = 0, lastSpaceAt = 0, rep = 0, repT = 0;
+const keyAt = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest('.k'); };
+document.addEventListener('pointerdown', e => {
+  const el = keyAt(e.clientX, e.clientY); if (!el) return;
+  e.preventDefault(); buzz();
+  const p = {el, x0: e.clientX, moved: 0}; P.set(e.pointerId, p);
+  el.classList.add('on'); showPop(el);
+  if (el.dataset.f === 'del') { K.del(); let n = 0; repT = setTimeout(function go() { n++; n > 24 ? K.delWord() : K.del(); buzz(); rep = setTimeout(go, n > 24 ? 140 : 55); }, 420); }
+  if (el.dataset.f === 'space') p.hold = setTimeout(() => { if (!p.moved) { p.used = true; K.picker(); } }, 650);
+});
+document.addEventListener('pointermove', e => {
+  const p = P.get(e.pointerId); if (!p) return;
+  if (p.el.dataset.f === 'space') {
+    const steps = Math.trunc((e.clientX - p.x0) / 14);
+    if (steps) { K.cursor(steps); p.x0 += steps * 14; p.moved += Math.abs(steps); p.used = true; buzz(); }
+    return;
+  }
+  if (p.el.dataset.f === 'del') return;
+  const el = keyAt(e.clientX, e.clientY);
+  if (el && el !== p.el) { p.el.classList.remove('on'); p.el = el; el.classList.add('on'); showPop(el); }
+});
+function up(e) {
+  const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId);
+  p.el.classList.remove('on'); hidePop(); clearTimeout(p.hold);
+  const f = p.el.dataset.f, c = p.el.dataset.c;
+  if (f === 'del') { clearTimeout(repT); clearTimeout(rep); return; }
+  if (e.type === 'pointercancel' || p.used) return;
+  if (c != null) {
+    K.type(c);
+    if (layer === 'abc' && shift === 1) { shift = 0; render(); }
+    if (layer !== 'abc' && c === "'" ) { layer = 'abc'; render(); }
+    return;
+  }
+  const now = Date.now();
+  if (f === 'shift') { shift = shift ? (now - lastShiftAt < 320 && shift === 1 ? 2 : 0) : 1; lastShiftAt = now; render(); }
+  else if (f === 'space') {
+    if (now - lastSpaceAt < 380 && cfg.dotSpace !== false) { K.del(); K.type('. '); lastSpaceAt = 0; }
+    else { K.type(' '); lastSpaceAt = now; if (layer !== 'abc') { layer = 'abc'; render(); } }
+  }
+  else if (f === 'enter') K.enter();
+  else if (f === 'sym') { layer = 'sym'; render(); }
+  else if (f === 'more') { layer = 'more'; render(); }
+  else if (f === 'abc') { layer = 'abc'; render(); }
+}
+document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+// the shell: a field gained focus / the cursor moved (auto capitals at sentence starts)
+window.onStart = s => { readCfg(); st = Object.assign(st, s || {}); layer = 'abc'; if (shift !== 2) shift = st.caps ? 1 : 0; render(); };
+window.onCaps = c => { if (shift === 2 || layer !== 'abc') return; const want = c ? 1 : 0; if (want !== shift) { shift = want; render(); } };
+addEventListener('resize', render);
+addEventListener('storage', () => { readCfg(); render(); });
+readCfg();
+try { st = Object.assign(st, JSON.parse(K.state() || '{}')); } catch (e) {}
+if (!preview) shift = st.caps ? 1 : 0;
+render();
+</script>
+</body>
+</html>
