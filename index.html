@@ -881,6 +881,7 @@ function flashCount() {}
 
 // ---------- Gestures ----------
 let down = null, lp = null;
+const trayUp = () => zoneOpen && deck.classList.contains('ztray');
 deck.addEventListener('pointerdown', e => {
   if (document.body.classList.contains('menu') || drawerOpen || appDrag) return;
   if (e.target.closest && e.target.closest('#uclog') && logEl.scrollHeight > logEl.clientHeight + 2) return;   // the request log scrolls itself
@@ -891,13 +892,13 @@ deck.addEventListener('pointerdown', e => {
   down = {id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, v: 0, dir: 0, cx: e.clientX, cy: e.clientY,
     slot: sl ? +sl.dataset.n : null, fi: fi ? +fi.dataset.i : null, onBar: onDockBar(e.clientX, e.clientY), onTopBar: onTopBar(e.clientX, e.clientY), inDock: !!(t && t.closest('#dock,#dockFg')), inTop: !!(t && t.closest('#topdock,#topFg')), onCard: !!(t && t.closest('.ntc'))};
   if (!down.onCard) deck.setPointerCapture(e.pointerId);   // tray cards keep their own events (they bubble up here anyway)
-  if (ink && ink.waiting) { down.ink = true; inkResume(e.clientX, e.clientY); return; }   // next stroke of a rune
+  if (ink && ink.waiting && !trayUp()) { down.ink = true; inkResume(e.clientX, e.clientY); return; }   // next stroke of a rune
   lp = setTimeout(() => {
     if (!down || down.dir) return;
     const src = down.slot != null ? {type: 'dock', page: DP(), n: down.slot} : (down.fi != null && zoneOpen) ? {type: 'free', page: cur, i: down.fi} : null;
     const key = src ? (src.type === 'dock' ? dockKey(DP(), src.n) : (freeOf(cur)[src.i] || {}).key) : null;
     if (key && appByKey(key)) { down.held = {key, src, hx: down.cx, hy: down.cy}; S.vibrate(15); return; }
-    if (inkAway()) return;
+    if (inkAway() || trayUp()) return;   // no drawing while the notifications are open
     down.ink = true; inkStart(down.cx, down.cy);
   }, 450);
 });
@@ -932,7 +933,7 @@ deck.addEventListener('pointermove', e => {
     down.vy = 0.7 * (down.vy || 0) + 0.3 * ((e.clientY - down.ly) / dt); down.ly = e.clientY; down.lt = e.timeStamp;
     zoneChaseTo(down.zopen ? zoneH + dy : e.clientY - topY0()); return;
   }
-  if (!down.dir && down.onCard && Math.abs(dx) > Math.abs(dy)) return;   // sideways on a tray card is a dismiss, not a page swipe
+  if (!down.dir && down.onCard && Math.abs(dx) > Math.abs(dy)) { if (Math.abs(dx) > 8) clearTimeout(lp); return; }   // sideways on a tray card is a dismiss, not a page swipe
   if (!down.dir) {
     if (Math.hypot(dx, dy) > 12) clearTimeout(lp);
     // the pull bar drags the dock open or shut
