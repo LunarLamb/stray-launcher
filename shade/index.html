@@ -171,7 +171,9 @@ function up(e) {
   if (g.dir === 'page') { const s = c ? 0 : dx < -60 || g.vx < -.3 ? 1 : dx > 60 || g.vx > .3 ? -1 : 0, p = Math.max(0, Math.min(pages - 1, pageN + s)); if (p !== pageN) S.buzz(); pageN = p; return slide(0, true); }
   if (g.dir === 'q') { const v = c ? g.q0 : g.vy > .25 ? 1 : g.vy < -.25 ? 0 : Math.round(q); if (v !== g.q0) S.buzz(); return setQ(v, true); }
   if (c || g.dir || g.done) return; if (g.tile) return tapTile(g.tile.dataset.t, g.x1); if (e.target.closest('.ex')) { const k = e.target.closest('.ex').dataset.ex; big.has(k) ? big.delete(k) : big.add(k); S.buzz(); return list(true); }
-  if (g.sk) { const r = g.sk.getBoundingClientRect(); S.media('seek', Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * +g.sk.dataset.sk); return; } if (g.ctl) return; if (g.card) { S.buzz(); return S.openNotif(g.card.dataset.n); } if (e.target.closest('.md')) return S.media('open', 0); if (!e.target.closest('.bx,.pill,button,input')) S.close();
+  if (g.sk) { const r = g.sk.getBoundingClientRect(); S.media('seek', Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * +g.sk.dataset.sk); return; } if (g.ctl) { if (g.ctl.onclick && g.ctl.isConnected) g.ctl.onclick({stopPropagation: no}); return; } if (g.card) { S.buzz(); return S.openNotif(g.card.dataset.n); } if (e.target.closest('.md')) return S.media('open', 0); if (!e.target.closest('.bx,.pill,button,input')) S.close();
 }
+// buttons are pressed from up() above: the browser's own click can go missing right after a swipe
+document.addEventListener('click', e => { if (e.isTrusted) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); document.addEventListener('contextmenu', e => e.preventDefault()); draw();
 </script></body></html>
