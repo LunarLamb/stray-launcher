@@ -614,6 +614,27 @@ async function takeOpen() {
 window.onOpenText = takeOpen;
 const waiting = () => { if (SV() >= 42 && isDef()) tx('waiting'); }; waiting();   // pictures that didn't come through before get another try
 styleT(); txSub(); if (txOk()) loadThreads().then(pushCfg); if (isDef() && !S.hasPerm(TX_PERMS[4])) setTimeout(allowNotes, 900); if (SV() >= 38) { tx('info').then(r => { if (r && !r.err) info = r; }); takeOpen(); }
+
+// ---------- app update button ----------
+// Pages update by themselves, the app underneath doesn't always: when a newer one is published, say so and offer two ways in.
+(() => {
+  const BASE = 'https://lunarlamb.github.io/stray-launcher/dl/', mk = (t, css, x) => { const e = document.createElement(t); e.style.cssText = css; if (x) e.textContent = x; return e; };
+  let box = null, at = 0, hush = 0; const ver = () => { try { return +S.version() || 0; } catch (e) { return 0; } };
+  async function look() {
+    if (document.hidden || ver() < 30 || Date.now() - at < 120000) return; at = Date.now();
+    try { const o = await (await fetch(BASE + 'version.json?t=' + Date.now(), {cache: 'no-store'})).json(); if (o.v > ver()) show(o.v, o.apk || 'stray.apk'); else hide(); } catch (e) { at = 0; }
+  }
+  function hide() { if (box) { box.remove(); box = null; } }
+  function show(v, apk) {
+    if (box || Date.now() < hush) return; const pill = 'border:0;border-radius:17px;padding:9px 15px;font:500 13.5px system-ui;color:#fff;background:rgba(255,255,255,.2)';
+    box = mk('div', 'position:fixed;left:14px;right:14px;top:calc(var(--sat,30px) + 14px);z-index:9000;max-width:460px;margin:0 auto;padding:14px 16px;border-radius:26px;color:#fff;font:400 15px/1.35 system-ui;background:rgba(24,27,35,.96);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.5)'); box.id = 'upd';
+    const msg = mk('div', '', `Stray ${v} is ready. You have ${ver()}.`), row = mk('div', 'display:flex;gap:8px;margin-top:11px;flex-wrap:wrap'), go = mk('button', pill + ';background:rgba(120,190,255,.42)', 'Install'), web = mk('button', pill, 'Use browser'), no = mk('button', pill + ';background:none;margin-left:auto', 'Later');
+    go.onclick = () => { msg.textContent = 'Downloading. Android may ask you to approve it.'; go.disabled = true; go.style.opacity = .4; S.checkUpdate(); setTimeout(() => { if (box) { msg.textContent = 'If nothing happened, tap Use browser, then open the file when it finishes.'; go.disabled = false; go.style.opacity = 1; } }, 40000); };
+    web.onclick = () => S.openUrl(BASE + apk + '?v=' + v); no.onclick = () => { hush = Date.now() + 6 * 36e5; hide(); };
+    row.append(go, web, no); box.append(msg, row); for (const n of ['pointerdown', 'pointermove', 'pointerup', 'click', 'touchstart']) box.addEventListener(n, e => e.stopPropagation()); document.body.append(box);
+  }
+  setTimeout(look, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(look, 800); });
+})();
 </script>
 </body>
 </html>
