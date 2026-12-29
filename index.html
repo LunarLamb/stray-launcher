@@ -943,6 +943,7 @@ deck.addEventListener('pointermove', e => {
     // top zone: only grabbing its pull bar pulls it down; a swipe down anywhere else opens Android's notification shade
     const vert = Math.abs(dy) > Math.abs(dx) * 0.8;
     if (!trinkM && vert && !zoneOpen && !dockOpen && dy > 10 && !down.onTopBar && !drawerOpen) {
+      if (SV() >= 41 && S.shadeGrab()) { clearTimeout(lp); down.dir = 7; return; }   // our pull-down menu follows the finger from here, same as in every app
       clearTimeout(lp); down.dir = 4; down.zopen = false; down.ly = e.clientY; down.lt = e.timeStamp; down.vy = 0;
       trayMode(true); zoneDragStart(); zoneChaseTo(e.clientY - topY0()); return;
     }
@@ -3345,7 +3346,7 @@ function pageSettings() {
     <div class="sbtns"><button data-tradd="1">Add rule</button></div>
     <div class="sgrp">Access</div><div class="sbtns col">
       <button data-acc="notif">Notification access (glow, widgets)</button><button data-acc="loc">Location (weather, sundown)</button>
-      <button data-acc="lock">Screen off access</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button></div>
+      <button data-acc="lock">Screen off access</button><button data-acc="vol">Volume slider: ${SV() >= 13 && !S.getVolPanel() ? 'Android' : 'Stray'}</button><button data-acc="shade">Pull-down menu: ${SV() >= 41 && !S.getShade() ? 'Android' : 'Stray'}</button><button data-acc="shadelog">Copy pull-down menu report</button></div>
     <div class="sgrp">Weather</div><p class="snote">${wxStatus()}</p>
     <div class="sgrp">Apps</div><div class="sbtns col"><button data-acc="update">Check for app update</button><button data-acc="applist">Copy my app list</button><label class="schat">Chat app for the text box <select id="chatApp"><option value="">Ask each time</option>${apps.slice().sort((a, b) => a.label.localeCompare(b.label)).filter((a, i, l) => l.findIndex(x => x.pkg === a.pkg) === i).map(a => `<option value="${esc(a.pkg)}"${a.pkg === (localStorage.getItem('stray.chatApp') || '') ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label><label class="schat"><input type="checkbox" id="chatBack" ${(() => { try { return localStorage.getItem('stray.chatBack') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''}> Come back here after a request is sent</label></div>`;
 }
@@ -3406,6 +3407,12 @@ setBody.addEventListener('click', async e => {
   const acc = e.target.dataset.acc;
   if (acc === 'notif' && SV() >= 8) S.openNotifAccess();
   if (acc === 'loc' && SV() >= 8) S.requestPerms('android.permission.ACCESS_COARSE_LOCATION');
+  if (acc === 'shadelog') { if (SV() < 41) return S.toast('Needs the app update'); navigator.clipboard.writeText(S.shadeLog() || 'Nothing went wrong yet').then(() => S.toast('Copied'), () => S.toast("Couldn't copy")); return; }
+  if (acc === 'shade') {
+    if (SV() < 41) return S.toast('Needs the app update');
+    const on = !S.getShade(); S.setShade(on); S.toast(on ? 'Stray pull-down menu on' : "Android's menu is back"); if (on && !S.hasLockAccess()) S.openSettings('android.settings.ACCESSIBILITY_SETTINGS');
+    e.target.textContent = 'Pull-down menu: ' + (on ? 'Stray' : 'Android'); return;
+  }
   if (acc === 'vol') {
     if (SV() < 13) return S.toast('Needs the app update');
     const on = !S.getVolPanel(); S.setVolPanel(on); S.toast(on ? 'Stray volume slider on' : 'Android volume slider back');
