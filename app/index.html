@@ -430,7 +430,7 @@ function drawMsgs(dir) {
     if (p) { paint(row, group ? p.key : tkey(cur)); const av = avatar(p, group ? null : tkey(cur)); if (!lst) av.classList.add('gone'); else if (!cur.req) av.onclick = () => openInfo(p); row.append(av); if (group && fst) w.append(el('div', 'sn', nameOf(p))); }
     for (const q of m.parts || m.local || []) w.append(partEl(q));
     if (m.p && m.p.pic && !m.local) w.append(el('div', 'bb', 'Picture')); if (m.t) w.append(bubble(m.t));
-    if (m.wait) { const b = bubble('Picture message. Tap to download'); if (isDef()) b.onclick = async () => { b.textContent = 'Downloading'; const r = await tx('download', {id: m.id}); if (r && r.err) { S.toast("Couldn't download: " + r.err); drawMsgs(); } }; w.append(b); }
+    if (m.wait) { const b = bubble(m.busy ? 'Getting the picture' : m.why ? `Picture didn't download: ${m.why}. Tap to try again` : 'Picture message. Tap to download'); if (isDef()) b.onclick = async () => { b.textContent = 'Getting the picture'; const r = await tx('download', {id: m.id}); if (r && r.err) { S.toast("Couldn't download: " + r.err); drawMsgs(); } }; w.append(b); }
     const rs = rx.on.get(m.id); if (rs && rs.length) { const pill = el('div', 'rx'); [...new Set(rs.map(x => x.e))].forEach(e => { const n = rs.filter(x => x.e === e), b = el('button', n.some(x => x.who === 'me') ? 'mine' : '', e + (n.length > 1 ? ' ' + n.length : '')); b.onclick = () => react(m, e); pill.append(b); }); w.append(pill); }
     if (m.st === 'sending') w.append(el('div', 'st', 'Sending')); else if (m.st === 'fail') w.append(el('div', 'st bad', 'Not sent' + (m.p && m.p.err ? ': ' + m.p.err : '') + '. Tap to try again')); else if (m.me && i === all.length - 1 && !newer) w.append(el('div', 'st', m.dl ? 'Delivered' : 'Sent'));
     if (m.st === 'fail') w.onclick = () => retry(m); hold(w, () => menu(m)); row.append(w); out.push(row);
@@ -500,7 +500,7 @@ $('tadd').addEventListener('click', () => $('tfile').click());
 $('tfile').addEventListener('change', async () => { const l = [...$('tfile').files]; $('tfile').value = ''; for (const f of l) try { const b = await shrink(f, room()), t = cur; const o = {ct: b.type || f.type, size: b.size, b64: await b64(b), url: URL.createObjectURL(b)}; if (t && cur === t) setFiles([...files, o]); } catch (e) { S.toast(e.message || "Can't use that file"); } });
 
 window.onTexts = async () => { if (document.hidden) return; await loadThreads(); if (cur && !cur.req) { const t = threads.find(t => t.tid === cur.tid); if (t) { cur = t; if (view === 'thr') markSeen(t); } loadMsgs(); } };
-document.addEventListener('visibilitychange', () => { if (document.hidden || SV() < 38) return; if (cur && !cur.req) tx('view', {tid: cur.tid}); if (view === 'txt') txShow(); else window.onTexts(); if (view === 'tset') drawSet(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden || SV() < 38) return; waiting(); if (cur && !cur.req) tx('view', {tid: cur.tid}); if (view === 'txt') txShow(); else window.onTexts(); if (view === 'tset') drawSet(); });
 function txKb() { const b = $('ml'); if (view === 'thr' && !newer) setTimeout(() => { b.scrollTop = b.scrollHeight; }, 200); }
 $('tcall').addEventListener('click', () => dial(cur.who[0].num)); $('tfind').addEventListener('click', () => openFind()); $('top').querySelector('.l').addEventListener('click', e => { if (view === 'thr' && !e.target.closest('.back')) openInfo(); });
 const dial = n => S.startIntent(JSON.stringify({action: 'android.intent.action.DIAL', data: 'tel:' + encodeURIComponent(n)}));
@@ -586,7 +586,7 @@ async function drawSet() {
   const v = $('tset'), d = isDef(), top = v.scrollTop; if (SV() >= 38) { const r = await tx('info'); if (r && !r.err) info = r; } if (view !== 'tset') return;
   const app = cardOf('Texting app', el('div', 'stat', d ? 'Stray is your texting app. Texts and picture messages arrive here.' : 'Another app is your texting app. Stray reads and sends beside it, but notifications, marking read and deleting need the switch. You can switch back anytime, and your messages stay on the phone.'), btns(d ? btn('Change texting app', () => S.defaultApps && S.defaultApps()) : btn('Switch to Stray', askRole)));
   const ago = s => { const [t, ...m] = String(s || '').split('|'); return +t ? fmt(+t) + ' · ' + m.join('|') : 'Nothing yet'; }, line = (k, v) => { const e = el('div', 'set', k); e.append(el('span', 'val', v)); return e; };
-  if (d && SV() >= 40) app.append(line('Notifications', noteOff() ? 'Off' : 'Allowed'), line('Last text in', ago(info.in)), line('Last notification', ago(info.note)), ...(info.err ? [line('Last problem', ago(info.err))] : []), btns(btn('Test notification', () => tx('test')), ...(noteOff() ? [btn('Turn on', allowNotes)] : [])));
+  if (d && SV() >= 40) app.append(line('Notifications', noteOff() ? 'Off' : 'Allowed'), line('Last text in', ago(info.in)), line('Last notification', ago(info.note)), ...(info.err ? [line('Last problem', ago(info.err))] : []), btns(...(SV() >= 42 ? [btn('Copy report', async () => { const r = await tx('report'); navigator.clipboard.writeText(String(r)).then(() => S.toast('Copied'), () => S.toast("Couldn't copy")); })] : []), btn('Test notification', () => tx('test')), ...(noteOff() ? [btn('Turn on', allowNotes)] : [])));
   if (!d && roleHelp) app.append(el('div', 'stat dim', 'If Android said no: open App info, tap the three dots, choose "Allow restricted settings", then try again.'), btns(btn('App info', () => S.appInfo(PKG))));
   const num = el('input', 'fld'); num.type = 'tel'; num.placeholder = info.num ? pretty(info.num) : 'Your number'; num.value = ts.mynum; num.onchange = () => setT({mynum: num.value.trim()});
   const smp = paint(el('div', 'smp', null, el('div', 'tx last', null, el('div', 'w', null, el('div', 'bb', 'This is how theirs look'))), el('div', 'tx me', null, el('div', 'w', null, el('div', 'bb', 'and yours float free')))), 'x1');
@@ -612,6 +612,7 @@ async function takeOpen() {
   if (t) openThread(t, o.t); else go('txt');
 }
 window.onOpenText = takeOpen;
+const waiting = () => { if (SV() >= 42 && isDef()) tx('waiting'); }; waiting();   // pictures that didn't come through before get another try
 styleT(); txSub(); if (txOk()) loadThreads().then(pushCfg); if (isDef() && !S.hasPerm(TX_PERMS[4])) setTimeout(allowNotes, 900); if (SV() >= 38) { tx('info').then(r => { if (r && !r.err) info = r; }); takeOpen(); }
 </script>
 </body>
