@@ -321,6 +321,7 @@ async function readThreads() {
 const btn = (t, f) => { const b = el('button', 'btn', t); b.onclick = f; return b; }, btns = (...l) => el('div', 'btns', null, ...l);
 function notice() {
   if (SV() < 38) return [el('div', '', 'Texts need app version 38. It installs through Check for app update in the launcher settings.')];
+  if (txOk() && isDef() && SV() < 42) return [el('div', '', `Picture and group texts can't come through on this version (${SV()}). Update to 42, or use your other texting app until you do.`), btns(btn('Update', upNow), btn('Get it in the browser', () => S.openUrl(APK)), btn('Change texting app', () => S.defaultApps()))];
   if (txOk() && note) return note;
   if (txOk() && !isDef()) return ts.later2 ? null : [el('div', '', "You won't get notifications from Stray yet: another app is still your texting app, and Android only sends new texts to that one."), btns(btn('Switch to Stray', askRole), btn('Not now', () => { setT({later2: true}); drawThreads(); }))];
   if (txOk()) return noteOff() ? [el('div', '', 'Notifications are turned off for Stray, so new texts arrive silently.'), btns(btn('Turn them on', allowNotes))] : null;
@@ -345,7 +346,7 @@ window.onPerms = () => {
   if (view === 'txt') txShow(); if (view === 'tset') drawSet(); pushCfg();
   if (roleTry && Date.now() - roleTry < 120000) { roleTry = 0; if (isDef()) { S.toast('Stray is your texting app now'); if (!S.hasPerm(TX_PERMS[4])) S.requestPerms(TX_PERMS[4]); } else roleHelp = true; if (view === 'tset') drawSet(); }
 };
-let roleHelp = false;
+let roleHelp = false; const APK = 'https://lunarlamb.github.io/stray-launcher/dl/stray.apk?v=42', upNow = () => { S.toast('Downloading the update. Approve it if Android asks'); S.checkUpdate(); };
 
 // ----- one conversation -----
 let msgs = [], more = false, newer = false, loading = false, gen = 0, newId = null, files = [];
@@ -430,7 +431,7 @@ function drawMsgs(dir) {
     if (p) { paint(row, group ? p.key : tkey(cur)); const av = avatar(p, group ? null : tkey(cur)); if (!lst) av.classList.add('gone'); else if (!cur.req) av.onclick = () => openInfo(p); row.append(av); if (group && fst) w.append(el('div', 'sn', nameOf(p))); }
     for (const q of m.parts || m.local || []) w.append(partEl(q));
     if (m.p && m.p.pic && !m.local) w.append(el('div', 'bb', 'Picture')); if (m.t) w.append(bubble(m.t));
-    if (m.wait) { const b = bubble(m.busy ? 'Getting the picture' : m.why ? `Picture didn't download: ${m.why}. Tap to try again` : 'Picture message. Tap to download'); if (isDef()) b.onclick = async () => { b.textContent = 'Getting the picture'; const r = await tx('download', {id: m.id}); if (r && r.err) { S.toast("Couldn't download: " + r.err); drawMsgs(); } }; w.append(b); }
+    if (m.wait) { const old = SV() < 42, b = bubble(old ? `This picture needs Stray 42. You have ${SV()}. Tap to update` : !isDef() ? 'Picture message. Stray has to be your texting app to get it' : m.busy ? 'Getting the picture' : m.why ? `Picture didn't download: ${m.why}. Tap to try again` : 'Picture message. Tap to download'); if (old) b.onclick = upNow; else if (isDef()) b.onclick = async () => { b.textContent = 'Getting the picture'; const r = await tx('download', {id: m.id}); if (r && r.err) { S.toast("Couldn't download: " + r.err); drawMsgs(); } }; w.append(b); }
     const rs = rx.on.get(m.id); if (rs && rs.length) { const pill = el('div', 'rx'); [...new Set(rs.map(x => x.e))].forEach(e => { const n = rs.filter(x => x.e === e), b = el('button', n.some(x => x.who === 'me') ? 'mine' : '', e + (n.length > 1 ? ' ' + n.length : '')); b.onclick = () => react(m, e); pill.append(b); }); w.append(pill); }
     if (m.st === 'sending') w.append(el('div', 'st', 'Sending')); else if (m.st === 'fail') w.append(el('div', 'st bad', 'Not sent' + (m.p && m.p.err ? ': ' + m.p.err : '') + '. Tap to try again')); else if (m.me && i === all.length - 1 && !newer) w.append(el('div', 'st', m.dl ? 'Delivered' : 'Sent'));
     if (m.st === 'fail') w.onclick = () => retry(m); hold(w, () => menu(m)); row.append(w); out.push(row);
