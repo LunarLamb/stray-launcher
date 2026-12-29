@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;background:transparent;color:#fff;font:300 15px/1
   box-shadow:inset 1px 1px 0 rgba(255,255,255,calc(var(--spec,.28))),inset -1px -1px 0 rgba(255,255,255,calc(var(--spec,.28) * .3)),inset 0 0 14px rgba(255,255,255,calc(var(--spec,.28) * .18)),0 6px 18px rgba(0,0,0,.35)}
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(130% 90% at 30% -10%,rgba(255,255,255,.15),rgba(255,255,255,0) 62%),radial-gradient(90% 60% at 70% 110%,rgba(255,255,255,.06),rgba(255,255,255,0) 65%)}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 6px) 10px calc(max(var(--sab), var(--kb, 0px)) + 10px);transition:padding-bottom .18s ease-out}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 6px) 10px calc(max(var(--sab), var(--kb, 0px)) + 10px)}
 #top{flex:none;min-height:54px;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
 #top h1{margin:0;font:200 20px/1 system-ui;letter-spacing:.32em;text-transform:uppercase}
 #clock{font:300 13px system-ui;letter-spacing:.14em;color:rgba(255,255,255,.7)}
@@ -452,8 +452,10 @@ let topT = 0; $('ml').addEventListener('scroll', () => { nowBtn(); const b = $('
 $('tnow').addEventListener('click', present);
 
 // ----- writing -----
-function grow() { const q = $('tq'); q.style.height = 'auto'; q.style.height = Math.min(130, q.scrollHeight) + 'px'; $('tgo').disabled = !q.value.trim() && !files.length; }
-$('tq').addEventListener('input', () => { grow(); if (cur) { if ($('tq').value) drafts[cur.tid] = $('tq').value; else delete drafts[cur.tid]; store.set('stray.txtDrafts', drafts); } });
+let growH = '', growN = 0;
+function grow() { const q = $('tq'), n = q.value.length; if (n < growN || !growH || q.scrollHeight > q.clientHeight) { q.style.height = 'auto'; q.style.height = growH = Math.min(130, q.scrollHeight) + 'px'; } growN = n; $('tgo').disabled = !q.value.trim() && !files.length; }
+$('tq').addEventListener('input', () => { grow(); if (cur) { if ($('tq').value) drafts[cur.tid] = $('tq').value; else delete drafts[cur.tid]; clearTimeout(draftT); draftT = setTimeout(() => store.set('stray.txtDrafts', drafts), 600); } });
+let draftT = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) store.set('stray.txtDrafts', drafts); });
 $('tq').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && (ts.enter || cur && cur.req)) { e.preventDefault(); sendBox(); } });
 async function fire(t, pics = []) {
   if (cur.req) { reqSend(t); loadMsgs(); $('ml').scrollTop = $('ml').scrollHeight; return; }

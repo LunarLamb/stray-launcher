@@ -3071,6 +3071,12 @@ function renderTop() {
   fill(topEl, list.slice(0, 10), msg);
   [...tabsEl.querySelectorAll('button')].forEach((b, i) => { b.classList.toggle('on', b.dataset.t === tab); if (b.dataset.t === tab) thumb.style.transform = `translateX(${i * 100}%)`; });
 }
+// looking up contacts makes the page wait for Android, so it happens once typing pauses, not on every letter
+const CQ = new Map(); let cqT = 0;
+function contactsFor(s, again) {
+  const h = CQ.get(s); if (h && Date.now() - h.at < (h.r ? 30000 : 1500)) return h.r;
+  clearTimeout(cqT); cqT = setTimeout(() => { if (CQ.size > 40) CQ.clear(); CQ.set(s, {at: Date.now(), r: J(() => S.searchContacts(s), null)}); again(); }, 220); return h ? h.r : [];
+}
 function renderAll() {
   const s = q.value.trim().toLowerCase();
   if (s) {
@@ -3078,7 +3084,7 @@ function renderAll() {
       .sort((x, y) => (y.lower.startsWith(s) - x.lower.startsWith(s)) || byLabel(x, y));
     fill(allEl, hits, hits.length ? 'No matches' : (SV() >= 9 ? 'No apps match' : 'No matches'));
     if (SV() >= 9 && s.length > 1) {
-      const cs = J(() => S.searchContacts(s), null), box = document.createElement('div'); box.className = 'contacts';
+      const cs = contactsFor(s, () => { if (q.value.trim().toLowerCase() === s) renderAll(); }), box = document.createElement('div'); box.className = 'contacts';
       if (cs == null) box.innerHTML = '<div class="contact"><b>Search your contacts too</b><button data-cperm="1">Allow</button></div>';
       else box.innerHTML = cs.map(c => `<div class="contact"><b>${esc(c.name)}<small>${esc(c.number)}</small></b><button data-call="${esc(c.number)}">Call</button><button data-text="${esc(c.number)}">Text</button></div>`).join('');
       if (box.innerHTML) allEl.prepend(box);
@@ -4324,7 +4330,7 @@ function utSearch() {
     const ah = apps.map(a => [fuzzy(a.label, ql), a]).filter(x => x[0]).sort((x, y) => (y[0] + Math.log1p(freqOf(y[1]) / 6e4) * 4) - (x[0] + Math.log1p(freqOf(x[1]) / 6e4) * 4)).slice(0, 6).map(x => appRow(x[1]));
     if (ah.length) out.push(['Apps', ah]);
     if (SV() >= 9 && q.length > 1) {
-      const cs = J(() => S.searchContacts(q), null);
+      const cs = contactsFor(q, () => { if (srchOpen && usq.value.trim() === q) utSearch(); });
       if (cs && cs.length) out.push(['Contacts', cs.slice(0, 4).map(c => ({id: 'c:' + c.number, kind: 'contact', label: c.name, sub: c.number, num: c.number}))]);
       else if (cs == null) out.push(['Contacts', [{id: 'cperm', kind: 'cperm', label: 'Allow contacts in search'}]]);
     }
